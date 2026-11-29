@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n";
 import Avatar from "./Avatar";
 import CommentForm from "./CommentForm";
 import Cover from "./Cover";
+import DeleteReviewButton from "./DeleteReviewButton";
 import DemoBadge from "./DemoBadge";
 import MentionText from "./MentionText";
 import Icon from "./Icon";
@@ -46,7 +47,11 @@ export default async function ReviewCard({
             </small>
           </span>
         </Link>
-        {me && me.id !== review.user_id && <ReportButton reviewId={review.id} />}
+        {me?.id === review.user_id ? (
+          <DeleteReviewButton reviewId={review.id} locale={locale} />
+        ) : me ? (
+          <ReportButton reviewId={review.id} />
+        ) : null}
       </header>
 
       <div className="post-body">
