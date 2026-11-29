@@ -258,7 +258,7 @@ const CHARTS_USER = 637006841;
 export type CountryChart = { id: number; title: string; code: string | null; name: string | null };
 
 type RawPlaylists = {
-  data: { id: number; title: string; user?: { name: string } }[];
+  data: { id: number; title: string; user?: { name: string }; picture_medium?: string; link?: string }[];
   next?: string;
 };
 
@@ -349,6 +349,19 @@ type RawArtists = { data: { id: number; name: string; picture_medium: string }[]
 export async function searchArtists(query: string): Promise<ArtistHit[]> {
   const json = await get<RawArtists>(`/search/artist?q=${encodeURIComponent(query)}&limit=3`, 3600);
   return (json?.data ?? []).map((a) => ({ id: a.id, name: a.name, picture: a.picture_medium }));
+}
+
+export type PlaylistHit = { id: number; title: string; creator: string; cover: string; link: string };
+
+export async function searchPlaylists(query: string): Promise<PlaylistHit[]> {
+  const json = await get<RawPlaylists>(`/search/playlist?q=${encodeURIComponent(query)}&limit=8`, 3600);
+  return (json?.data ?? []).map((playlist) => ({
+    id: playlist.id,
+    title: playlist.title,
+    creator: playlist.user?.name ?? "Deezer",
+    cover: playlist.picture_medium ?? "",
+    link: playlist.link ?? `https://www.deezer.com/playlist/${playlist.id}`,
+  }));
 }
 
 export type Artist = { id: number; name: string; picture: string; fans: number };
