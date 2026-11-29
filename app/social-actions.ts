@@ -147,6 +147,28 @@ export async function deleteComment(formData: FormData) {
   revalidatePath("/", "layout");
 }
 
+export async function deleteReviewFromCard(reviewId: number): Promise<{ error?: string }> {
+  const [me, locale] = await Promise.all([getCurrentProfile(), getLocale()]);
+  if (!me) return { error: t(locale, "loginRequired") };
+  if (!Number.isSafeInteger(reviewId) || reviewId <= 0) {
+    return { error: t(locale, "deletePublicationFailed") };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("reviews")
+    .delete()
+    .eq("id", reviewId)
+    .eq("user_id", me.id)
+    .select("id")
+    .maybeSingle();
+  if (error || !data) return { error: t(locale, "deletePublicationFailed") };
+
+  revalidatePath("/", "layout");
+  revalidatePath(`/avis/${reviewId}`);
+  return {};
+}
+
 export async function toggleCommentLike(commentId: number, like: boolean) {
   const me = await getCurrentProfile();
   if (!me) return;

@@ -612,6 +612,9 @@ main { grid-column: 2; width: 100%; max-width: 1240px; margin: 0 auto; padding: 
 .icon-round { list-style: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; color: var(--muted); cursor: pointer; }
 .icon-round::-webkit-details-marker { display: none; }
 .icon-round:hover { background: var(--bg); color: var(--ink); }
+.icon-round.delete-review { border: 0; background: none; color: var(--danger); flex: none; }
+.icon-round.delete-review:hover { background: var(--bg); }
+.icon-round.delete-review:disabled { cursor: wait; opacity: .6; }
 .post-head details.report .report-box { left: auto; right: 0; }
 .post-body { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: start; }
 .post-cover .cover { border-radius: 10px; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
