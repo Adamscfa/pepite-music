@@ -68,7 +68,7 @@ h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-he
 .search-category { flex: none; padding: 6px 14px; border: 1px solid color-mix(in srgb, var(--ink) 36%, var(--line)); border-radius: 999px; background: transparent; color: var(--muted); font-size: 16px; font-weight: 700; white-space: nowrap; }
 .search-category:hover { border-color: var(--gold); color: var(--ink); }
 .search-category[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); color: var(--ink); }
-.results { position: absolute; top: calc(100% + 50px); left: 0; right: 0; max-height: min(70vh, 560px); overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 30px rgb(0 0 0 / .14); padding: 6px; z-index: 6; }
+.results { position: absolute; top: calc(100% + 68px); left: 0; right: 0; max-height: min(70vh, 560px); overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 30px rgb(0 0 0 / .14); padding: 6px; z-index: 8; }
 .search-playlist-cover { display: grid; place-items: center; color: var(--ink); font-size: 20px; font-weight: 700; }
 .results a { display: flex; gap: 10px; align-items: center; width: 100%; padding: 6px; border-radius: 8px; }
 .results a:hover, .results a:focus-visible { background: var(--bg); }
