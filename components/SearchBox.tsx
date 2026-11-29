@@ -16,6 +16,7 @@ export default function SearchBox({ locale }: { locale: Locale }) {
   const [results, setResults] = useState<{ q: string; data: Results } | null>(null);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const q = query.trim();
   const found = q.length >= 2 && results?.q === q ? results.data : null;
 
@@ -68,6 +69,7 @@ export default function SearchBox({ locale }: { locale: Locale }) {
         <path d="m20 20-3.5-3.5" />
       </svg>
       <input
+        ref={input}
         type="search"
         id="recherche"
         placeholder={t(locale, "searchPlaceholder")}
@@ -81,6 +83,23 @@ export default function SearchBox({ locale }: { locale: Locale }) {
         onFocus={() => setOpen(true)}
         onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
       />
+      {query.length > 0 && (
+        <button
+          type="button"
+          className="search-clear"
+          aria-label={t(locale, "clearSearch")}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            setQuery("");
+            setOpen(true);
+            input.current?.focus();
+          }}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <path d="m8 8 8 8M16 8 8 16" />
+          </svg>
+        </button>
+      )}
       {open && found && (
         <div className="results">
           {found.artists.length + found.albums.length + found.tracks.length === 0 && (
