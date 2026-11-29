@@ -343,6 +343,13 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     signés et expirent ; les détails des albums et titres ne gardent donc plus
     ces URL en cache pendant 24 heures. Leur cache est renouvelé toutes les
     30 minutes. Aucun SQL.
+67. Barre de recherche modernisée (29 novembre 2026) : champ gris arrondi,
+    grande loupe et bouton pour effacer la saisie, avec des libellés accessibles
+    en français, anglais et espagnol. Les suggestions Deezer existantes restent
+    inchangées. Aucun SQL.
+68. Filtres de recherche (29 novembre 2026) : boutons Titres, Albums, Playlists
+    et Artistes pour limiter les résultats à une catégorie. Les playlists sont
+    cherchées dans Deezer et s’ouvrent sur Deezer. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -398,6 +405,8 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (langues) | Traduire les tendances, le pays et les actions des bandeaux de l'accueil | Aucun SQL à exécuter |
 | Aucun (publications) | Permettre à l'auteur de supprimer une publication depuis sa carte | Aucun SQL à exécuter |
 | Aucun (Deezer) | Renouveler régulièrement les liens de pré-écoute signés pour éviter leur expiration en cache | Aucun SQL à exécuter |
+| Aucun (recherche) | Moderniser la barre et ajouter l’effacement de la saisie | Aucun SQL à exécuter |
+| Aucun (recherche) | Ajouter les filtres Titres, Albums, Playlists et Artistes | Aucun SQL à exécuter |
 
 La fonction multilingue (français, anglais et espagnol) ne modifie pas la base
 Supabase : aucune requête SQL n’est à exécuter pour la langue. La détection par
@@ -458,6 +467,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Traduire les rubriques de tendances de l'accueil, leur pays et leurs commandes (aucun SQL)
 - [x] Permettre la suppression sécurisée de sa publication depuis la carte du fil (aucun SQL)
 - [x] Renouveler les URL Deezer de pré-écoute avant leur expiration (aucun SQL)
+- [x] Moderniser la barre de recherche Pépite et ajouter l’effacement de la saisie (aucun SQL)
+- [x] Ajouter les filtres Titres, Albums, Playlists et Artistes à la recherche (aucun SQL)
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
 - [x] E-mails envoyés par Brevo, modèles en français (vérifié le 1er novembre 2026)
 - [ ] Ajouter `CRON_SECRET` et `SUPABASE_SERVICE_ROLE_KEY` dans Vercel (README)
