@@ -4,6 +4,11 @@ import { frenchChartTitle } from "./country-names";
 // API publique de Deezer : pas de clé, mais pas de CORS non plus,
 // donc on l'appelle uniquement côté serveur.
 const API = process.env.DEEZER_API_URL ?? "https://api.deezer.com";
+const PREVIEW_CACHE_SECONDS = 1800;
+
+function previewCacheKey() {
+  return Math.floor(Date.now() / (PREVIEW_CACHE_SECONDS * 1000));
+}
 
 export type AlbumHit = {
   id: number;
@@ -98,7 +103,7 @@ type RawAlbum = {
 };
 
 export async function getAlbum(id: number): Promise<Album | null> {
-  const a = await get<RawAlbum>(`/album/${id}`, 86400);
+  const a = await get<RawAlbum>(`/album/${id}?_preview=${previewCacheKey()}`, PREVIEW_CACHE_SECONDS);
   if (!a) return null;
   const year = a.release_date ? Number(a.release_date.slice(0, 4)) : NaN;
   return {
@@ -433,7 +438,7 @@ type RawTrack = {
 };
 
 export async function getTrack(id: number): Promise<TrackDetail | null> {
-  const t = await get<RawTrack>(`/track/${id}`, 86400);
+  const t = await get<RawTrack>(`/track/${id}?_preview=${previewCacheKey()}`, PREVIEW_CACHE_SECONDS);
   if (!t) return null;
   const year = t.release_date ? Number(t.release_date.slice(0, 4)) : NaN;
   return {

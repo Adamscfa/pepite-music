@@ -339,11 +339,15 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     voit une icône de suppression, confirme l'action, puis la publication
     disparaît du fil. Le serveur vérifie la connexion et la propriété de l'avis.
     Aucun SQL.
-66. Barre de recherche modernisée (29 novembre 2026) : champ gris arrondi,
+66. Extraits Deezer (29 novembre 2026) : les liens MP3 de pré-écoute sont
+    signés et expirent ; les détails des albums et titres ne gardent donc plus
+    ces URL en cache pendant 24 heures. Leur cache est renouvelé toutes les
+    30 minutes. Aucun SQL.
+67. Barre de recherche modernisée (29 novembre 2026) : champ gris arrondi,
     grande loupe et bouton pour effacer la saisie, avec des libellés accessibles
     en français, anglais et espagnol. Les suggestions Deezer existantes restent
     inchangées. Aucun SQL.
-67. Filtres de recherche (29 novembre 2026) : boutons Titres, Albums, Playlists
+68. Filtres de recherche (29 novembre 2026) : boutons Titres, Albums, Playlists
     et Artistes pour limiter les résultats à une catégorie. Les playlists sont
     cherchées dans Deezer et s’ouvrent sur Deezer. Aucun SQL.
 
@@ -400,6 +404,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (langues) | Traduire le fil d'avis, les commentaires, le partage et leurs erreurs | Aucun SQL à exécuter |
 | Aucun (langues) | Traduire les tendances, le pays et les actions des bandeaux de l'accueil | Aucun SQL à exécuter |
 | Aucun (publications) | Permettre à l'auteur de supprimer une publication depuis sa carte | Aucun SQL à exécuter |
+| Aucun (Deezer) | Renouveler régulièrement les liens de pré-écoute signés pour éviter leur expiration en cache | Aucun SQL à exécuter |
 | Aucun (recherche) | Moderniser la barre et ajouter l’effacement de la saisie | Aucun SQL à exécuter |
 | Aucun (recherche) | Ajouter les filtres Titres, Albums, Playlists et Artistes | Aucun SQL à exécuter |
 
@@ -461,6 +466,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Traduire le fil d'avis et la conversation de commentaires en français, anglais et espagnol (aucun SQL)
 - [x] Traduire les rubriques de tendances de l'accueil, leur pays et leurs commandes (aucun SQL)
 - [x] Permettre la suppression sécurisée de sa publication depuis la carte du fil (aucun SQL)
+- [x] Renouveler les URL Deezer de pré-écoute avant leur expiration (aucun SQL)
 - [x] Moderniser la barre de recherche Pépite et ajouter l’effacement de la saisie (aucun SQL)
 - [x] Ajouter les filtres Titres, Albums, Playlists et Artistes à la recherche (aucun SQL)
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
