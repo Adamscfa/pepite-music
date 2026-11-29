@@ -339,6 +339,10 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     voit une icône de suppression, confirme l'action, puis la publication
     disparaît du fil. Le serveur vérifie la connexion et la propriété de l'avis.
     Aucun SQL.
+66. Extraits Deezer (29 novembre 2026) : les liens MP3 de pré-écoute sont
+    signés et expirent ; les détails des albums et titres ne gardent donc plus
+    ces URL en cache pendant 24 heures. Leur cache est renouvelé toutes les
+    30 minutes. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -393,6 +397,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (langues) | Traduire le fil d'avis, les commentaires, le partage et leurs erreurs | Aucun SQL à exécuter |
 | Aucun (langues) | Traduire les tendances, le pays et les actions des bandeaux de l'accueil | Aucun SQL à exécuter |
 | Aucun (publications) | Permettre à l'auteur de supprimer une publication depuis sa carte | Aucun SQL à exécuter |
+| Aucun (Deezer) | Renouveler régulièrement les liens de pré-écoute signés pour éviter leur expiration en cache | Aucun SQL à exécuter |
 
 La fonction multilingue (français, anglais et espagnol) ne modifie pas la base
 Supabase : aucune requête SQL n’est à exécuter pour la langue. La détection par
@@ -452,6 +457,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Traduire le fil d'avis et la conversation de commentaires en français, anglais et espagnol (aucun SQL)
 - [x] Traduire les rubriques de tendances de l'accueil, leur pays et leurs commandes (aucun SQL)
 - [x] Permettre la suppression sécurisée de sa publication depuis la carte du fil (aucun SQL)
+- [x] Renouveler les URL Deezer de pré-écoute avant leur expiration (aucun SQL)
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
 - [x] E-mails envoyés par Brevo, modèles en français (vérifié le 1er novembre 2026)
 - [ ] Ajouter `CRON_SECRET` et `SUPABASE_SERVICE_ROLE_KEY` dans Vercel (README)
