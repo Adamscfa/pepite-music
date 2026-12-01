@@ -132,7 +132,12 @@ export function ReviewMeta({ review, canLike }: { review: Review; canLike: boole
       <Link href={`${page}#commentaires`} className="action">
         <Icon name="comment" size={20} /> {review.comments}
       </Link>
-      <ShareButton title={review.track_title ?? review.album_title} path={page} compact />
+      <ShareButton
+        title={review.track_title ?? review.album_title}
+        path={page}
+        imagePath={`${page}/story`}
+        compact
+      />
     </div>
   );
 }

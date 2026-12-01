@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import CommentThread from "@/components/CommentThread";
 import Cover from "@/components/Cover";
 import ReviewCard from "@/components/ReviewCard";
-import StoryButton from "@/components/StoryButton";
 import { getComments, getCurrentProfile, getReview, getReviewCounts } from "@/lib/data";
 import { getAlbum, getArtist, getArtistAlbums } from "@/lib/deezer";
 
@@ -41,9 +40,6 @@ export default async function ReviewPage({ params }: PageProps<"/avis/[id]">) {
       <div className="feed-col">
         <div className="eyebrow">Avis</div>
         <ReviewCard review={review} canLike={Boolean(me)} />
-        <div className="row" style={{ justifyContent: "flex-start", margin: "-6px 0 0" }}>
-          <StoryButton reviewId={review.id} />
-        </div>
         <CommentThread
           reviewId={review.id}
           comments={comments}

@@ -86,6 +86,12 @@ const PATHS = {
   chevron: <path d="m6 9 6 6 6-6" />,
   reply: <path d="M10 8 5 12l5 4M5 12h9a5 5 0 0 1 5 5v1" />,
   download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
+  copy: (
+    <>
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+    </>
+  ),
   whatsapp: (
     <>
       <path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z" />
