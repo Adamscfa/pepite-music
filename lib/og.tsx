@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { siteLabel } from "./site";
 
 // Éléments communs aux images d'aperçu (quand on partage un lien).
 export const ogSize = { width: 1200, height: 630 };
@@ -45,5 +46,4 @@ export function OgBrand({ logo }: { logo: string }) {
   );
 }
 
-// Adresse du site à afficher en bas des images.
-export const siteLabel = (process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "pepite-music.vercel.app").replace(/^https?:\/\//, "");
+export { siteLabel };

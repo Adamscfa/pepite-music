@@ -4,7 +4,7 @@ Ce fichier sert de mémoire au projet. Il dit où on en est et quoi faire ensuit
 pour pouvoir reprendre le travail depuis n'importe quel compte ou n'importe quelle
 conversation. **À mettre à jour à chaque nouvelle étape.**
 
-Dernière mise à jour : 29 novembre 2026
+Dernière mise à jour : 1 décembre 2026
 
 ## Le projet en bref
 
@@ -356,6 +356,11 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 70. Visibilité des filtres de recherche (29 novembre 2026) : boutons avec un
     fond distinct, texte contrasté et sélection vert vif pour mieux les repérer.
     Aucun SQL.
+71. Nouveau domaine (1 décembre 2026) : les affiches et images de partage,
+    les adresses canoniques/SEO, les notifications et la configuration Android
+    utilisent maintenant `https://pepite-music.com`. Pour l'application Android,
+    le propriétaire doit encore configurer l'empreinte SHA-256 Play dans Vercel
+    puis reconstruire l'application. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -415,6 +420,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (recherche) | Ajouter les filtres Titres, Albums, Playlists et Artistes | Aucun SQL à exécuter |
 | Aucun (recherche) | Séparer visuellement les filtres de la liste de résultats | Aucun SQL à exécuter |
 | Aucun (recherche) | Renforcer le contraste et l'état sélectionné des filtres | Aucun SQL à exécuter |
+| Aucun (domaine) | Remplacer l'ancien domaine Vercel sur les affiches, SEO, notifications et configuration Android | Aucun SQL à exécuter |
 
 La fonction multilingue (français, anglais et espagnol) ne modifie pas la base
 Supabase : aucune requête SQL n’est à exécuter pour la langue. La détection par
@@ -479,6 +485,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Ajouter les filtres Titres, Albums, Playlists et Artistes à la recherche (aucun SQL)
 - [x] Corriger le chevauchement des filtres avec la liste de résultats (aucun SQL)
 - [x] Renforcer la visibilité des filtres et de leur état sélectionné (aucun SQL)
+- [x] Mettre à jour le domaine Pépite vers `https://pepite-music.com` dans les affiches, liens du site et configuration Android
+- [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
 - [x] E-mails envoyés par Brevo, modèles en français (vérifié le 1er novembre 2026)
 - [ ] Ajouter `CRON_SECRET` et `SUPABASE_SERVICE_ROLE_KEY` dans Vercel (README)
