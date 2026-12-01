@@ -1,7 +1,7 @@
+import { siteUrl } from "./site";
+
 // Adresse publique du site (la même que dans app/layout.tsx).
-export const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000";
+export { siteUrl };
 
 // « 4,3/5 (12 notes) » en français.
 export function ratingText(average: number, count: number) {

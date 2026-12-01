@@ -1,5 +1,6 @@
 import "server-only";
 import { createPrivateKey, sign, type KeyObject } from "node:crypto";
+import { siteUrl } from "./site";
 import type { createClient } from "./supabase/server";
 
 // Notifications sur le téléphone (Web Push), sans bibliothèque en plus.
@@ -11,11 +12,7 @@ import type { createClient } from "./supabase/server";
 // NEXT_PUBLIC_VAPID_PUBLIC_KEY et VAPID_PRIVATE_KEY.
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 const PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY ?? "";
-const SUBJECT =
-  process.env.VAPID_SUBJECT ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "mailto:contact@pepite.invalid");
+const SUBJECT = process.env.VAPID_SUBJECT ?? siteUrl;
 
 export const hasPush = Boolean(PUBLIC_KEY && PRIVATE_KEY);
 

@@ -10,7 +10,8 @@ vérifié. Le site et son aperçu restent inchangés.
   après la première publication).
 - Icônes, adresse du site et couleurs reprises du site installé.
 - Adresse de vérification Android : `/.well-known/assetlinks.json`. Elle sera
-  activée après configuration de l'empreinte de signature Play.
+  activée après configuration de l'empreinte de signature Play sur
+  `https://pepite-music.com`.
 
 ## Ce qu'Adams doit faire lui-même
 
@@ -25,13 +26,15 @@ vérifié. Le site et son aperçu restent inchangés.
    **Settings > Environment Variables**, nom
    `ANDROID_APP_SHA256_CERT_FINGERPRINTS`, valeur de l'empreinte copiée.
    Pour plusieurs certificats, les séparer par des virgules. Redéployer le
-   site ; l'adresse `https://pepite-music.vercel.app/.well-known/assetlinks.json`
+   site ; l'adresse `https://pepite-music.com/.well-known/assetlinks.json`
    doit alors renvoyer le lien Android.
 
 ## Générer l'application à envoyer à Google
 
 Installer Java 17 ou plus récent. Bubblewrap peut installer les outils Android
-nécessaires. Depuis le dossier du dépôt :
+nécessaires. Le manifeste `android/twa-manifest.json` cible maintenant
+`pepite-music.com` : reconstruis l'application avant de la publier ou de la
+mettre à jour sur Google Play. Depuis le dossier du dépôt :
 
 ```bash
 npx --yes @bubblewrap/cli update --manifest=android

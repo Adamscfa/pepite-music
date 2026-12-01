@@ -1,6 +1,6 @@
 {
   "packageId": "com.adamscfa.pepite",
-  "host": "pepite-music.vercel.app",
+  "host": "pepite-music.com",
   "name": "Pépite",
   "launcherName": "Pépite",
   "display": "standalone",
@@ -11,8 +11,8 @@
   "backgroundColor": "#F3F2F7",
   "enableNotifications": true,
   "startUrl": "/",
-  "iconUrl": "https://pepite-music.vercel.app/icons/icon-512.png",
-  "maskableIconUrl": "https://pepite-music.vercel.app/icons/maskable-512.png",
+  "iconUrl": "https://pepite-music.com/icons/icon-512.png",
+  "maskableIconUrl": "https://pepite-music.com/icons/maskable-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./android.keystore",
@@ -20,7 +20,7 @@
   },
   "appVersionCode": 1,
   "appVersion": "1.0.0",
-  "webManifestUrl": "https://pepite-music.vercel.app/manifest.webmanifest",
+  "webManifestUrl": "https://pepite-music.com/manifest.webmanifest",
   "generatorApp": "bubblewrap-cli",
   "fallbackType": "customtabs",
   "minSdkVersion": 23,
