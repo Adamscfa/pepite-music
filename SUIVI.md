@@ -361,6 +361,15 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     utilisent maintenant `https://pepite-music.com`. Pour l'application Android,
     le propriétaire doit encore configurer l'empreinte SHA-256 Play dans Vercel
     puis reconstruire l'application. Aucun SQL.
+72. Partage sur téléphone (1 décembre 2026) : le bouton ouvre un panneau fixe
+    adapté à l'écran avec des choix WhatsApp, copie du lien et partage système.
+    Le panneau ne se décale plus sur le bord de l'écran. Aucun SQL.
+73. Partage d'avis en image (1 décembre 2026) : l'affiche verticale est intégrée
+    au panneau « Partager » et se partage comme une vraie image en la touchant.
+    Le bouton séparé « Image pour ta story » a été retiré. Le lien n'est pas
+    ajouté à l'image ; il reste partageable séparément. Certains téléphones
+    téléchargeront l'image si le partage de fichiers n'est pas pris en charge.
+    Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -421,6 +430,8 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (recherche) | Séparer visuellement les filtres de la liste de résultats | Aucun SQL à exécuter |
 | Aucun (recherche) | Renforcer le contraste et l'état sélectionné des filtres | Aucun SQL à exécuter |
 | Aucun (domaine) | Remplacer l'ancien domaine Vercel sur les affiches, SEO, notifications et configuration Android | Aucun SQL à exécuter |
+| Aucun (partage mobile) | Afficher les choix de partage dans un panneau adapté à l'écran du téléphone | Aucun SQL à exécuter |
+| Aucun (partage d'avis) | Intégrer le partage de l'affiche verticale au bouton « Partager » et garder le lien à part | Aucun SQL à exécuter |
 
 La fonction multilingue (français, anglais et espagnol) ne modifie pas la base
 Supabase : aucune requête SQL n’est à exécuter pour la langue. La détection par
@@ -486,6 +497,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Corriger le chevauchement des filtres avec la liste de résultats (aucun SQL)
 - [x] Renforcer la visibilité des filtres et de leur état sélectionné (aucun SQL)
 - [x] Mettre à jour le domaine Pépite vers `https://pepite-music.com` dans les affiches, liens du site et configuration Android
+- [x] Afficher correctement les options de partage sur téléphone (aucun SQL)
+- [x] Intégrer l'affiche d'un avis dans « Partager » et retirer le bouton story séparé (aucun SQL)
 - [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
 - [x] E-mails envoyés par Brevo, modèles en français (vérifié le 1er novembre 2026)
