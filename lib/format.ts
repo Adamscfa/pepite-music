@@ -1,10 +1,17 @@
 import { t, type Locale } from "./i18n";
 
-// "il y a 12 minutes", "hier", "il y a 3 jours"...
+const COMPACT_UNITS: Record<Locale, Record<"year" | "month" | "week" | "day" | "hour" | "minute", string>> = {
+  fr: { year: "a", month: "mo", week: "sem", day: "j", hour: "h", minute: "min" },
+  en: { year: "y", month: "mo", week: "w", day: "d", hour: "h", minute: "m" },
+  es: { year: "a", month: "mes", week: "sem", day: "d", hour: "h", minute: "min" },
+};
+
+// Horodatage compact, comme « 3j » ou « 11h ».
 export function timeAgo(iso: string, locale: Locale = "fr"): string {
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-  const seconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
-  const steps: [Intl.RelativeTimeFormatUnit, number][] = [
+  const seconds = Math.abs((new Date(iso).getTime() - Date.now()) / 1000);
+  if (!Number.isFinite(seconds) || seconds < 60) return t(locale, "justNow");
+
+  const steps: ["year" | "month" | "week" | "day" | "hour" | "minute", number][] = [
     ["year", 31536000],
     ["month", 2592000],
     ["week", 604800],
@@ -13,7 +20,7 @@ export function timeAgo(iso: string, locale: Locale = "fr"): string {
     ["minute", 60],
   ];
   for (const [unit, size] of steps) {
-    if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
+    if (seconds >= size) return `${Math.floor(seconds / size)}${COMPACT_UNITS[locale][unit]}`;
   }
   return t(locale, "justNow");
 }
