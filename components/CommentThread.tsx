@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useOptimistic, useState, useTransition } from "react";
+import { useMemo, useRef, useState } from "react";
 import { deleteComment, toggleCommentLike } from "@/app/social-actions";
 import type { Author, Comment } from "@/lib/data";
 import { timeAgo } from "@/lib/format";
@@ -231,30 +231,60 @@ function countAll(id: number, childrenOf: Map<number, Comment[]>): number {
 }
 
 function CommentLike({ comment, canLike, locale }: { comment: Comment; canLike: boolean; locale: Locale }) {
-  const [state, setState] = useOptimistic({ likes: comment.likes, liked: comment.liked });
-  const [, startTransition] = useTransition();
+  const [state, setState] = useState({ likes: comment.likes, liked: comment.liked });
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const pendingRef = useRef(false);
   if (!canLike) {
     return (
       <Link href="/connexion" className="heart-btn" title={t(locale, "loginToLikeComment")}>
-        <Icon name="heart" size={17} filled /> {state.likes}
+        <Icon name="heart" size={17} filled={state.liked} /> {state.likes}
       </Link>
     );
   }
-  return (
-    <button
-      type="button"
-      className="heart-btn"
-      aria-pressed={state.liked}
-      aria-label={state.liked ? t(locale, "unlikeComment") : t(locale, "likeComment")}
-      onClick={() =>
-        startTransition(async () => {
-          const next = !state.liked;
-          setState({ liked: next, likes: state.likes + (next ? 1 : -1) });
-          await toggleCommentLike(comment.id, next);
-        })
+
+  async function handleToggle() {
+    if (pendingRef.current) return;
+    const previous = state;
+    const nextLiked = !previous.liked;
+    const nextState = { liked: nextLiked, likes: Math.max(0, previous.likes + (nextLiked ? 1 : -1)) };
+    pendingRef.current = true;
+    setState(nextState);
+    setPending(true);
+    setError("");
+
+    try {
+      const result = await toggleCommentLike(comment.id, nextLiked, nextState.likes);
+      if (result.error) {
+        setState(previous);
+        setError(result.error);
+      } else {
+        setState({ liked: result.liked, likes: result.likes });
       }
-    >
-      <Icon name="heart" size={17} filled /> {state.likes}
-    </button>
+    } catch (actionError) {
+      console.error("J'aime du commentaire impossible :", actionError);
+      setState(previous);
+      setError(t(locale, "commentLikeFailed"));
+    } finally {
+      pendingRef.current = false;
+      setPending(false);
+    }
+  }
+
+  return (
+    <span className="comment-like-control">
+      <button
+        type="button"
+        className="heart-btn"
+        aria-pressed={state.liked}
+        aria-label={`${t(locale, state.liked ? "unlikeComment" : "likeComment")}: ${state.likes}`}
+        aria-busy={pending}
+        disabled={pending}
+        onClick={handleToggle}
+      >
+        <Icon name="heart" size={17} filled={state.liked} /> {state.likes}
+      </button>
+      {error && <span className="comment-like-error" role="alert">{error}</span>}
+    </span>
   );
 }

@@ -728,11 +728,14 @@ main { grid-column: 2; width: 100%; max-width: 1240px; margin: 0 auto; padding: 
 .comment-head { gap: 6px; }
 .comment-author-badge { border-radius: 999px; background: var(--gold-soft); color: var(--gold); padding: 2px 7px; font-size: 11px !important; font-weight: 700; }
 .comment-actions { display: flex; align-items: center; gap: 18px; min-height: 24px; }
+.comment-like-control { position: relative; display: inline-flex; justify-content: center; }
 .heart-btn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: none; border: 0; padding: 4px 2px; color: var(--muted); font-weight: 600; font-size: 12px; }
 .heart-btn svg { opacity: .55; }
 .heart-btn:hover { color: var(--ink); }
+.heart-btn:disabled { cursor: wait; opacity: .7; }
 .heart-btn[aria-pressed="true"] { color: #E0457B; }
 .heart-btn[aria-pressed="true"] svg { opacity: 1; animation: pop .35s ease; }
+.comment-like-error { position: absolute; z-index: 3; top: calc(100% + 4px); right: 0; width: max-content; max-width: min(72vw, 260px); padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--danger); box-shadow: var(--shadow); font-size: 11px; }
 .comment-more { position: relative; }
 .comment-more summary { list-style: none; cursor: pointer; color: var(--muted); display: grid; place-items: center; }
 .comment-more summary::-webkit-details-marker { display: none; }
