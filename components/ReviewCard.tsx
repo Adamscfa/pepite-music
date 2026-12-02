@@ -4,11 +4,9 @@ import { timeAgo } from "@/lib/format";
 import { getLocale } from "@/lib/server-locale";
 import { t, type Locale } from "@/lib/i18n";
 import Avatar from "./Avatar";
-import CommentForm from "./CommentForm";
 import Cover from "./Cover";
 import DeleteReviewButton from "./DeleteReviewButton";
 import DemoBadge from "./DemoBadge";
-import MentionText from "./MentionText";
 import Icon from "./Icon";
 import LikeButton from "./LikeButton";
 import ReportButton from "./ReportButton";
@@ -36,7 +34,6 @@ export default async function ReviewCard({
   const album = `/album/${review.album_id}`;
   const target = review.track_id ? `/titre/${review.track_id}` : album;
   const title = review.track_title ?? review.album_title;
-  const page = `/avis/${review.id}`;
 
   return (
     <article className="post">
@@ -90,39 +87,13 @@ export default async function ReviewCard({
       {withComments ? (
         <ReviewCommentsDisclosure>
           <ReviewMeta review={review} canLike={canLike} canSave={Boolean(me)} locale={locale} inlineComments />
-          <ReviewCommentsPanel id={`review-comments-${review.id}`}>
-            <div className="post-comments">
-              <div className="post-comments-head">
-                <span>{t(locale, "commentsHeading").replace("{count}", String(review.comments))}</span>
-                {review.comments > review.preview.length && (
-                  <Link href={`${page}#commentaires`} className="more-link">
-                    {t(locale, "seeAllComments")} →
-                  </Link>
-                )}
-              </div>
-              {review.preview.map((c) => (
-                <div className="mini-comment" key={c.id}>
-                  <Avatar user={c.profile} />
-                  <div>
-                    <div className="comment-head">
-                      <Link href={`/profil/${c.profile.username}`} className="link-under">
-                        <b>{c.profile.display_name}</b>
-                      </Link>
-                      <DemoBadge show={c.profile.is_demo} />
-                      <span>{timeAgo(c.created_at, locale)}</span>
-                    </div>
-                    <p className="comment-body">
-                      <MentionText text={c.body} />
-                    </p>
-                    <Link href={`${page}#c-${c.id}`} className="text-btn">
-                      {t(locale, "replyLabel")}
-                    </Link>
-                  </div>
-                </div>
-              ))}
-              {me && <CommentForm reviewId={review.id} me={me} />}
-            </div>
-          </ReviewCommentsPanel>
+          <ReviewCommentsPanel
+            id={`review-comments-${review.id}`}
+            reviewId={review.id}
+            authorId={review.user_id}
+            me={me ? { username: me.username, display_name: me.display_name, avatar_url: me.avatar_url } : null}
+            meId={me?.id ?? null}
+          />
         </ReviewCommentsDisclosure>
       ) : (
         <ReviewMeta review={review} canLike={canLike} canSave={Boolean(me)} locale={locale} />

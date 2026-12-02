@@ -36,12 +36,16 @@ export default function CommentThread({
   comments,
   me,
   meId,
+  sheet = false,
+  onCommentAdded,
 }: {
   reviewId: number;
   authorId: string;
   comments: Comment[];
   me: Author | null;
   meId: string | null;
+  sheet?: boolean;
+  onCommentAdded?: () => void;
 }) {
   const locale = useLocale();
   const [sort, setSort] = useState<Sort>("top");
@@ -81,14 +85,19 @@ export default function CommentThread({
   const ctx: Ctx = { reviewId, authorId, me, meId, childrenOf, replying, setReplying, locale };
 
   return (
-    <section className="thread-box" id="commentaires">
+    <section className={`thread-box${sheet ? " thread-box-sheet" : ""}`} id={sheet ? undefined : "commentaires"}>
       <h2 className="thread-title">
         <Icon name="comment" size={22} filled /> {t(locale, "commentsHeading").replace("{count}", String(comments.length))}
       </h2>
 
       <div className="thread-new">
         {me ? (
-          <CommentForm reviewId={reviewId} me={me} placeholder={t(locale, "addCommentPlaceholder")} />
+          <CommentForm
+            reviewId={reviewId}
+            me={me}
+            placeholder={t(locale, "addCommentPlaceholder")}
+            onDone={onCommentAdded}
+          />
         ) : (
           <p className="small">
             <Link href="/connexion" className="link-btn">
