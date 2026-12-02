@@ -66,7 +66,7 @@ const PATHS = {
       <path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6" />
     </>
   ),
-  shareArrow: <path d="M4 12h10a6 6 0 0 1 6 6v1M14 6l6 6-6 6" />,
+  paperPlane: <path d="m22 2-7 20-4-9-9-4zM22 2 11 13" />,
   send: <path d="m3 11 18-8-8 18-2-8z" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   music: (
