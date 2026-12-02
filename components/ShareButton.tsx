@@ -82,7 +82,7 @@ export default function ShareButton({
           setShareUrl(url);
         }}
       >
-        {compact && <Icon name="shareArrow" size={22} />}
+        {compact && <Icon name="paperPlane" size={22} />}
         <span className={compact ? "action-label" : undefined}>{t(locale, "shareButtonLabel")}</span>
       </button>
       <dialog
