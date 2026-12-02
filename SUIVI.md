@@ -394,6 +394,9 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 80. Commentaires en panneau mobile (2 décembre 2026) : l'icône ouvre une feuille
     sombre qui glisse du bas, avec arrière-plan assombri, commentaires défilants
     et saisie fixe. Tous les commentaires sont chargés à l'ouverture. Aucun SQL.
+81. Défilement des commentaires mobiles (2 décembre 2026) : le panneau utilise
+    maintenant une hauteur flex explicite pour réserver l'espace entre l'en-tête
+    et la saisie; le geste vertical fonctionne dans la liste. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -461,6 +464,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (commentaires) | Mentionner l'auteur, aligner les « J'aime » et ajouter des émojis rapides | Aucun SQL à exécuter |
 | Aucun (horodatage) | Afficher les temps relatifs en format compact, par exemple « 3j » ou « 11h » | Aucun SQL à exécuter |
 | Aucun (commentaires mobiles) | Ouvrir les commentaires dans une feuille animée, défilante et avec saisie fixe | Aucun SQL à exécuter |
+| Aucun (commentaires mobiles) | Corriger le défilement tactile de la liste de commentaires | Aucun SQL à exécuter |
 
 La fonction multilingue (français, anglais et espagnol) ne modifie pas la base
 Supabase : aucune requête SQL n’est à exécuter pour la langue. La détection par
@@ -533,6 +537,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Masquer les commentaires sous les avis jusqu'au clic sur l'icône commentaire (aucun SQL)
 - [x] Afficher les heures de publication et autres temps relatifs en format compact (aucun SQL)
 - [x] Afficher les commentaires dans une feuille mobile animée comme sur Instagram (aucun SQL)
+- [x] Corriger le défilement vertical des commentaires dans la feuille mobile (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
 - [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
