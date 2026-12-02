@@ -213,13 +213,45 @@ export async function deleteReviewFromCard(reviewId: number): Promise<{ error?: 
   return {};
 }
 
-export async function toggleCommentLike(commentId: number, like: boolean) {
+export async function toggleCommentLike(
+  commentId: number,
+  like: boolean,
+  fallbackCount: number,
+): Promise<{ liked: boolean; likes: number; error?: string }> {
   const me = await getCurrentProfile();
-  if (!me) return;
+  const locale = await getLocale();
+  const safeFallbackCount = Number.isSafeInteger(fallbackCount) && fallbackCount >= 0 ? fallbackCount : 0;
+  if (!me) return { liked: !like, likes: safeFallbackCount, error: t(locale, "loginRequired") };
+  if (!Number.isSafeInteger(commentId) || commentId <= 0 || !Number.isSafeInteger(fallbackCount) || fallbackCount < 0) {
+    return { liked: !like, likes: safeFallbackCount, error: t(locale, "commentLikeFailed") };
+  }
+
   const supabase = await createClient();
-  if (like) await supabase.from("comment_likes").insert({ comment_id: commentId, user_id: me.id });
-  else await supabase.from("comment_likes").delete().eq("comment_id", commentId).eq("user_id", me.id);
+  if (like) {
+    const { error } = await supabase.from("comment_likes").insert({ comment_id: commentId, user_id: me.id });
+    if (error && error.code !== "23505") {
+      console.error("J'aime du commentaire impossible :", error);
+      return { liked: false, likes: safeFallbackCount, error: t(locale, "commentLikeFailed") };
+    }
+  } else {
+    const { error } = await supabase.from("comment_likes").delete().eq("comment_id", commentId).eq("user_id", me.id);
+    if (error) {
+      console.error("Retrait du j'aime du commentaire impossible :", error);
+      return { liked: true, likes: safeFallbackCount, error: t(locale, "commentLikeFailed") };
+    }
+  }
+
+  const { count, error: countError } = await supabase
+    .from("comment_likes")
+    .select("comment_id", { count: "exact", head: true })
+    .eq("comment_id", commentId);
+  if (countError) {
+    console.error("Comptage des j'aime du commentaire impossible :", countError);
+    return { liked: like, likes: fallbackCount };
+  }
+
   revalidatePath("/", "layout");
+  return { liked: like, likes: count ?? fallbackCount };
 }
 
 // ---- Abonnements ----
