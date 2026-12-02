@@ -661,7 +661,7 @@ main { grid-column: 2; width: 100%; max-width: 1240px; margin: 0 auto; padding: 
 .comments-sheet-message { padding: 28px 18px; color: var(--muted); text-align: center; }
 .thread-box-sheet { display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; min-height: 0; border: 0; border-radius: 0; box-shadow: none; overflow: hidden; }
 .thread-box-sheet .thread-title, .thread-box-sheet .sort-chips { display: none; }
-.thread-box-sheet .comments { order: 1; flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 8px 18px 14px; }
+.thread-box-sheet > .comments { order: 1; flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 8px 18px 14px; }
 .thread-box-sheet .thread-empty { order: 1; flex: 1 1 auto; display: grid; align-content: center; }
 .thread-box-sheet .thread-new { order: 2; flex: none; padding: 12px 16px max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); border-bottom: 0; background: var(--surface); }
 .thread-box-sheet .thread-new .comment-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }

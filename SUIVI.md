@@ -401,6 +401,9 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     compteur changent ensemble; les clics répétés attendent la confirmation
     serveur, le compteur est confirmé depuis Supabase et les erreurs annulent le
     changement visuel. Aucun SQL.
+83. Défilement imbriqué des réponses (2 décembre 2026) : seule la liste principale
+    défile dans le panneau; les réponses imbriquées restent dans le même flux
+    pour éviter les accrocs tactiles. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -470,6 +473,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (commentaires mobiles) | Ouvrir les commentaires dans une feuille animée, défilante et avec saisie fixe | Aucun SQL à exécuter |
 | Aucun (commentaires mobiles) | Corriger le défilement tactile de la liste de commentaires | Aucun SQL à exécuter |
 | Aucun (commentaires) | Synchroniser visuellement et en base les cœurs et compteurs | Aucun SQL à exécuter |
+| Aucun (commentaires mobiles) | Éviter les zones de défilement imbriquées qui bloquent le geste | Aucun SQL à exécuter |
 
 La fonction multilingue (français, anglais et espagnol) ne modifie pas la base
 Supabase : aucune requête SQL n’est à exécuter pour la langue. La détection par
@@ -544,6 +548,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Afficher les commentaires dans une feuille mobile animée comme sur Instagram (aucun SQL)
 - [x] Corriger le défilement vertical des commentaires dans la feuille mobile (aucun SQL)
 - [x] Synchroniser les cœurs de commentaires et leurs compteurs avec la confirmation serveur (aucun SQL)
+- [x] Garder les réponses imbriquées dans l'unique zone de défilement (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
 - [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
