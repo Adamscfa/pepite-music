@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
-import { areFriends, EMOJIS, getCurrentProfile, getProfileByUsername, weekStart } from "@/lib/data";
+import { areFriends, EMOJIS, getComments, getCurrentProfile, getProfileByUsername, weekStart } from "@/lib/data";
+import type { Comment } from "@/lib/data";
 import { getAlbum } from "@/lib/deezer";
 import { t } from "@/lib/i18n";
 import { pushTo } from "@/lib/push";
@@ -11,6 +12,7 @@ import { getLocale } from "@/lib/server-locale";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; done?: boolean };
+export type CommentsResult = { comments: Comment[]; error?: string };
 
 const LOGIN = "Connecte-toi d'abord.";
 
@@ -34,6 +36,17 @@ function notifyLater(supabase: Supabase, users: () => Promise<(string | null | u
 }
 const FAILED = "Ça n'a pas marché. Réessaie dans un instant.";
 const TOO_FAST = "Doucement ! Tu as beaucoup écrit en peu de temps. Attends une minute avant de recommencer.";
+
+export async function loadReviewComments(reviewId: number): Promise<CommentsResult> {
+  const locale = await getLocale();
+  if (!Number.isSafeInteger(reviewId) || reviewId <= 0) return { comments: [], error: t(locale, "commentFailed") };
+  try {
+    return { comments: await getComments(reviewId) };
+  } catch (error) {
+    console.error("Chargement des commentaires impossible :", error);
+    return { comments: [], error: t(locale, "commentFailed") };
+  }
+}
 
 // La base refuse au-delà de 20 commentaires ou messages par minute (fichier 10).
 const tooFast = (error: { message?: string } | null) => Boolean(error?.message?.includes("trop_vite"));
