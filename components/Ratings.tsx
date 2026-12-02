@@ -2,6 +2,7 @@ import Link from "next/link";
 import RatingForm from "@/app/album/RatingForm";
 import { getCurrentProfile, type Profile, type Review } from "@/lib/data";
 import { formatScore, timeAgo } from "@/lib/format";
+import { getLocale } from "@/lib/server-locale";
 import { hasSupabaseConfig } from "@/lib/supabase/config";
 import AuthorLink from "./AuthorLink";
 import ReportButton from "./ReportButton";
@@ -82,7 +83,7 @@ export function RatePanel({
 }
 
 export async function MemberReviews({ reviews, canLike }: { reviews: Review[]; canLike: boolean }) {
-  const me = await getCurrentProfile();
+  const [me, locale] = await Promise.all([getCurrentProfile(), getLocale()]);
   return (
     <section>
       <h2 className="section-title" style={{ marginTop: 28 }}>
@@ -102,7 +103,7 @@ export async function MemberReviews({ reviews, canLike }: { reviews: Review[]; c
                 )}
               </div>
               {r.body && <p>{r.body}</p>}
-              <ReviewMeta review={r} canLike={canLike} />
+              <ReviewMeta review={r} canLike={canLike} locale={locale} />
             </div>
           ))
         ) : (

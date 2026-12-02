@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useOptimistic, useTransition } from "react";
 import { toggleLike } from "@/app/social-actions";
+import { t } from "@/lib/i18n";
 import Icon from "./Icon";
+import { useLocale } from "./LocaleProvider";
 
 // Le cœur change tout de suite, la base suit en arrière-plan.
 export default function LikeButton({
@@ -17,13 +19,16 @@ export default function LikeButton({
   liked: boolean;
   canLike: boolean;
 }) {
+  const locale = useLocale();
   const [state, setState] = useOptimistic({ likes, liked });
   const [, startTransition] = useTransition();
 
   if (!canLike) {
     return (
       <Link href="/connexion" className="action" title="Connecte-toi pour aimer">
-        <Icon name="thumb" size={20} /> {likes}
+        <Icon name="thumb" size={22} />
+        <span className="action-label">{t(locale, "likeActionLabel")}</span>
+        <span className="action-count">{likes}</span>
       </Link>
     );
   }
@@ -32,7 +37,7 @@ export default function LikeButton({
       type="button"
       className="action like-action"
       aria-pressed={state.liked}
-      aria-label={state.liked ? "Je n'aime plus" : "J'aime"}
+      aria-label={`${t(locale, state.liked ? "unlikeActionLabel" : "likeActionLabel")}: ${state.likes}`}
       onClick={() =>
         startTransition(async () => {
           const next = !state.liked;
@@ -41,7 +46,9 @@ export default function LikeButton({
         })
       }
     >
-      <Icon name="thumb" size={20} filled={state.liked} /> {state.likes}
+      <Icon name="thumb" size={22} filled={state.liked} />
+      <span className="action-label">{t(locale, "likeActionLabel")}</span>
+      <span className="action-count">{state.likes}</span>
     </button>
   );
 }
