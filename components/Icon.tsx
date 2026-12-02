@@ -57,7 +57,7 @@ const PATHS = {
   thumb: (
     <path d="M7 10v10H4V10zM7 10l4-7c1.4 0 2.4 1.2 2.1 2.6L12.6 9H19a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H7" />
   ),
-  comment: <path d="M4 5h16v11H9l-5 4z" />,
+  comment: <path d="M12 3.5c-5 0-9 3.3-9 7.5 0 2.4 1.3 4.5 3.5 5.9L5 21l5.2-2.7c.6.1 1.2.2 1.8.2 5 0 9-3.3 9-7.5s-4-7.5-9-7.5z" />,
   share: (
     <>
       <circle cx="6" cy="12" r="2.5" />
@@ -66,6 +66,7 @@ const PATHS = {
       <path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6" />
     </>
   ),
+  shareArrow: <path d="M4 12h10a6 6 0 0 1 6 6v1M14 6l6 6-6 6" />,
   send: <path d="m3 11 18-8-8 18-2-8z" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   music: (

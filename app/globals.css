@@ -637,9 +637,13 @@ main { grid-column: 2; width: 100%; max-width: 1240px; margin: 0 auto; padding: 
 .post-text p { margin: 4px 0 0; font-size: 16px; max-width: 60ch; white-space: pre-line; overflow-wrap: anywhere; }
 .post-actions { display: flex; align-items: center; gap: 6px 22px; flex-wrap: wrap; border-top: 1px solid var(--line); margin-top: 16px; padding: 10px 0; }
 .action { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 6px 4px; color: var(--ink); font-size: 15px; font-weight: 500; border-radius: 8px; }
+.post-actions > .action { flex: 1; justify-content: center; gap: 7px; min-height: 44px; font-size: 14px; }
+.post-actions > .action .icon { width: 22px; height: 22px; flex: none; }
+.post-actions .action-label { display: inline; }
+.post-actions .action-count { color: var(--muted); font-size: 13px; }
 .action:hover { color: var(--gold); }
 .action[aria-pressed="true"] { color: var(--gold); font-weight: 700; }
-.action.share { margin-left: auto; }
+.action.share { margin-left: 0; }
 .post-actions .reactions { margin-left: 2px; }
 .post-comments { border-top: 1px solid var(--line); padding: 14px 0 12px; display: grid; gap: 12px; }
 .post-comments-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 15px; }
@@ -1063,7 +1067,7 @@ main:has(.chat) { padding-bottom: 0; }
   .post-actions .reactions { grid-column: 1 / -1; grid-row: 1; justify-content: flex-start; }
   .post-actions .action { justify-content: center; padding: 8px 0; }
   .post-actions .action.share { margin-left: 0; }
-  .post-actions .action-label { display: none; }
+  .post-actions .action-label { display: inline; }
   .post-actions details.report { display: none; }
   .post-comments { gap: 10px; }
   .mini-comment { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; }
@@ -1338,7 +1342,7 @@ main:has(.chat) { padding-top: 0; }
 /* =====================================================================
    Barre d'actions simplifiée (j'aime, commentaires, partager) et étoiles plus grandes
    ===================================================================== */
-.post-actions .action.share { margin-left: auto; }
+.post-actions .action.share { margin-left: 0; }
 .stars { font-size: 18px; letter-spacing: 2px; }
 .post-text .stars { font-size: 24px; letter-spacing: 3px; margin-top: 2px; }
 .mini .stars, .who .stars { font-size: 17px; }

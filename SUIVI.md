@@ -370,6 +370,10 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     ajouté à l'image ; il reste partageable séparément. Certains téléphones
     téléchargeront l'image si le partage de fichiers n'est pas pris en charge.
     Aucun SQL.
+74. Barre d'actions des avis (2 décembre 2026) : présentation façon Facebook,
+    avec les boutons « J’aime », « Commenter » et « Partager », leurs icônes et
+    compteurs alignés et répartis sur la largeur. Le pouce « J’aime » est gardé.
+    Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -432,6 +436,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (domaine) | Remplacer l'ancien domaine Vercel sur les affiches, SEO, notifications et configuration Android | Aucun SQL à exécuter |
 | Aucun (partage mobile) | Afficher les choix de partage dans un panneau adapté à l'écran du téléphone | Aucun SQL à exécuter |
 | Aucun (partage d'avis) | Intégrer le partage de l'affiche verticale au bouton « Partager » et garder le lien à part | Aucun SQL à exécuter |
+| Aucun (interface) | Présenter les actions des avis avec libellés, icônes et compteurs façon Facebook | Aucun SQL à exécuter |
 
 La fonction multilingue (français, anglais et espagnol) ne modifie pas la base
 Supabase : aucune requête SQL n’est à exécuter pour la langue. La détection par
@@ -499,6 +504,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Mettre à jour le domaine Pépite vers `https://pepite-music.com` dans les affiches, liens du site et configuration Android
 - [x] Afficher correctement les options de partage sur téléphone (aucun SQL)
 - [x] Intégrer l'affiche d'un avis dans « Partager » et retirer le bouton story séparé (aucun SQL)
+- [x] Garder le pouce « J’aime » et présenter les actions d'avis façon Facebook (aucun SQL)
 - [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
 - [x] E-mails envoyés par Brevo, modèles en français (vérifié le 1er novembre 2026)
