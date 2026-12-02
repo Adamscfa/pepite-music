@@ -15,6 +15,11 @@ import ReportButton from "./ReportButton";
 import SaveReviewButton from "./SaveReviewButton";
 import ShareButton from "./ShareButton";
 import Stars from "./Stars";
+import {
+  ReviewCommentsDisclosure,
+  ReviewCommentsPanel,
+  ReviewCommentsToggle,
+} from "./ReviewCommentsDisclosure";
 
 // Un avis publié : l'auteur, la pochette, la note, le texte, puis les actions.
 // Dans le fil (withComments), on montre aussi les derniers commentaires et un champ pour répondre.
@@ -82,43 +87,45 @@ export default async function ReviewCard({
         </div>
       </div>
 
-      <ReviewMeta review={review} canLike={canLike} canSave={Boolean(me)} locale={locale} />
-
-      {withComments && (
-        <div className="post-comments">
-          <div className="post-comments-head">
-            <Link href={`${page}#commentaires`} className="link-under">
-              <Icon name="comment" size={17} />{" "}
-              {t(locale, "commentsHeading").replace("{count}", String(review.comments))}
-            </Link>
-            {review.comments > review.preview.length && (
-              <Link href={`${page}#commentaires`} className="more-link">
-                {t(locale, "seeAllComments")} →
-              </Link>
-            )}
-          </div>
-          {review.preview.map((c) => (
-            <div className="mini-comment" key={c.id}>
-              <Avatar user={c.profile} />
-              <div>
-                <div className="comment-head">
-                  <Link href={`/profil/${c.profile.username}`} className="link-under">
-                    <b>{c.profile.display_name}</b>
+      {withComments ? (
+        <ReviewCommentsDisclosure>
+          <ReviewMeta review={review} canLike={canLike} canSave={Boolean(me)} locale={locale} inlineComments />
+          <ReviewCommentsPanel id={`review-comments-${review.id}`}>
+            <div className="post-comments">
+              <div className="post-comments-head">
+                <span>{t(locale, "commentsHeading").replace("{count}", String(review.comments))}</span>
+                {review.comments > review.preview.length && (
+                  <Link href={`${page}#commentaires`} className="more-link">
+                    {t(locale, "seeAllComments")} →
                   </Link>
-                  <DemoBadge show={c.profile.is_demo} />
-                  <span>{timeAgo(c.created_at, locale)}</span>
-                </div>
-                <p className="comment-body">
-                  <MentionText text={c.body} />
-                </p>
-                <Link href={`${page}#c-${c.id}`} className="text-btn">
-                  {t(locale, "replyLabel")}
-                </Link>
+                )}
               </div>
+              {review.preview.map((c) => (
+                <div className="mini-comment" key={c.id}>
+                  <Avatar user={c.profile} />
+                  <div>
+                    <div className="comment-head">
+                      <Link href={`/profil/${c.profile.username}`} className="link-under">
+                        <b>{c.profile.display_name}</b>
+                      </Link>
+                      <DemoBadge show={c.profile.is_demo} />
+                      <span>{timeAgo(c.created_at, locale)}</span>
+                    </div>
+                    <p className="comment-body">
+                      <MentionText text={c.body} />
+                    </p>
+                    <Link href={`${page}#c-${c.id}`} className="text-btn">
+                      {t(locale, "replyLabel")}
+                    </Link>
+                  </div>
+                </div>
+              ))}
+              {me && <CommentForm reviewId={review.id} me={me} />}
             </div>
-          ))}
-          {me && <CommentForm reviewId={review.id} me={me} />}
-        </div>
+          </ReviewCommentsPanel>
+        </ReviewCommentsDisclosure>
+      ) : (
+        <ReviewMeta review={review} canLike={canLike} canSave={Boolean(me)} locale={locale} />
       )}
     </article>
   );
@@ -130,25 +137,35 @@ export function ReviewMeta({
   canLike,
   canSave,
   locale,
+  inlineComments = false,
 }: {
   review: Review;
   canLike: boolean;
   canSave: boolean;
   locale: Locale;
+  inlineComments?: boolean;
 }) {
   const page = `/avis/${review.id}`;
   return (
     <div className="post-actions">
       <LikeButton reviewId={review.id} likes={review.likes} liked={review.liked} canLike={canLike} />
-      <Link
-        href={`${page}#commentaires`}
-        className="action"
-        aria-label={`${t(locale, "commentActionLabel")}: ${review.comments}`}
-        title={`${t(locale, "commentActionLabel")}: ${review.comments}`}
-      >
-        <Icon name="comment" size={22} />
-        <span className="action-count">{review.comments}</span>
-      </Link>
+      {inlineComments ? (
+        <ReviewCommentsToggle
+          count={review.comments}
+          label={`${t(locale, "commentActionLabel")}: ${review.comments}`}
+          panelId={`review-comments-${review.id}`}
+        />
+      ) : (
+        <Link
+          href={`${page}#commentaires`}
+          className="action"
+          aria-label={`${t(locale, "commentActionLabel")}: ${review.comments}`}
+          title={`${t(locale, "commentActionLabel")}: ${review.comments}`}
+        >
+          <Icon name="comment" size={22} />
+          <span className="action-count">{review.comments}</span>
+        </Link>
+      )}
       <ShareButton
         title={review.track_title ?? review.album_title}
         path={page}

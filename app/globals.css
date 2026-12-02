@@ -649,6 +649,8 @@ main { grid-column: 2; width: 100%; max-width: 1240px; margin: 0 auto; padding: 
 .action.share { margin-left: 0; }
 .post-actions .reactions { margin-left: 2px; }
 .post-comments { border-top: 1px solid var(--line); padding: 14px 0 12px; display: grid; gap: 12px; }
+.post-comments-disclosure { width: 100%; min-width: 0; }
+.post-comments-disclosure[hidden] { display: none; }
 .post-comments-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 15px; }
 .post-comments-head a:first-child { display: inline-flex; align-items: center; gap: 8px; }
 .mini-comment { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; }
