@@ -12,6 +12,7 @@ import MentionText from "./MentionText";
 import Icon from "./Icon";
 import LikeButton from "./LikeButton";
 import ReportButton from "./ReportButton";
+import SaveReviewButton from "./SaveReviewButton";
 import ShareButton from "./ShareButton";
 import Stars from "./Stars";
 
@@ -81,7 +82,7 @@ export default async function ReviewCard({
         </div>
       </div>
 
-      <ReviewMeta review={review} canLike={canLike} locale={locale} />
+      <ReviewMeta review={review} canLike={canLike} canSave={Boolean(me)} locale={locale} />
 
       {withComments && (
         <div className="post-comments">
@@ -124,7 +125,17 @@ export default async function ReviewCard({
 }
 
 // Barre d'actions d'un avis : j'aime, commentaires, partage (qui propose aussi WhatsApp).
-export function ReviewMeta({ review, canLike, locale }: { review: Review; canLike: boolean; locale: Locale }) {
+export function ReviewMeta({
+  review,
+  canLike,
+  canSave,
+  locale,
+}: {
+  review: Review;
+  canLike: boolean;
+  canSave: boolean;
+  locale: Locale;
+}) {
   const page = `/avis/${review.id}`;
   return (
     <div className="post-actions">
@@ -133,9 +144,9 @@ export function ReviewMeta({ review, canLike, locale }: { review: Review; canLik
         href={`${page}#commentaires`}
         className="action"
         aria-label={`${t(locale, "commentActionLabel")}: ${review.comments}`}
+        title={`${t(locale, "commentActionLabel")}: ${review.comments}`}
       >
         <Icon name="comment" size={22} />
-        <span className="action-label">{t(locale, "commentActionLabel")}</span>
         <span className="action-count">{review.comments}</span>
       </Link>
       <ShareButton
@@ -144,6 +155,7 @@ export function ReviewMeta({ review, canLike, locale }: { review: Review; canLik
         imagePath={`${page}/story`}
         compact
       />
+      <SaveReviewButton reviewId={review.id} saved={review.saved} canSave={canSave} />
     </div>
   );
 }

@@ -103,7 +103,7 @@ export async function MemberReviews({ reviews, canLike }: { reviews: Review[]; c
                 )}
               </div>
               {r.body && <p>{r.body}</p>}
-              <ReviewMeta review={r} canLike={canLike} locale={locale} />
+              <ReviewMeta review={r} canLike={canLike} canSave={Boolean(me)} locale={locale} />
             </div>
           ))
         ) : (

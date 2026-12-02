@@ -27,7 +27,6 @@ export default function LikeButton({
     return (
       <Link href="/connexion" className="action" title="Connecte-toi pour aimer">
         <Icon name="thumb" size={22} />
-        <span className="action-label">{t(locale, "likeActionLabel")}</span>
         <span className="action-count">{likes}</span>
       </Link>
     );
@@ -47,7 +46,6 @@ export default function LikeButton({
       }
     >
       <Icon name="thumb" size={22} filled={state.liked} />
-      <span className="action-label">{t(locale, "likeActionLabel")}</span>
       <span className="action-count">{state.likes}</span>
     </button>
   );

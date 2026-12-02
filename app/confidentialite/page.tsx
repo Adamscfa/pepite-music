@@ -37,6 +37,9 @@ export default function PrivacyPage() {
           abonnements. Tout cela est public, comme sur un réseau social.
         </li>
         <li>
+          <b>Tes avis enregistrés</b> : ils sont visibles uniquement par toi.
+        </li>
+        <li>
           <b>Tes messages privés</b> : visibles seulement par toi et la personne à qui tu écris.
         </li>
         <li>

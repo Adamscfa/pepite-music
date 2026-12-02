@@ -39,6 +39,7 @@ export type Review = {
   profile: Author;
   likes: number;
   liked: boolean;
+  saved: boolean;
   comments: number;
   reactions: Reaction[];
   // Les deux derniers commentaires, affichés sous l'avis dans le fil.
@@ -81,7 +82,7 @@ export type List = {
 // "*" plutôt qu'une liste de colonnes : la page marche même si une colonne manque encore.
 const REVIEW_FIELDS = "*, profile:profiles!reviews_user_id_fkey!inner(*)";
 
-type RawReview = Omit<Review, "likes" | "liked" | "comments" | "reactions" | "profile" | "preview"> & {
+type RawReview = Omit<Review, "likes" | "liked" | "saved" | "comments" | "reactions" | "profile" | "preview"> & {
   profile: Profile;
   hidden?: boolean;
 };
@@ -121,8 +122,14 @@ async function withSocial(raw: RawReview[] | null): Promise<Review[]> {
   if (!reviews.length) return [];
   const supabase = await createClient();
   const ids = reviews.map((r) => r.id);
-  const [me, likes, comments, reactions] = await Promise.all([
-    getCurrentProfile(),
+  const mePromise = getCurrentProfile();
+  const savedPromise = mePromise.then(async (me) => {
+    if (!me) return [];
+    const { data } = await supabase.from("saved_reviews").select("review_id").eq("user_id", me.id).in("review_id", ids);
+    return data ?? [];
+  });
+  const [me, likes, comments, reactions, saved] = await Promise.all([
+    mePromise,
     supabase.from("review_likes").select("review_id, user_id").in("review_id", ids),
     supabase
       .from("review_comments")
@@ -131,7 +138,9 @@ async function withSocial(raw: RawReview[] | null): Promise<Review[]> {
       .order("created_at", { ascending: false })
       .returns<RawComment[]>(),
     supabase.from("review_reactions").select("review_id, user_id, emoji").in("review_id", ids),
+    savedPromise,
   ]);
+  const savedIds = new Set(saved.map((item) => item.review_id as number));
   return reviews.map((r) => {
     const mine = (likes.data ?? []).filter((l) => l.review_id === r.id);
     const reacts = (reactions.data ?? []).filter((x) => x.review_id === r.id);
@@ -143,6 +152,7 @@ async function withSocial(raw: RawReview[] | null): Promise<Review[]> {
       profile: author(r.profile),
       likes: mine.length,
       liked: Boolean(me && mine.some((l) => l.user_id === me.id)),
+      saved: savedIds.has(r.id),
       comments: (comments.data ?? []).filter((c) => c.review_id === r.id).length,
       preview: (comments.data ?? [])
         .filter((c) => c.review_id === r.id && !c.parent_id && !blocked.has(c.user_id))
@@ -206,6 +216,37 @@ export async function getUserReviews(userId: string): Promise<Review[]> {
     .order("updated_at", { ascending: false })
     .returns<RawReview[]>();
   return withSocial(data);
+}
+
+export async function getSavedReviews(userId: string): Promise<{ available: boolean; reviews: Review[] }> {
+  if (!hasSupabaseConfig) return { available: false, reviews: [] };
+  const supabase = await createClient();
+  const { data: saved, error: savedError } = await supabase
+    .from("saved_reviews")
+    .select("review_id")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+  if (savedError) {
+    console.error("Lecture des avis enregistrés impossible :", savedError);
+    return { available: false, reviews: [] };
+  }
+  const ids = (saved ?? []).map((item) => item.review_id as number);
+  if (!ids.length) return { available: true, reviews: [] };
+  const { data, error } = await supabase
+    .from("reviews")
+    .select(REVIEW_FIELDS)
+    .in("id", ids)
+    .returns<RawReview[]>();
+  if (error) {
+    console.error("Lecture des avis enregistrés impossible :", error);
+    return { available: false, reviews: [] };
+  }
+  const byId = new Map((data ?? []).map((review) => [review.id, review]));
+  const ordered = ids.flatMap((id) => {
+    const review = byId.get(id);
+    return review ? [review] : [];
+  });
+  return { available: true, reviews: await withSocial(ordered) };
 }
 
 export const getReview = cache(async (id: number): Promise<Review | null> => {

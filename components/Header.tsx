@@ -62,6 +62,7 @@ export default async function Header() {
           {me ? (
             <>
               <Item href={`${profile}#favoris`} match={`${profile}#favoris`} icon="heart" label={tx("favorites")} />
+              <Item href="/enregistres" match="/enregistres" icon="bookmark" label={tx("savedReviews")} />
               <Item href="/notifications" match="/notifications" icon="bell" label={tx("notifications")} count={unread.notifications} />
               <Item href="/messages" match="/messages" icon="mail" label={tx("messages")} count={unread.messages} />
               <Item href={profile} match={profile} icon="user" label={tx("profile")} />
@@ -135,6 +136,7 @@ export default async function Header() {
                   <small>@{me.username}</small>
                   <Link href={profile}>{tx("myProfile")}</Link>
                   <Link href={`${profile}#favoris`}>{tx("favorites")}</Link>
+                  <Link href="/enregistres">{tx("savedReviews")}</Link>
                   <Link href={`${profile}/annee`}>{tx("myYear")}</Link>
                   <Link href={`${profile}#inviter`}>{tx("inviteFriends")}</Link>
                   <Link href="/reglages">{tx("settings")}</Link>

@@ -58,6 +58,37 @@ export async function toggleLike(reviewId: number, like: boolean) {
   revalidatePath("/", "layout");
 }
 
+// ---- Avis enregistrés ----
+
+export async function toggleSavedReview(reviewId: number, save: boolean): Promise<{ saved?: boolean; error?: string }> {
+  const [me, locale] = await Promise.all([getCurrentProfile(), getLocale()]);
+  if (!me) return { error: t(locale, "loginRequired") };
+  if (!Number.isSafeInteger(reviewId) || reviewId <= 0) return { error: t(locale, "saveReviewFailed") };
+  const supabase = await createClient();
+  if (save) {
+    const { error } = await supabase.from("saved_reviews").insert({ review_id: reviewId, user_id: me.id });
+    if (error && error.code !== "23505") {
+      if (error.code === "42P01" || error.code === "PGRST205") {
+        return { error: t(locale, "savedReviewsUnavailable") };
+      }
+      console.error("Enregistrement d'un avis impossible :", error);
+      return { error: t(locale, "saveReviewFailed") };
+    }
+  } else {
+    const { error } = await supabase.from("saved_reviews").delete().eq("review_id", reviewId).eq("user_id", me.id);
+    if (error) {
+      if (error.code === "42P01" || error.code === "PGRST205") {
+        return { error: t(locale, "savedReviewsUnavailable") };
+      }
+      console.error("Suppression d'un avis enregistré impossible :", error);
+      return { error: t(locale, "saveReviewFailed") };
+    }
+  }
+  revalidatePath("/", "layout");
+  revalidatePath("/enregistres");
+  return { saved: save };
+}
+
 // ---- Réactions en emoji ----
 
 export async function toggleReaction(reviewId: number, emoji: string, on: boolean) {

@@ -67,6 +67,7 @@ const PATHS = {
     </>
   ),
   paperPlane: <path d="m22 2-7 20-4-9-9-4zM22 2 11 13" />,
+  bookmark: <path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z" />,
   send: <path d="m3 11 18-8-8 18-2-8z" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   music: (
