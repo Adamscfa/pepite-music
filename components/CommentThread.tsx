@@ -20,6 +20,7 @@ const MAX_INDENT = 3;
 
 type Ctx = {
   reviewId: number;
+  authorId: string;
   me: Author | null;
   meId: string | null;
   childrenOf: Map<number, Comment[]>;
@@ -31,11 +32,13 @@ type Ctx = {
 // Tous les commentaires d'un avis, avec les réponses rangées sous le commentaire auquel elles répondent.
 export default function CommentThread({
   reviewId,
+  authorId,
   comments,
   me,
   meId,
 }: {
   reviewId: number;
+  authorId: string;
   comments: Comment[];
   me: Author | null;
   meId: string | null;
@@ -75,7 +78,7 @@ export default function CommentThread({
     );
   }, [roots, sort, childrenOf]);
 
-  const ctx: Ctx = { reviewId, me, meId, childrenOf, replying, setReplying, locale };
+  const ctx: Ctx = { reviewId, authorId, me, meId, childrenOf, replying, setReplying, locale };
 
   return (
     <section className="thread-box" id="commentaires">
@@ -132,18 +135,23 @@ function CommentItem({ comment: c, depth, ctx }: { comment: Comment; depth: numb
         <Avatar user={c.profile} />
       </Link>
       <div className="comment-main">
-        <div className="comment-head">
-          <Link href={`/profil/${c.profile.username}`} className="link-under">
-            <b>{c.profile.display_name}</b>
-          </Link>
-          <DemoBadge show={c.profile.is_demo} />
-          <span>{timeAgo(c.created_at, ctx.locale)}</span>
-        </div>
-        <p className="comment-body">
-          <MentionText text={c.body} />
-        </p>
-        <div className="comment-actions">
+        <div className="comment-content-row">
+          <div className="comment-content">
+            <div className="comment-head">
+              <Link href={`/profil/${c.profile.username}`} className="link-under">
+                <b>{c.profile.display_name}</b>
+              </Link>
+              <DemoBadge show={c.profile.is_demo} />
+              {c.user_id === ctx.authorId && <span className="comment-author-badge">{t(ctx.locale, "reviewAuthor")}</span>}
+              <span>{timeAgo(c.created_at, ctx.locale)}</span>
+            </div>
+            <p className="comment-body">
+              <MentionText text={c.body} />
+            </p>
+          </div>
           <CommentLike comment={c} canLike={Boolean(ctx.me)} locale={ctx.locale} />
+        </div>
+        <div className="comment-actions">
           {ctx.me && (
             <button
               type="button"

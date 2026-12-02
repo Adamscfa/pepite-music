@@ -4,7 +4,7 @@ Ce fichier sert de mémoire au projet. Il dit où on en est et quoi faire ensuit
 pour pouvoir reprendre le travail depuis n'importe quel compte ou n'importe quelle
 conversation. **À mettre à jour à chaque nouvelle étape.**
 
-Dernière mise à jour : 1 décembre 2026
+Dernière mise à jour : 2 décembre 2026
 
 ## Le projet en bref
 
@@ -381,6 +381,10 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     pour ne garder que les icônes et les compteurs. Un signet permet d'enregistrer
     un avis ou de le retirer ; la page « Enregistrés » est accessible depuis le
     menu. Le propriétaire doit exécuter `18-enregistrer-avis.sql` dans Supabase.
+77. Commentaires inspirés des captures (2 décembre 2026) : les commentaires
+    identifient l'auteur de l'avis, affichent les « J'aime » à droite, conservent
+    les réponses en retrait et proposent une rangée d'émojis rapides dans le
+    formulaire. Aucun SQL à exécuter.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -445,6 +449,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (partage mobile) | Afficher les choix de partage dans un panneau adapté à l'écran du téléphone | Aucun SQL à exécuter |
 | Aucun (partage d'avis) | Intégrer le partage de l'affiche verticale au bouton « Partager » et garder le lien à part | Aucun SQL à exécuter |
 | Aucun (interface) | Présenter les actions des avis façon Facebook, sans action de repartage | Aucun SQL à exécuter |
+| Aucun (commentaires) | Mentionner l'auteur, aligner les « J'aime » et ajouter des émojis rapides | Aucun SQL à exécuter |
 
 La fonction multilingue (français, anglais et espagnol) ne modifie pas la base
 Supabase : aucune requête SQL n’est à exécuter pour la langue. La détection par
@@ -513,6 +518,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Afficher correctement les options de partage sur téléphone (aucun SQL)
 - [x] Intégrer l'affiche d'un avis dans « Partager » et retirer le bouton story séparé (aucun SQL)
 - [x] Garder le pouce « J’aime », présenter les actions d'avis façon Facebook et retirer l'icône de repartage (aucun SQL)
+- [x] Présenter les commentaires avec réponses en retrait, mention de l'auteur et émojis rapides (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
 - [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase

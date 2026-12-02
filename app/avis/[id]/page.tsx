@@ -42,6 +42,7 @@ export default async function ReviewPage({ params }: PageProps<"/avis/[id]">) {
         <ReviewCard review={review} canLike={Boolean(me)} />
         <CommentThread
           reviewId={review.id}
+          authorId={review.user_id}
           comments={comments}
           me={me ? { username: me.username, display_name: me.display_name, avatar_url: me.avatar_url } : null}
           meId={me?.id ?? null}
