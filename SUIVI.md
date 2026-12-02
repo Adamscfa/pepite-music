@@ -385,6 +385,9 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     identifient l'auteur de l'avis, affichent les « J'aime » à droite, conservent
     les réponses en retrait et proposent une rangée d'émojis rapides dans le
     formulaire. Aucun SQL à exécuter.
+78. Commentaires repliés sur l'accueil (2 décembre 2026) : les aperçus et le
+    champ d'écriture restent cachés jusqu'à l'appui sur l'icône commentaire.
+    Aucun SQL à exécuter.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -450,6 +453,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (partage d'avis) | Intégrer le partage de l'affiche verticale au bouton « Partager » et garder le lien à part | Aucun SQL à exécuter |
 | Aucun (interface) | Présenter les actions des avis façon Facebook, sans action de repartage | Aucun SQL à exécuter |
 | Aucun (commentaires) | Mentionner l'auteur, aligner les « J'aime » et ajouter des émojis rapides | Aucun SQL à exécuter |
+| Aucun (commentaires) | Masquer les commentaires des avis jusqu'à l'ouverture par l'icône | Aucun SQL à exécuter |
 
 La fonction multilingue (français, anglais et espagnol) ne modifie pas la base
 Supabase : aucune requête SQL n’est à exécuter pour la langue. La détection par
@@ -519,6 +523,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Intégrer l'affiche d'un avis dans « Partager » et retirer le bouton story séparé (aucun SQL)
 - [x] Garder le pouce « J’aime », présenter les actions d'avis façon Facebook et retirer l'icône de repartage (aucun SQL)
 - [x] Présenter les commentaires avec réponses en retrait, mention de l'auteur et émojis rapides (aucun SQL)
+- [x] Masquer les commentaires sous les avis jusqu'au clic sur l'icône commentaire (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
 - [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
