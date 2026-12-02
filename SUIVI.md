@@ -377,6 +377,10 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 75. Icône de partage (2 décembre 2026) : l'avion en papier remplace la flèche
     qui pouvait être comprise comme un bouton de repartage. La fonction
     « Partager » reste disponible ; Pépite ne propose pas de repartage. Aucun SQL.
+76. Avis enregistrés (2 décembre 2026) : les libellés des actions sont masqués
+    pour ne garder que les icônes et les compteurs. Un signet permet d'enregistrer
+    un avis ou de le retirer ; la page « Enregistrés » est accessible depuis le
+    menu. Le propriétaire doit exécuter `18-enregistrer-avis.sql` dans Supabase.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -415,6 +419,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (Deezer) | Plus de pays dans les tops | Aucun SQL à exécuter |
 | `16-retirer-videos.sql` | Supprimer les anciennes fonctions et tables vidéo (après avoir vidé le bucket dans Storage) | à exécuter |
 | `17-messages-abonnement-mutuel.sql` | Réserver la lecture et l'envoi des messages aux membres qui se suivent mutuellement | à exécuter |
+| `18-enregistrer-avis.sql` | Enregistrer des avis et les retrouver dans le menu « Enregistrés » | à exécuter |
 | Aucun (profil) | Consulter les listes d'abonnés et d'abonnements | Aucun SQL à exécuter |
 | Aucun (inscription) | Proposer l'installation de Pépite sur téléphone en fin de bienvenue | Aucun SQL à exécuter |
 | Aucun (interface) | Croix à la place de l'icône corbeille des conversations et rappel d'activation des notifications | Aucun SQL à exécuter |
@@ -508,6 +513,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Afficher correctement les options de partage sur téléphone (aucun SQL)
 - [x] Intégrer l'affiche d'un avis dans « Partager » et retirer le bouton story séparé (aucun SQL)
 - [x] Garder le pouce « J’aime », présenter les actions d'avis façon Facebook et retirer l'icône de repartage (aucun SQL)
+- [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
 - [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
 - [x] E-mails envoyés par Brevo, modèles en français (vérifié le 1er novembre 2026)
