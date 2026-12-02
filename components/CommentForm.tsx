@@ -27,6 +27,7 @@ export default function CommentForm({
   const locale = useLocale();
   const [state, action, pending] = useActionState<FormState, FormData>(addComment, {});
   const form = useRef<HTMLFormElement>(null);
+  const bodyInput = useRef<HTMLInputElement>(null);
   const done = useRef(onDone);
   useEffect(() => {
     done.current = onDone;
@@ -45,8 +46,30 @@ export default function CommentForm({
       {me && <Avatar user={me} />}
       <input type="hidden" name="review_id" value={reviewId} />
       {parentId && <input type="hidden" name="parent_id" value={parentId} />}
+      {!parentId && (
+        <div className="comment-emoji-bar" role="group" aria-label={t(locale, "commentReactionsLabel")}>
+          {["❤️", "🙌", "🔥", "👏", "😢", "😍", "😮", "😂"].map((emoji) => (
+            <button
+              key={emoji}
+              type="button"
+              aria-label={`${t(locale, "insertEmoji")} ${emoji}`}
+              onClick={() => {
+                const input = bodyInput.current;
+                if (!input) return;
+                const start = input.selectionStart ?? input.value.length;
+                const end = input.selectionEnd ?? start;
+                input.setRangeText(emoji, start, end, "end");
+                input.focus();
+              }}
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="comment-field">
         <input
+          ref={bodyInput}
           name="body"
           required
           maxLength={500}
