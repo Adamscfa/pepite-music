@@ -443,7 +443,8 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     augmenter la limite du plan Free.
 88. Conversation sur mobile (3 décembre 2026) : ajout d'une marge de défilement
     sous le fil pour que le dernier message et la date restent visibles au-dessus
-    de la barre de saisie collante et de la barre de navigation. Aucun SQL.
+    de la barre de saisie collante et de la barre de navigation. Cette marge était
+    ensuite écrasée par une règle mobile plus récente. Aucun SQL.
 89. Mise en page bureau (3 décembre 2026) : empêcher la barre latérale et le
     contenu principal de créer un défilement horizontal de toute la page; les
     carrousels gardent leur propre défilement. Aucun SQL.
@@ -462,6 +463,10 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     réactions de chaque avis en une seule passe au lieu de reparcourir toutes
     les données pour chaque carte. Les compteurs, commentaires visibles et
     ordre d'affichage restent identiques. Aucun SQL.
+93. Conversation sur mobile (3 décembre 2026) : ne décaler le fil pour le clavier
+    que lorsqu'un champ de saisie est actif et que le clavier réduit réellement
+    l'écran. Le décalage inutile en bas est supprimé quand le clavier est fermé.
+    Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -494,6 +499,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (diagnostic Cloudflare) | Comparer le symptôme côté propriétaire aux réponses du domaine public et au journal du build | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Conversation façon WhatsApp : en-tête, fil défilant et saisie au-dessus du clavier | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Espacement de défilement pour éviter que la saisie masque la fin du fil | Aucun SQL à exécuter |
+| Aucun (interface mobile) | Caler la conversation sur le clavier uniquement quand il est ouvert | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Réalignement de la barre du haut pour les visiteurs | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Icône de changement de thème près de la recherche | Aucun SQL à exécuter |
 | `13-suppressions.sql` | Supprimer un message, une notification, vider une conversation | oui (confirmé avec le fichier 14) |
@@ -619,6 +625,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Synchroniser les cœurs de commentaires et leurs compteurs avec la confirmation serveur (aucun SQL)
 - [x] Garder les réponses imbriquées dans l'unique zone de défilement (aucun SQL)
 - [x] Ne plus compter les singles comme albums et diriger leur note vers le titre (aucun SQL)
+- [x] Corriger le décalage en bas de la conversation mobile quand le clavier est fermé (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
 - [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
