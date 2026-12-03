@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Cover from "@/components/Cover";
 import CoverHero from "@/components/CoverHero";
 import ListenLinks from "@/components/ListenLinks";
@@ -45,12 +45,12 @@ export async function generateMetadata({ params }: PageProps<"/album/[id]">): Pr
 export default async function AlbumPage({ params }: PageProps<"/album/[id]">) {
   const albumId = Number((await params).id);
   if (!Number.isInteger(albumId) || albumId <= 0) notFound();
-  const [album, reviews, me] = await Promise.all([
-    getAlbum(albumId),
-    getAlbumReviews(albumId),
-    getCurrentProfile(),
-  ]);
+  const [album, me] = await Promise.all([getAlbum(albumId), getCurrentProfile()]);
   if (!album) notFound();
+  if (album.releaseType === "single" && album.tracks.length === 1) {
+    redirect(`/titre/${album.tracks[0].id}`);
+  }
+  const reviews = album.releaseType === "single" ? [] : await getAlbumReviews(albumId);
   // Les avis masqués par la modération sont déjà retirés (withSocial) : même note que la page.
   const visible = reviews;
   const average = visible.length ? visible.reduce((s, r) => s + r.rating, 0) / visible.length : 0;
@@ -85,9 +85,10 @@ export default async function AlbumPage({ params }: PageProps<"/album/[id]">) {
             </Link>
             <div className="facts">
               {album.year ? `${album.year} · ` : ""}
+              {album.releaseType === "single" ? "Single · " : album.releaseType === "ep" ? "EP · " : ""}
               {album.trackCount} titre{album.trackCount > 1 ? "s" : ""}
             </div>
-            <ScoreSummary reviews={reviews} />
+            {album.releaseType !== "single" && <ScoreSummary reviews={reviews} />}
             <ListenLinks
               deezerUrl={`https://www.deezer.com/album/${album.id}`}
               query={`${album.title} ${album.artist}`}
@@ -98,7 +99,11 @@ export default async function AlbumPage({ params }: PageProps<"/album/[id]">) {
 
       <div className="cols">
         <div>
-          <RatePanel me={me} reviews={reviews} albumId={album.id} what="cet album" />
+          {album.releaseType === "single" ? (
+            <p className="small">Ce single se note titre par titre. Choisis un morceau dans la liste pour le noter.</p>
+          ) : (
+            <RatePanel me={me} reviews={reviews} albumId={album.id} what={album.releaseType === "ep" ? "cet EP" : "cet album"} />
+          )}
           {me && (
             <AlbumActions
               albumId={album.id}

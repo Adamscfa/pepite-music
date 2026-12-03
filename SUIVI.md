@@ -4,7 +4,7 @@ Ce fichier sert de mémoire au projet. Il dit où on en est et quoi faire ensuit
 pour pouvoir reprendre le travail depuis n'importe quel compte ou n'importe quelle
 conversation. **À mettre à jour à chaque nouvelle étape.**
 
-Dernière mise à jour : 2 décembre 2026
+Dernière mise à jour : 3 décembre 2026
 
 ## Le projet en bref
 
@@ -15,8 +15,9 @@ Pépite est un réseau social pour noter et critiquer des albums et des chansons
 - **Site** : Next.js 16 (dossier `app/`)
 - **Comptes et base de données** : Supabase
 - **Albums, titres, pochettes, extraits** : API Deezer (sans clé)
-- **Mise en ligne** : Vercel, branché sur ce dépôt. Chaque changement fusionné
-  dans la branche `main` est publié automatiquement (région Paris, `cdg1`).
+- **Mise en ligne** : le propriétaire héberge maintenant le site sur Cloudflare
+  Workers. Le déploiement utilise OpenNext (`wrangler.jsonc`). Vercel reste
+  branché au dépôt, mais son compte est bloqué et ses déploiements échouent.
 
 Le README explique comment lancer le site et brancher Supabase pas à pas.
 
@@ -404,6 +405,29 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 83. Défilement imbriqué des réponses (2 décembre 2026) : seule la liste principale
     défile dans le panneau; les réponses imbriquées restent dans le même flux
     pour éviter les accrocs tactiles. Aucun SQL.
+84. Distinguer les singles des albums (3 décembre 2026) : détection du type de
+    sortie Deezer, retrait des singles des sélections d'albums, et redirection
+    d'un single à un seul titre vers sa page de titre pour le noter. Aucun SQL.
+85. Déploiement Cloudflare (3 décembre 2026) : ajout de l'adaptateur OpenNext,
+    des commandes de build/aperçu/déploiement et de la configuration Wrangler
+    pour le Worker `pepite-music`. Le build OpenNext et l'aperçu local répondent;
+    pour activer le contrôle GitHub et déployer, le propriétaire doit mettre
+    `npm run cf:build` comme commande de build dans **Workers Builds > Settings
+    > Build**; garder `npx wrangler deploy` pour le déploiement et
+    `npx wrangler preview` pour les aperçus. Les variables `NEXT_PUBLIC_…`
+    doivent être présentes aussi à la compilation. Vercel signale « Account is
+    blocked » : seul le propriétaire peut résoudre cela avec Vercel. Aucun SQL.
+86. Diagnostic Cloudflare (3 décembre 2026) : le propriétaire signale une erreur
+    1102 sur `pepite-music.com`, alors que l'adresse `workers.dev` fonctionne.
+    Le code de cette branche ne conditionne pas les redirections à l'hôte; le
+    proxy actualise toutefois la session Supabase sur les pages concernées.
+    L'aperçu Top 10 est servi par `/studio/image`; le journal Cloudflare confirme
+    que `logoDataUri()` échouait en lisant `public/logo-mark.png`, absent du
+    bundle à `/bundle/public/logo-mark.png`. Corrigé dans le code en intégrant
+    les données du logo dans le bundle, sans accès au système de fichiers. Le
+    propriétaire doit reconstruire et redéployer sur Cloudflare pour appliquer
+    la correction. Aucune configuration Cloudflare n'est présente dans cette
+    worktree, qui reste documentée pour Vercel. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -443,6 +467,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | `16-retirer-videos.sql` | Supprimer les anciennes fonctions et tables vidéo (après avoir vidé le bucket dans Storage) | à exécuter |
 | `17-messages-abonnement-mutuel.sql` | Réserver la lecture et l'envoi des messages aux membres qui se suivent mutuellement | à exécuter |
 | `18-enregistrer-avis.sql` | Enregistrer des avis et les retrouver dans le menu « Enregistrés » | à exécuter |
+| Aucun (hébergement Cloudflare) | Adaptateur OpenNext et configuration du Worker | Aucun SQL à exécuter |
 | Aucun (profil) | Consulter les listes d'abonnés et d'abonnements | Aucun SQL à exécuter |
 | Aucun (inscription) | Proposer l'installation de Pépite sur téléphone en fin de bienvenue | Aucun SQL à exécuter |
 | Aucun (interface) | Croix à la place de l'icône corbeille des conversations et rappel d'activation des notifications | Aucun SQL à exécuter |
@@ -474,6 +499,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (commentaires mobiles) | Corriger le défilement tactile de la liste de commentaires | Aucun SQL à exécuter |
 | Aucun (commentaires) | Synchroniser visuellement et en base les cœurs et compteurs | Aucun SQL à exécuter |
 | Aucun (commentaires mobiles) | Éviter les zones de défilement imbriquées qui bloquent le geste | Aucun SQL à exécuter |
+| Aucun (Deezer) | Distinguer les singles des albums dans les classements et les avis | Aucun SQL à exécuter |
 
 La fonction multilingue (français, anglais et espagnol) ne modifie pas la base
 Supabase : aucune requête SQL n’est à exécuter pour la langue. La détection par
@@ -549,6 +575,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Corriger le défilement vertical des commentaires dans la feuille mobile (aucun SQL)
 - [x] Synchroniser les cœurs de commentaires et leurs compteurs avec la confirmation serveur (aucun SQL)
 - [x] Garder les réponses imbriquées dans l'unique zone de défilement (aucun SQL)
+- [x] Ne plus compter les singles comme albums et diriger leur note vers le titre (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
 - [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
@@ -556,7 +583,18 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] Ajouter `CRON_SECRET` et `SUPABASE_SERVICE_ROLE_KEY` dans Vercel (README)
 - [ ] Faire relire les pages Confidentialité et Conditions par un juriste afin de vérifier les règles applicables aux pays visés
 - [ ] Quand assez de vrais membres sont inscrits : exécuter `demo-supprimer.sql`
-- [ ] Vérifier que le site en ligne sur Vercel marche avec la dernière version
+- [ ] Cloudflare : dans Workers Builds > Settings > Build, régler la commande
+      de build sur `npm run cf:build`, puis redéclencher le build; vérifier
+      `/studio/image` après déploiement. Renseigner les variables publiques
+      `NEXT_PUBLIC_…` dans les paramètres de build et les secrets dans les
+      paramètres du Worker.
+- [ ] Vercel : le contrôle de déploiement indique « Account is blocked ».
+      Le propriétaire doit consulter l'avis Vercel et demander le déblocage
+      auprès de leur assistance; aucune modification du dépôt ne peut lever
+      ce blocage de compte.
+- [ ] Les notifications automatiques du lundi et du jeudi sont encore définies
+      dans `vercel.json`; configurer leur remplacement Cloudflare avant de
+      compter sur elles pendant l'hébergement Cloudflare.
 - [ ] Traduire les pages encore en français : album, titre, artiste, avis, liste, invitation, messages, notifications, année en musique, réinitialisation du mot de passe, pages légales et pages d'administration (Modération, Tableau de bord, Studio)
 - [ ] Vérifier que le Studio en ligne permet toujours de préparer et télécharger
       les carrousels d'albums, de titres et d'artistes
@@ -567,11 +605,9 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
       de pays en titres, un en albums et un Top Monde en artistes)
 - [ ] Après publication, vérifier les affiches et vidéos dans les trois langues,
       ainsi que les textes personnalisés des duels de titres et d'albums
-- [ ] **Nom de domaine** (plus tard) : `.ci` (environ 45 000 à 75 000 FCFA/an,
-  CNI demandée, 2 à 5 jours) ou `.com` (environ 10 à 15 $/an, immédiat, achat
-  possible dans Vercel). Puis : Vercel > Settings > Domains ; Supabase > URL
-  Configuration (Site URL + Redirect URLs) ; Brevo > Domaines (authentifier) et
-  expéditeur `bonjour@…` ; renvoi des e-mails reçus avec ImprovMX.
+- [ ] Quand le site répondra correctement sur Cloudflare, vérifier les URL de
+  redirection de connexion dans **Supabase > Authentication > URL Configuration**
+  et l'adresse d'expédition dans Brevo.
 - [ ] Google Search Console : la balise de vérification est sur le site
       (`verification` dans `app/layout.tsx`, 12 novembre 2026). Reste à cliquer
       sur **Valider**, puis envoyer `sitemap.xml` dans **Sitemaps**

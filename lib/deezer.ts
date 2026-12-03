@@ -15,7 +15,10 @@ export type AlbumHit = {
   title: string;
   artist: string;
   cover: string;
+  releaseType?: AlbumReleaseType;
 };
+
+export type AlbumReleaseType = "album" | "single" | "ep" | "other";
 
 export type Track = {
   id: number;
@@ -34,8 +37,15 @@ export type Album = {
   year: number | null;
   genre: string | null;
   trackCount: number;
+  releaseType: AlbumReleaseType;
   tracks: Track[];
 };
+
+function albumReleaseType(recordType?: string, trackCount?: number): AlbumReleaseType {
+  if (recordType === "single" || recordType === "ep" || recordType === "album") return recordType;
+  if (trackCount === 1) return "single";
+  return "other";
+}
 
 type DeezerError = { error?: { message?: string } };
 
@@ -77,7 +87,14 @@ async function get<T>(path: string, revalidate: number): Promise<T | null> {
 }
 
 type RawSearch = {
-  data: { id: number; title: string; cover_medium: string; artist: { name: string } }[];
+  data: {
+    id: number;
+    title: string;
+    cover_medium: string;
+    artist: { name: string };
+    record_type?: string;
+    nb_tracks?: number;
+  }[];
 };
 
 export async function searchAlbums(query: string): Promise<AlbumHit[]> {
@@ -87,6 +104,7 @@ export async function searchAlbums(query: string): Promise<AlbumHit[]> {
     title: a.title,
     artist: a.artist.name,
     cover: a.cover_medium,
+    releaseType: albumReleaseType(a.record_type, a.nb_tracks),
   }));
 }
 
@@ -97,6 +115,7 @@ type RawAlbum = {
   cover_medium: string;
   release_date?: string;
   nb_tracks: number;
+  record_type?: string;
   artist: { id: number; name: string };
   genres?: { data: { name: string }[] };
   tracks?: { data: { id: number; title: string; duration: number; preview: string }[] };
@@ -116,6 +135,7 @@ export async function getAlbum(id: number): Promise<Album | null> {
     year: Number.isFinite(year) && year > 0 ? year : null,
     genre: a.genres?.data[0]?.name ?? null,
     trackCount: a.nb_tracks,
+    releaseType: albumReleaseType(a.record_type, a.nb_tracks),
     tracks: (a.tracks?.data ?? []).map((t) => ({
       id: t.id,
       title: t.title,
@@ -127,24 +147,26 @@ export async function getAlbum(id: number): Promise<Album | null> {
 
 // Le top albums du moment chez Deezer, pour l'accueil.
 export async function getTopAlbums(limit = 10): Promise<AlbumHit[]> {
-  const json = await get<RawSearch>(`/chart/0/albums?limit=${limit}`, 3600);
+  const json = await get<RawSearch>(`/chart/0/albums?limit=${Math.min(limit * 3, 100)}`, 3600);
   return (json?.data ?? []).map((a) => ({
     id: a.id,
     title: a.title,
     artist: a.artist.name,
     cover: a.cover_medium,
-  }));
+    releaseType: albumReleaseType(a.record_type, a.nb_tracks),
+  })).filter((a) => a.releaseType !== "single").slice(0, limit);
 }
 
 // Les sorties récentes mises en avant par Deezer.
 export async function getNewReleases(limit = 12): Promise<AlbumHit[]> {
-  const json = await get<RawSearch>(`/editorial/0/releases?limit=${limit}`, 3600);
+  const json = await get<RawSearch>(`/editorial/0/releases?limit=${Math.min(limit * 3, 100)}`, 3600);
   return (json?.data ?? []).map((a) => ({
     id: a.id,
     title: a.title,
     artist: a.artist.name,
     cover: a.cover_medium,
-  }));
+    releaseType: albumReleaseType(a.record_type, a.nb_tracks),
+  })).filter((a) => a.releaseType !== "single").slice(0, limit);
 }
 
 // ---- Classements ----
@@ -167,7 +189,13 @@ const NO_PHOTO = /\/artist\/\/|d41d8cd98f00b204e9800998ecf8427e/;
 
 export const WORLD_PLAYLIST = 3155776842;
 
-export type ChartTrack = TrackHit & { duration: number; preview: string; albumTitle: string; artistId: number };
+export type ChartTrack = TrackHit & {
+  duration: number;
+  preview: string;
+  albumTitle: string;
+  artistId: number;
+  albumReleaseType: AlbumReleaseType;
+};
 
 type RawChartTracks = {
   data: {
@@ -176,7 +204,7 @@ type RawChartTracks = {
     duration: number;
     preview: string;
     artist: { id: number; name: string };
-    album: { id: number; title: string; cover_medium: string };
+    album: { id: number; title: string; cover_medium: string; record_type?: string; nb_tracks?: number };
   }[];
 };
 
@@ -190,6 +218,7 @@ const chartTrack = (t: RawChartTracks["data"][number]): ChartTrack => ({
   albumId: t.album.id,
   albumTitle: t.album.title,
   cover: t.album.cover_medium,
+  albumReleaseType: albumReleaseType(t.album.record_type, t.album.nb_tracks),
 });
 
 // Top titres, albums et artistes d'un genre. Deezer classe selon le pays du serveur
@@ -207,7 +236,8 @@ export async function getChart(genre: number) {
       title: a.title,
       artist: a.artist.name,
       cover: a.cover_medium,
-    })),
+      releaseType: albumReleaseType(a.record_type, a.nb_tracks),
+    })).filter((album) => album.releaseType !== "single"),
     // Deezer donne les mêmes « top artistes » quel que soit le genre : pour un genre,
     // on prend donc les artistes de ses titres les plus écoutés.
     artists: genre
@@ -247,9 +277,15 @@ export async function getPlaylistChart(id: number) {
   const albums: AlbumHit[] = [];
   const albumIds = new Set<number>();
   for (const t of tracks) {
-    if (!albumIds.has(t.albumId) && albums.length < 20) {
+    if (t.albumReleaseType !== "single" && !albumIds.has(t.albumId) && albums.length < 20) {
       albumIds.add(t.albumId);
-      albums.push({ id: t.albumId, title: t.albumTitle, artist: t.artist, cover: t.cover });
+      albums.push({
+        id: t.albumId,
+        title: t.albumTitle,
+        artist: t.artist,
+        cover: t.cover,
+        releaseType: t.albumReleaseType,
+      });
     }
   }
   const artists = await artistsFromTracks(tracks);
@@ -395,6 +431,7 @@ export async function getArtistAlbums(artist: Artist): Promise<ArtistAlbum[]> {
         cover: a.cover_medium,
         year: Number.isFinite(year) && year > 0 ? year : null,
         type: a.record_type,
+        releaseType: albumReleaseType(a.record_type),
       };
     })
     .sort((a, b) => (b.year ?? 0) - (a.year ?? 0));

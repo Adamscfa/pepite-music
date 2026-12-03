@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { logoMarkDataUri } from "./logo-mark-data";
 import { siteLabel } from "./site";
 
 // Éléments communs aux images d'aperçu (quand on partage un lien).
@@ -8,8 +7,7 @@ export const ogSize = { width: 1200, height: 630 };
 export const GREEN = "#2E9E6B";
 
 export async function logoDataUri() {
-  const data = await readFile(join(process.cwd(), "public/logo-mark.png"));
-  return `data:image/png;base64,${data.toString("base64")}`;
+  return logoMarkDataUri;
 }
 
 export function OgStars({
