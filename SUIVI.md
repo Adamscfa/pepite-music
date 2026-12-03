@@ -444,6 +444,9 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 88. Conversation sur mobile (3 décembre 2026) : ajout d'une marge de défilement
     sous le fil pour que le dernier message et la date restent visibles au-dessus
     de la barre de saisie collante et de la barre de navigation. Aucun SQL.
+89. Mise en page bureau (3 décembre 2026) : empêcher la barre latérale et le
+    contenu principal de créer un défilement horizontal de toute la page; les
+    carrousels gardent leur propre défilement. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -470,6 +473,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (visuel) | Mise en page du profil et icônes | Aucun SQL à exécuter |
 | Aucun (visuel) | Boutons de recommandation et de favoris | Aucun SQL à exécuter |
 | Aucun (performance) | Chargement parallèle des pages album | Aucun SQL à exécuter |
+| Aucun (interface) | Empêcher le débordement horizontal du cadre et de la barre latérale | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Conversation façon WhatsApp : en-tête, fil défilant et saisie au-dessus du clavier | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Espacement de défilement pour éviter que la saisie masque la fin du fil | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Réalignement de la barre du haut pour les visiteurs | Aucun SQL à exécuter |
@@ -561,6 +565,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Garder le nom de l'ami en haut, les messages défilants au milieu et la barre d'écriture au-dessus du clavier, comme WhatsApp
 - [x] Garder le cadre fixe sur téléphone et réserver le défilement aux messages
 - [x] Éviter que la barre de saisie masque les derniers messages sur téléphone (aucun SQL)
+- [x] Empêcher le débordement horizontal de la page bureau (aucun SQL)
 - [x] Retirer les doublons Messages et Langue du menu du compte
 - [x] Réaligner les commandes du haut sur téléphone pour éviter leur chevauchement
 - [x] Masquer la rangée Paramètres / Langue / Thème du haut sur téléphone
