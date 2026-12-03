@@ -141,27 +141,57 @@ async function withSocial(raw: RawReview[] | null): Promise<Review[]> {
     savedPromise,
   ]);
   const savedIds = new Set(saved.map((item) => item.review_id as number));
+  const likesByReview = new Map<number, { review_id: number; user_id: string }[]>();
+  for (const like of likes.data ?? []) {
+    const bucket = likesByReview.get(like.review_id) ?? [];
+    bucket.push(like);
+    likesByReview.set(like.review_id, bucket);
+  }
+  const commentsByReview = new Map<number, RawComment[]>();
+  for (const comment of comments.data ?? []) {
+    const bucket = commentsByReview.get(comment.review_id) ?? [];
+    bucket.push(comment);
+    commentsByReview.set(comment.review_id, bucket);
+  }
+  const reactionsByReview = new Map<number, Map<string, { count: number; mine: boolean }>>();
+  for (const reaction of reactions.data ?? []) {
+    let byEmoji = reactionsByReview.get(reaction.review_id);
+    if (!byEmoji) {
+      byEmoji = new Map();
+      reactionsByReview.set(reaction.review_id, byEmoji);
+    }
+    const count = byEmoji.get(reaction.emoji) ?? { count: 0, mine: false };
+    count.count += 1;
+    count.mine ||= Boolean(me && reaction.user_id === me.id);
+    byEmoji.set(reaction.emoji, count);
+  }
+
   return reviews.map((r) => {
-    const mine = (likes.data ?? []).filter((l) => l.review_id === r.id);
-    const reacts = (reactions.data ?? []).filter((x) => x.review_id === r.id);
+    const reviewLikes = likesByReview.get(r.id) ?? [];
+    const reviewComments = commentsByReview.get(r.id) ?? [];
+    const reviewReactions = reactionsByReview.get(r.id);
+    const preview: RawComment[] = [];
+    for (const comment of reviewComments) {
+      if (!comment.parent_id && !blocked.has(comment.user_id)) {
+        preview.push(comment);
+        if (preview.length === 2) break;
+      }
+    }
+
     return {
       ...r,
       track_id: r.track_id ?? null,
       track_title: r.track_title ?? null,
       heart: Boolean(r.heart),
       profile: author(r.profile),
-      likes: mine.length,
-      liked: Boolean(me && mine.some((l) => l.user_id === me.id)),
+      likes: reviewLikes.length,
+      liked: Boolean(me && reviewLikes.some((l) => l.user_id === me.id)),
       saved: savedIds.has(r.id),
-      comments: (comments.data ?? []).filter((c) => c.review_id === r.id).length,
-      preview: (comments.data ?? [])
-        .filter((c) => c.review_id === r.id && !c.parent_id && !blocked.has(c.user_id))
-        .slice(0, 2)
-        .reverse()
-        .map((c) => toComment(c, [], me?.id)),
+      comments: reviewComments.length,
+      preview: preview.reverse().map((c) => toComment(c, [], me?.id)),
       reactions: EMOJIS.map((emoji) => {
-        const of = reacts.filter((x) => x.emoji === emoji);
-        return { emoji, count: of.length, mine: Boolean(me && of.some((x) => x.user_id === me.id)) };
+        const reaction = reviewReactions?.get(emoji);
+        return { emoji, count: reaction?.count ?? 0, mine: reaction?.mine ?? false };
       }),
     };
   });

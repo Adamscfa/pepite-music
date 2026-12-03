@@ -447,6 +447,21 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 89. Mise en page bureau (3 décembre 2026) : empêcher la barre latérale et le
     contenu principal de créer un défilement horizontal de toute la page; les
     carrousels gardent leur propre défilement. Aucun SQL.
+90. Supabase local (3 décembre 2026) : les variables de connexion étaient déjà
+    renseignées dans le `.env.local` local et ignoré par Git. Redémarrage de
+    `npm run dev` effectué; le bandeau de configuration a disparu et l'accueil
+    répond en HTTP 200. Aucune valeur secrète copiée dans le dépôt. Aucun SQL.
+91. Vérification du site public (3 décembre 2026) : depuis l'environnement de
+    travail, `pepite-music.com` et `pepite-music.koneadams133.workers.dev`
+    répondent en HTTP 200 et le bandeau Supabase est absent. `www.pepite-music.com`
+    ne résout pas. Le propriétaire a ensuite confirmé que l'accès est revenu;
+    une nouvelle vérification de `pepite-music.com` répond également HTTP 200.
+    Le contrôle GitHub Workers Builds était en échec, mais la panne du site est
+    maintenant résolue côté utilisateur.
+92. Rendu du fil (3 décembre 2026) : regrouper les likes, commentaires et
+    réactions de chaque avis en une seule passe au lieu de reparcourir toutes
+    les données pour chaque carte. Les compteurs, commentaires visibles et
+    ordre d'affichage restent identiques. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -473,7 +488,10 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (visuel) | Mise en page du profil et icônes | Aucun SQL à exécuter |
 | Aucun (visuel) | Boutons de recommandation et de favoris | Aucun SQL à exécuter |
 | Aucun (performance) | Chargement parallèle des pages album | Aucun SQL à exécuter |
+| Aucun (performance) | Regrouper les données sociales du fil en une passe | Aucun SQL à exécuter |
 | Aucun (interface) | Empêcher le débordement horizontal du cadre et de la barre latérale | Aucun SQL à exécuter |
+| Aucun (configuration locale) | Connexion Supabase via `.env.local` | Aucun SQL à exécuter |
+| Aucun (diagnostic Cloudflare) | Comparer le symptôme côté propriétaire aux réponses du domaine public et au journal du build | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Conversation façon WhatsApp : en-tête, fil défilant et saisie au-dessus du clavier | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Espacement de défilement pour éviter que la saisie masque la fin du fil | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Réalignement de la barre du haut pour les visiteurs | Aucun SQL à exécuter |
@@ -556,11 +574,13 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] Exécuter `10-lancement.sql`, puis `11-invitations.sql`
 - [ ] Exécuter `12-pseudos-modifiables.sql` après le fichier 11 (nécessaire pour changer de pseudo et garder les anciens liens)
 - [x] `13-suppressions.sql` exécuté (confirmé par l'exécution du fichier 14)
+- [x] Configurer les variables locales Supabase dans `.env.local` et relancer `npm run dev`
 - [ ] Poursuivre les traductions anglaise et espagnole des pages restantes (albums, messages, notifications, modération et pages d'information)
 - [x] Corriger la largeur de l'éditeur de profil sur téléphone et remplacer les icônes de recommandation et de l'année musicale
 - [x] Aligner l'icône de recommandation à gauche et colorer les boutons ouverts/sélectionnés
 - [x] Réduire l'attente sur les pages album en chargeant Deezer, avis et session en parallèle, sans modifier l'interface
 - [x] Réduire les données chargées pour les classements de contributeurs, sans changer l'interface
+- [x] Réduire les parcours répétés de données sociales pour les avis, sans changer leur affichage
 - [x] Préparer la configuration Android pour le Play Store ; le propriétaire doit encore créer son compte Play Console, sa clé de signature et renseigner l'empreinte dans Vercel
 - [x] Garder le nom de l'ami en haut, les messages défilants au milieu et la barre d'écriture au-dessus du clavier, comme WhatsApp
 - [x] Garder le cadre fixe sur téléphone et réserver le défilement aux messages
@@ -616,6 +636,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
       Workers Paid (minimum 5 USD/mois, 30 s CPU par défaut), puis vérifier
       **Workers > pepite-music > Settings > CPU Limits**. La facturation
       supplémentaire dépend du volume de requêtes et du CPU consommé.
+- [x] Confirmer le retour d'accès à `pepite-music.com` après l'erreur « site inaccessible ».
 - [ ] Après déploiement, vérifier sur téléphone que le dernier message de la
       conversation reste entièrement visible au-dessus de la barre de saisie.
 - [ ] DNS Cloudflare : vérifier **DNS > Records** sur `pepite-music.com`.
