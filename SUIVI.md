@@ -429,9 +429,21 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     que `logoDataUri()` échouait en lisant `public/logo-mark.png`, absent du
     bundle à `/bundle/public/logo-mark.png`. Corrigé dans le code en intégrant
     les données du logo dans le bundle, sans accès au système de fichiers. Le
-    propriétaire doit reconstruire et redéployer sur Cloudflare pour appliquer
-    la correction. Aucune configuration Cloudflare n'est présente dans cette
-    worktree, qui reste documentée pour Vercel. Aucun SQL.
+    code Cloudflare est configuré dans `wrangler.jsonc` et ces corrections sont
+    fusionnées dans `main` (PR #121 et #122). Aucun SQL.
+87. Limite CPU Cloudflare (3 décembre 2026) : après la fusion de la PR #122,
+    **Workers > Observability > Events** affiche `Worker exceeded CPU time limit`
+    pour l'accueil et plusieurs pages Next.js, soit l'erreur 1102. Le compte est
+    sur le plan Workers Free, limité à 10 ms CPU par requête; le rendu SSR peut
+    dépasser cette limite. Les requêtes récentes testées sur `workers.dev`
+    répondent, mais le journal indique des échecs intermittents. Le propriétaire
+    doit passer au plan Workers Paid (à partir de 5 USD/mois) pour avoir 30 s
+    CPU par défaut, puis vérifier **Workers > pepite-music > Settings > CPU
+    Limits** et recharger le site. Aucun changement de code ni SQL ne peut
+    augmenter la limite du plan Free.
+88. Conversation sur mobile (3 décembre 2026) : ajout d'une marge de défilement
+    sous le fil pour que le dernier message et la date restent visibles au-dessus
+    de la barre de saisie collante et de la barre de navigation. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -459,6 +471,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (visuel) | Boutons de recommandation et de favoris | Aucun SQL à exécuter |
 | Aucun (performance) | Chargement parallèle des pages album | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Conversation façon WhatsApp : en-tête, fil défilant et saisie au-dessus du clavier | Aucun SQL à exécuter |
+| Aucun (interface mobile) | Espacement de défilement pour éviter que la saisie masque la fin du fil | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Réalignement de la barre du haut pour les visiteurs | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Icône de changement de thème près de la recherche | Aucun SQL à exécuter |
 | `13-suppressions.sql` | Supprimer un message, une notification, vider une conversation | oui (confirmé avec le fichier 14) |
@@ -547,6 +560,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Préparer la configuration Android pour le Play Store ; le propriétaire doit encore créer son compte Play Console, sa clé de signature et renseigner l'empreinte dans Vercel
 - [x] Garder le nom de l'ami en haut, les messages défilants au milieu et la barre d'écriture au-dessus du clavier, comme WhatsApp
 - [x] Garder le cadre fixe sur téléphone et réserver le défilement aux messages
+- [x] Éviter que la barre de saisie masque les derniers messages sur téléphone (aucun SQL)
 - [x] Retirer les doublons Messages et Langue du menu du compte
 - [x] Réaligner les commandes du haut sur téléphone pour éviter leur chevauchement
 - [x] Masquer la rangée Paramètres / Langue / Thème du haut sur téléphone
@@ -592,6 +606,13 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
       `/studio/image` après déploiement. Renseigner les variables publiques
       `NEXT_PUBLIC_…` dans les paramètres de build et les secrets dans les
       paramètres du Worker.
+- [ ] Cloudflare : l'erreur 1102 persistante est `Worker exceeded CPU time
+      limit`. Le compte est sur Workers Free (10 ms CPU/requête); passer à
+      Workers Paid (minimum 5 USD/mois, 30 s CPU par défaut), puis vérifier
+      **Workers > pepite-music > Settings > CPU Limits**. La facturation
+      supplémentaire dépend du volume de requêtes et du CPU consommé.
+- [ ] Après déploiement, vérifier sur téléphone que le dernier message de la
+      conversation reste entièrement visible au-dessus de la barre de saisie.
 - [ ] DNS Cloudflare : vérifier **DNS > Records** sur `pepite-music.com`.
       Le nom de domaine doit avoir un enregistrement DNS actif (CNAME du domaine
       racine vers le Worker ou l'enregistrement personnalisé créé par
