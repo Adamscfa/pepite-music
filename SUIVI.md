@@ -467,6 +467,9 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     que lorsqu'un champ de saisie est actif et que le clavier réduit réellement
     l'écran. Le décalage inutile en bas est supprimé quand le clavier est fermé.
     Aucun SQL.
+94. Conversation sur mobile (3 décembre 2026) : retirer le décalage vertical de
+    66 px qui remontait encore la barre de saisie dans sa grille et la faisait
+    chevaucher les derniers messages. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -500,6 +503,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (interface mobile) | Conversation façon WhatsApp : en-tête, fil défilant et saisie au-dessus du clavier | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Espacement de défilement pour éviter que la saisie masque la fin du fil | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Caler la conversation sur le clavier uniquement quand il est ouvert | Aucun SQL à exécuter |
+| Aucun (interface mobile) | Empêcher le décalage de 66 px de la barre de saisie de recouvrir les derniers messages | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Réalignement de la barre du haut pour les visiteurs | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Icône de changement de thème près de la recherche | Aucun SQL à exécuter |
 | `13-suppressions.sql` | Supprimer un message, une notification, vider une conversation | oui (confirmé avec le fichier 14) |
@@ -626,6 +630,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Garder les réponses imbriquées dans l'unique zone de défilement (aucun SQL)
 - [x] Ne plus compter les singles comme albums et diriger leur note vers le titre (aucun SQL)
 - [x] Corriger le décalage en bas de la conversation mobile quand le clavier est fermé (aucun SQL)
+- [x] Empêcher la barre de saisie de remonter par-dessus les derniers messages sur téléphone (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
 - [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
