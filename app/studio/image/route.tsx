@@ -18,8 +18,14 @@ import { renderStudioPoster } from "@/lib/studio-poster";
 //   s=fin   : « Lien en bio » ;
 //   s=affiche : l'affiche Top 10 (1080 × 1350), voir lib/studio-poster.tsx.
 // Le navigateur garde l'image une journée : « Enregistrer » reprend celles déjà affichées
-// au lieu de tout refabriquer. (« private » : jamais gardée par un serveur intermédiaire.)
-const SIZE = { width: 1080, height: 1920, headers: { "Cache-Control": "private, max-age=86400" } };
+// au lieu de tout refabriquer. Le CDN peut aussi garder chaque URL un jour.
+const SIZE = {
+  width: 1080,
+  height: 1920,
+  headers: {
+    "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
+  },
+};
 const BG = "linear-gradient(180deg, #0B1410 0%, #123326 55%, #2E9E6B 100%)";
 
 async function lookup(kind: string, id: number) {

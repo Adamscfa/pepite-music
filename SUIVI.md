@@ -421,6 +421,10 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     1102 sur `pepite-music.com`, alors que l'adresse `workers.dev` fonctionne.
     Le code de cette branche ne conditionne pas les redirections à l'hôte; le
     proxy actualise toutefois la session Supabase sur les pages concernées.
+    Correction ajoutée : les visiteurs sans cookie de session ne déclenchent
+    plus aucun appel Supabase dans le proxy, et les routes d'images, de sitemap
+    et les ressources statiques passent hors du proxy. Les images du Studio sont
+    maintenant gardées un jour par le cache CDN. À vérifier après redéploiement.
     L'aperçu Top 10 est servi par `/studio/image`; le journal Cloudflare confirme
     que `logoDataUri()` échouait en lisant `public/logo-mark.png`, absent du
     bundle à `/bundle/public/logo-mark.png`. Corrigé dans le code en intégrant
@@ -588,6 +592,11 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
       `/studio/image` après déploiement. Renseigner les variables publiques
       `NEXT_PUBLIC_…` dans les paramètres de build et les secrets dans les
       paramètres du Worker.
+- [ ] DNS Cloudflare : vérifier **DNS > Records** sur `pepite-music.com`.
+      Le nom de domaine doit avoir un enregistrement DNS actif (CNAME du domaine
+      racine vers le Worker ou l'enregistrement personnalisé créé par
+      **Workers > Domains & Routes**), orange ou gris selon le souhait, puis
+      tester l'URL dans une navigation privée.
 - [ ] Vercel : le contrôle de déploiement indique « Account is blocked ».
       Le propriétaire doit consulter l'avis Vercel et demander le déblocage
       auprès de leur assistance; aucune modification du dépôt ne peut lever
