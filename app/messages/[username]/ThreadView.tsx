@@ -71,9 +71,13 @@ export default function ThreadView({
       if (!window.matchMedia("(max-width: 760px)").matches) return;
       const root = document.documentElement;
       const layoutHeight = root.clientHeight || window.innerHeight;
-      const bottom = Math.max(0, layoutHeight - viewport.height - viewport.offsetTop);
-      root.style.setProperty("--chat-visual-top", `${viewport.offsetTop}px`);
-      root.style.setProperty("--chat-visual-bottom", `${bottom}px`);
+      const coveredBottom = Math.max(0, layoutHeight - viewport.height - viewport.offsetTop);
+      const isTextFieldFocused = document.activeElement?.matches(
+        "input, textarea, select, [contenteditable='true']",
+      );
+      const keyboardOpen = isTextFieldFocused && coveredBottom > 120;
+      root.style.setProperty("--chat-visual-top", `${keyboardOpen ? viewport.offsetTop : 0}px`);
+      root.style.setProperty("--chat-visual-bottom", `${keyboardOpen ? coveredBottom : 0}px`);
     };
 
     viewport.addEventListener("resize", updateVisibleViewport);

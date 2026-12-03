@@ -873,11 +873,8 @@ h1 .demo-badge { font-size: 12px; vertical-align: 8px; }
 @media (max-width: 760px) {
   .chat {
     min-height: calc(100dvh - 210px);
-    /* Laisser défiler le fil jusqu'au-dessus de la barre d'écriture collante. */
-    padding-bottom: calc(96px + env(safe-area-inset-bottom));
-    scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
-  .composer { bottom: calc(58px + env(safe-area-inset-bottom)); padding: 8px 0 10px; }
+  .composer { padding: 8px 0 10px; }
   .bubble { max-width: 85%; }
 }
 /* Sur une conversation, pas de marge sous la barre d'écriture. */
