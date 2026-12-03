@@ -4,7 +4,7 @@ Ce fichier sert de mémoire au projet. Il dit où on en est et quoi faire ensuit
 pour pouvoir reprendre le travail depuis n'importe quel compte ou n'importe quelle
 conversation. **À mettre à jour à chaque nouvelle étape.**
 
-Dernière mise à jour : 2 décembre 2026
+Dernière mise à jour : 3 décembre 2026
 
 ## Le projet en bref
 
@@ -404,6 +404,9 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 83. Défilement imbriqué des réponses (2 décembre 2026) : seule la liste principale
     défile dans le panneau; les réponses imbriquées restent dans le même flux
     pour éviter les accrocs tactiles. Aucun SQL.
+84. Distinguer les singles des albums (3 décembre 2026) : détection du type de
+    sortie Deezer, retrait des singles des sélections d'albums, et redirection
+    d'un single à un seul titre vers sa page de titre pour le noter. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -474,6 +477,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (commentaires mobiles) | Corriger le défilement tactile de la liste de commentaires | Aucun SQL à exécuter |
 | Aucun (commentaires) | Synchroniser visuellement et en base les cœurs et compteurs | Aucun SQL à exécuter |
 | Aucun (commentaires mobiles) | Éviter les zones de défilement imbriquées qui bloquent le geste | Aucun SQL à exécuter |
+| Aucun (Deezer) | Distinguer les singles des albums dans les classements et les avis | Aucun SQL à exécuter |
 
 La fonction multilingue (français, anglais et espagnol) ne modifie pas la base
 Supabase : aucune requête SQL n’est à exécuter pour la langue. La détection par
@@ -549,6 +553,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Corriger le défilement vertical des commentaires dans la feuille mobile (aucun SQL)
 - [x] Synchroniser les cœurs de commentaires et leurs compteurs avec la confirmation serveur (aucun SQL)
 - [x] Garder les réponses imbriquées dans l'unique zone de défilement (aucun SQL)
+- [x] Ne plus compter les singles comme albums et diriger leur note vers le titre (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
 - [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
