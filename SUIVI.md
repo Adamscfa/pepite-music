@@ -470,6 +470,10 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 94. Conversation sur mobile (3 décembre 2026) : retirer le décalage vertical de
     66 px qui remontait encore la barre de saisie dans sa grille et la faisait
     chevaucher les derniers messages. Aucun SQL.
+95. Dernier message sur téléphone (3 décembre 2026) : réserver une marge finale
+    dans le conteneur défilant des messages et pour le défilement automatique,
+    afin que le dernier message reste au-dessus de la barre de saisie, même avec
+    la zone sûre du téléphone. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
