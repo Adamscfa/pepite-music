@@ -13,6 +13,32 @@ Pour savoir où en est le projet et quoi faire ensuite, voir [`SUIVI.md`](SUIVI.
 
 Fait avec [Next.js](https://nextjs.org) (le site), [Supabase](https://supabase.com) (comptes et base de données) et l'[API Deezer](https://developers.deezer.com/api) (les albums, sans clé).
 
+## Déployer sur Cloudflare Workers
+
+Le projet utilise l'adaptateur OpenNext pour exécuter Next.js sur Cloudflare.
+Dans **Workers & Pages > pepite-music > Settings > Build**, configure :
+
+- **Build command** : `npm run cf:build`
+- **Deploy command** : `npx wrangler deploy`
+- **Preview command** : `npx wrangler preview` (si les aperçus de branche sont activés)
+
+Le fichier `wrangler.jsonc` configure le Worker. Dans **Workers Builds >
+Settings > Build > Build variables and secrets**, ajoute :
+`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` et
+`NEXT_PUBLIC_VAPID_PUBLIC_KEY`. Ajoute aussi ces variables publiques dans
+**Settings > Variables and Secrets** du Worker. Dans ce même écran, configure
+`VAPID_PRIVATE_KEY` comme secret. Ne mets jamais de clé secrète dans le dépôt.
+
+Pour tester le build localement : `npm run cf:build`; pour ouvrir un aperçu
+local dans le runtime Workers : `npm run cf:preview`. La compilation et le
+déploiement sont distincts : sans les commandes ci-dessus dans Cloudflare, le
+contrôle Workers Builds de GitHub ne déploiera pas correctement l'application.
+La prise en charge du `proxy.ts` de Next.js 16 par OpenNext est encore
+expérimentale : sur l'aperçu Cloudflare, vérifie la connexion, les pages de
+profil et les fonctions réservées aux administrateurs avant d'utiliser ce
+déploiement en production. Les tâches automatiques encore déclarées dans
+`vercel.json` ne sont pas exécutées par Cloudflare.
+
 ## Lancer le site sur ton ordinateur
 
 Il te faut [Node.js](https://nodejs.org) (version 20 ou plus).
