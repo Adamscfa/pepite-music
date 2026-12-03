@@ -510,11 +510,11 @@ details.report summary::-webkit-details-marker { display: none; }
    ===================================================================== */
 body { font-size: 15px; }
 h1, h2, h3 { letter-spacing: -0.02em; }
-.shell { display: grid; grid-template-columns: 280px minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100vh; }
-main { grid-column: 2; width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 28px 72px; min-width: 0; }
+.shell { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100vh; width: 100%; max-width: 100%; overflow-x: clip; }
+main { grid-column: 2; width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 28px 72px; min-width: 0; overflow-x: clip; }
 
 /* --- Barre latérale --- */
-.sidebar { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--side); color: var(--side-ink); padding: 26px 20px 20px; display: flex; flex-direction: column; gap: 22px; scrollbar-width: thin; }
+.sidebar { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 0; height: 100vh; min-width: 0; overflow-x: hidden; overflow-y: auto; background: var(--side); color: var(--side-ink); padding: 26px 20px 20px; display: flex; flex-direction: column; gap: 22px; scrollbar-width: thin; }
 .side-logo { display: flex; align-items: center; gap: 12px; }
 .side-logo img { border-radius: 14px; background: #fff; padding: 3px; }
 .side-logo span { font: 800 28px/1 var(--display); letter-spacing: -0.03em; display: grid; gap: 5px; }
