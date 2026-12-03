@@ -7,6 +7,13 @@ export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   if (!hasSupabaseConfig) return response;
 
+  // Les visiteurs anonymes ne doivent pas déclencher une connexion réseau
+  // Supabase à chaque page. getClaims() ne sert qu'à une vraie session.
+  const hasSessionCookie = request.cookies
+    .getAll()
+    .some(({ name }) => name.startsWith("sb-") && name.includes("auth-token"));
+  if (!hasSessionCookie) return response;
+
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
       getAll() {
