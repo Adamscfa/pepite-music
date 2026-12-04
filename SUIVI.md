@@ -487,8 +487,9 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     `wrangler.jsonc`. Le build de la PR #129 échouait parce que la commande
     **Previews Base** était `npm run build`, qui ne génère pas
     `.open-next/worker.js`. Je l'ai remplacée par `npm run cf:build` dans
-    Cloudflare; la commande **Preview** reste `npx wrangler preview`. Relancer
-    un nouveau build pour valider ce réglage. Aucun SQL.
+    Cloudflare; la commande **Preview** reste `npx wrangler preview`. Le build
+    #24456 a encore enregistré l'ancienne commande; lancer un build neuf et
+    vérifier les commandes affichées avant d'évaluer son résultat. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -664,9 +665,9 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] Ajouter `CRON_SECRET` et `SUPABASE_SERVICE_ROLE_KEY` dans Vercel (README)
 - [ ] Faire relire les pages Confidentialité et Conditions par un juriste afin de vérifier les règles applicables aux pays visés
 - [ ] Quand assez de vrais membres sont inscrits : exécuter `demo-supprimer.sql`
-- [ ] Cloudflare : confirmer qu'un nouveau build de la PR #129 utilise
-      `npm run cf:build` dans **Previews Base** et qu'il passe; le bouton
-      « Retry build » réutilise encore l'ancienne configuration. Après réussite,
+- [ ] Cloudflare : lancer un build neuf de la PR #129 et confirmer qu'il utilise
+      `npm run cf:build` dans **Previews Base**. Le bouton « Retry build » et le
+      build #24456 réutilisent l'ancienne commande `npm run build`. Après réussite,
       vérifier `/studio/image`. Renseigner les variables `NEXT_PUBLIC_…` dans
       les paramètres de build et les secrets dans les paramètres du Worker.
 - [ ] Cloudflare : l'erreur 1102 persistante est `Worker exceeded CPU time

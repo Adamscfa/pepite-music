@@ -27,6 +27,8 @@ configurations :
 Important : n'utilise pas `npm run build` dans **Production** ni dans
 **Previews Base**. Cette commande produit le build Next.js classique, pas le
 fichier Worker `.open-next/worker.js` attendu par Cloudflare.
+Après avoir changé ces commandes, déclenche un nouveau build; « Retry build »
+sur un ancien build peut réutiliser ses anciennes commandes.
 
 Le bloc `"previews": {}` de `wrangler.jsonc` est nécessaire à la commande
 d'aperçu Cloudflare. Le fichier `wrangler.jsonc` configure le Worker. Dans
