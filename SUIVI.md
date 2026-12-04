@@ -483,6 +483,10 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 97. Accueil plus rapide (4 décembre 2026) : charger le bandeau Deezer en
     parallèle après le fil, avec un emplacement réservé pendant le chargement,
     au lieu de retarder l'affichage du fil. Aucun SQL.
+98. Aperçus Cloudflare (4 décembre 2026) : ajouter `"previews": {}` à
+    `wrangler.jsonc`. Cloudflare échouait avant le déploiement de la PR #129 car
+    `npx wrangler preview` l'exige; la compilation et la validation Wrangler
+    locales passent. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -531,6 +535,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | `17-messages-abonnement-mutuel.sql` | Réserver la lecture et l'envoi des messages aux membres qui se suivent mutuellement | à exécuter |
 | `18-enregistrer-avis.sql` | Enregistrer des avis et les retrouver dans le menu « Enregistrés » | à exécuter |
 | Aucun (hébergement Cloudflare) | Adaptateur OpenNext et configuration du Worker | Aucun SQL à exécuter |
+| Aucun (hébergement Cloudflare) | Activer le réglage requis pour la commande Preview Wrangler | Aucun SQL à exécuter |
 | Aucun (profil) | Consulter les listes d'abonnés et d'abonnements | Aucun SQL à exécuter |
 | Aucun (inscription) | Proposer l'installation de Pépite sur téléphone en fin de bienvenue | Aucun SQL à exécuter |
 | Aucun (interface) | Croix à la place de l'icône corbeille des conversations et rappel d'activation des notifications | Aucun SQL à exécuter |
@@ -647,6 +652,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Retirer les singles du classement des albums pour les tendances pays/monde (aucun SQL)
 - [x] Ajouter un bouton d’extrait sur les publications, album ou titre (aucun SQL)
 - [x] Afficher le fil d’accueil sans attendre les données Deezer du bandeau (aucun SQL)
+- [x] Ajouter la configuration `previews` requise par l’aperçu Workers Builds (aucun SQL)
 - [x] Corriger le décalage en bas de la conversation mobile quand le clavier est fermé (aucun SQL)
 - [x] Empêcher la barre de saisie de remonter par-dessus les derniers messages sur téléphone (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
@@ -656,11 +662,13 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] Ajouter `CRON_SECRET` et `SUPABASE_SERVICE_ROLE_KEY` dans Vercel (README)
 - [ ] Faire relire les pages Confidentialité et Conditions par un juriste afin de vérifier les règles applicables aux pays visés
 - [ ] Quand assez de vrais membres sont inscrits : exécuter `demo-supprimer.sql`
-- [ ] Cloudflare : dans Workers Builds > Settings > Build, régler la commande
-      de build sur `npm run cf:build`, puis redéclencher le build; vérifier
-      `/studio/image` après déploiement. Renseigner les variables publiques
-      `NEXT_PUBLIC_…` dans les paramètres de build et les secrets dans les
-      paramètres du Worker.
+- [ ] Cloudflare : après le nouveau build de la PR #129, confirmer que le
+      contrôle Workers Builds passe et que le Worker est déployé. Les commandes
+      doivent être `npm run cf:build` (build), `npx wrangler deploy`
+      (déploiement) et `npx wrangler preview` (aperçus de branche). Le bloc
+      `"previews": {}` est maintenant présent dans `wrangler.jsonc`. Vérifier
+      `/studio/image` et renseigner les variables `NEXT_PUBLIC_…` dans les
+      paramètres de build et les secrets dans les paramètres du Worker.
 - [ ] Cloudflare : l'erreur 1102 persistante est `Worker exceeded CPU time
       limit`. Le compte est sur Workers Free (10 ms CPU/requête); passer à
       Workers Paid (minimum 5 USD/mois, 30 s CPU par défaut), puis vérifier

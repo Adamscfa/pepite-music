@@ -22,8 +22,9 @@ Dans **Workers & Pages > pepite-music > Settings > Build**, configure :
 - **Deploy command** : `npx wrangler deploy`
 - **Preview command** : `npx wrangler preview` (si les aperçus de branche sont activés)
 
-Le fichier `wrangler.jsonc` configure le Worker. Dans **Workers Builds >
-Settings > Build > Build variables and secrets**, ajoute :
+Le bloc `"previews": {}` de `wrangler.jsonc` est nécessaire à la commande
+d'aperçu Cloudflare. Le fichier `wrangler.jsonc` configure le Worker. Dans
+**Workers Builds > Settings > Build > Build variables and secrets**, ajoute :
 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` et
 `NEXT_PUBLIC_VAPID_PUBLIC_KEY`. Ajoute aussi ces variables publiques dans
 **Settings > Variables and Secrets** du Worker. Dans ce même écran, configure
