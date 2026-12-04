@@ -114,31 +114,11 @@ export const getBlockedIds = cache(async (): Promise<Set<string>> => {
   return new Set((data ?? []).map((b) => b.blocked_id as string));
 });
 
-// Publications masquées individuellement par le membre connecté.
-export const getHiddenReviewIds = cache(async (): Promise<Set<number>> => {
-  const me = await getCurrentProfile();
-  if (!me) return new Set();
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("hidden_reviews")
-    .select("review_id")
-    .eq("user_id", me.id);
-  if (error) {
-    if (error.code !== "42P01" && error.code !== "PGRST205") {
-      console.error("Chargement des publications masquées impossible :", error);
-    }
-    return new Set();
-  }
-  return new Set((data ?? []).map((row) => Number(row.review_id)));
-});
-
 // Ajoute à chaque avis ses « j'aime », commentaires et réactions, et retire les avis masqués.
 // Requêtes séparées : si ces tables n'existent pas encore, les avis s'affichent quand même.
 async function withSocial(raw: RawReview[] | null): Promise<Review[]> {
-  const [blocked, hiddenReviewIds] = await Promise.all([getBlockedIds(), getHiddenReviewIds()]);
-  const reviews = (raw ?? []).filter(
-    (r) => !r.hidden && !blocked.has(r.user_id) && !hiddenReviewIds.has(r.id),
-  );
+  const blocked = await getBlockedIds();
+  const reviews = (raw ?? []).filter((r) => !r.hidden && !blocked.has(r.user_id));
   if (!reviews.length) return [];
   const supabase = await createClient();
   const ids = reviews.map((r) => r.id);

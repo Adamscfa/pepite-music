@@ -640,15 +640,6 @@ main { grid-column: 2; width: 100%; max-width: 1240px; margin: 0 auto; padding: 
 .icon-round.delete-review:hover { background: var(--bg); }
 .icon-round.delete-review:disabled { cursor: wait; opacity: .6; }
 .post-head details.report .report-box { left: auto; right: 0; }
-.publication-menu-box { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 6px; min-width: 220px; }
-.publication-menu-box form { margin: 0; }
-.publication-menu-action { width: 100%; border: 0; background: transparent; color: var(--ink); text-align: left; border-radius: 8px; padding: 9px 10px; cursor: pointer; font-size: 14px; }
-.publication-menu-action:hover, .publication-report[open] > summary { background: var(--bg); }
-.publication-report summary { list-style: none; }
-.publication-report summary::-webkit-details-marker { display: none; }
-.publication-report-form { display: grid; gap: 6px; padding: 6px 4px 2px; }
-.publication-menu-message { margin: 4px 6px; }
-.publication-menu-error { grid-column: 1 / -1; margin: 4px 6px; }
 .post-body { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: start; }
 .post-cover .cover { border-radius: 10px; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
 .post-text { display: grid; gap: 6px; justify-items: start; min-width: 0; padding-top: 4px; }

@@ -24,8 +24,9 @@ configurations :
 - **Previews Base** — Build command : `npm run cf:build`; Preview command :
   `npx wrangler preview`.
 
-Important : `npm run build` produit seulement le build Next.js classique; pour
-Cloudflare, choisis `npm run cf:build` dans **Production** et **Previews Base**.
+Important : n'utilise pas `npm run build` dans **Production** ni dans
+**Previews Base**. Cette commande produit le build Next.js classique, pas le
+fichier Worker `.open-next/worker.js` attendu par Cloudflare.
 Après avoir changé ces commandes, déclenche un nouveau build; « Retry build »
 sur un ancien build peut réutiliser ses anciennes commandes.
 

@@ -98,7 +98,7 @@ export async function MemberReviews({ reviews, canLike }: { reviews: Review[]; c
                 <Stars value={r.rating} heart={r.heart} /> · {timeAgo(r.updated_at)}
                 {me && me.id !== r.user_id && (
                   <span style={{ marginLeft: "auto" }}>
-                    <ReportButton reviewId={r.id} locale={locale} />
+                    <ReportButton reviewId={r.id} />
                   </span>
                 )}
               </div>
