@@ -9,6 +9,7 @@ import DeleteReviewButton from "./DeleteReviewButton";
 import DemoBadge from "./DemoBadge";
 import Icon from "./Icon";
 import LikeButton from "./LikeButton";
+import ReviewPreviewButton from "./ReviewPreviewButton";
 import ReportButton from "./ReportButton";
 import SaveReviewButton from "./SaveReviewButton";
 import ShareButton from "./ShareButton";
@@ -80,6 +81,12 @@ export default async function ReviewCard({
             )}
           </div>
           <Stars value={review.rating} heart={review.heart} />
+          <ReviewPreviewButton
+            type={review.track_id ? "track" : "album"}
+            id={review.track_id ?? review.album_id}
+            locale={locale}
+            title={review.track_title ?? review.album_title}
+          />
           {review.body && <p>{review.body}</p>}
         </div>
       </div>

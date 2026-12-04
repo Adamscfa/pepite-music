@@ -4,7 +4,7 @@ Ce fichier sert de mémoire au projet. Il dit où on en est et quoi faire ensuit
 pour pouvoir reprendre le travail depuis n'importe quel compte ou n'importe quelle
 conversation. **À mettre à jour à chaque nouvelle étape.**
 
-Dernière mise à jour : 3 décembre 2026
+Dernière mise à jour : 4 décembre 2026
 
 ## Le projet en bref
 
@@ -407,7 +407,9 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     pour éviter les accrocs tactiles. Aucun SQL.
 84. Distinguer les singles des albums (3 décembre 2026) : détection du type de
     sortie Deezer, retrait des singles des sélections d'albums, et redirection
-    d'un single à un seul titre vers sa page de titre pour le noter. Aucun SQL.
+    d'un single à un seul titre vers sa page de titre pour le noter. Le top
+    albums de certains pays gardait toutefois les singles parmi les albums ;
+    correction effectuée le 4 décembre. Aucun SQL.
 85. Déploiement Cloudflare (3 décembre 2026) : ajout de l'adaptateur OpenNext,
     des commandes de build/aperçu/déploiement et de la configuration Wrangler
     pour le Worker `pepite-music`. Le build OpenNext et l'aperçu local répondent;
@@ -474,6 +476,13 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     dans le conteneur défilant des messages et pour le défilement automatique,
     afin que le dernier message reste au-dessus de la barre de saisie, même avec
     la zone sûre du téléphone. Aucun SQL.
+96. Singles dans les classements (4 décembre 2026) : retirer les singles du
+    carrousel des albums des tendances internationales, tout en les gardant au
+    classement des titres. Les extraits sont accessibles par un bouton sur les
+    publications; l'album fait écouter son premier titre disponible. Aucun SQL.
+97. Accueil plus rapide (4 décembre 2026) : charger le bandeau Deezer en
+    parallèle après le fil, avec un emplacement réservé pendant le chargement,
+    au lieu de retarder l'affichage du fil. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -501,6 +510,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (visuel) | Boutons de recommandation et de favoris | Aucun SQL à exécuter |
 | Aucun (performance) | Chargement parallèle des pages album | Aucun SQL à exécuter |
 | Aucun (performance) | Regrouper les données sociales du fil en une passe | Aucun SQL à exécuter |
+| Aucun (performance) | Afficher le fil sans attendre le chargement Deezer du bandeau d’accueil | Aucun SQL à exécuter |
 | Aucun (interface) | Empêcher le débordement horizontal du cadre et de la barre latérale | Aucun SQL à exécuter |
 | Aucun (configuration locale) | Connexion Supabase via `.env.local` | Aucun SQL à exécuter |
 | Aucun (diagnostic Cloudflare) | Comparer le symptôme côté propriétaire aux réponses du domaine public et au journal du build | Aucun SQL à exécuter |
@@ -553,6 +563,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (commentaires) | Synchroniser visuellement et en base les cœurs et compteurs | Aucun SQL à exécuter |
 | Aucun (commentaires mobiles) | Éviter les zones de défilement imbriquées qui bloquent le geste | Aucun SQL à exécuter |
 | Aucun (Deezer) | Distinguer les singles des albums dans les classements et les avis | Aucun SQL à exécuter |
+| Aucun (lecture) | Lancer un extrait Deezer depuis une publication du fil | Aucun SQL à exécuter |
 
 La fonction multilingue (français, anglais et espagnol) ne modifie pas la base
 Supabase : aucune requête SQL n’est à exécuter pour la langue. La détection par
@@ -633,6 +644,9 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Synchroniser les cœurs de commentaires et leurs compteurs avec la confirmation serveur (aucun SQL)
 - [x] Garder les réponses imbriquées dans l'unique zone de défilement (aucun SQL)
 - [x] Ne plus compter les singles comme albums et diriger leur note vers le titre (aucun SQL)
+- [x] Retirer les singles du classement des albums pour les tendances pays/monde (aucun SQL)
+- [x] Ajouter un bouton d’extrait sur les publications, album ou titre (aucun SQL)
+- [x] Afficher le fil d’accueil sans attendre les données Deezer du bandeau (aucun SQL)
 - [x] Corriger le décalage en bas de la conversation mobile quand le clavier est fermé (aucun SQL)
 - [x] Empêcher la barre de saisie de remonter par-dessus les derniers messages sur téléphone (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
