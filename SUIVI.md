@@ -498,6 +498,10 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     membre. Ajouter les traductions française, anglaise et espagnole.
     Aucun fonctionnement du masquage tant que le fichier `19-masquer-publications.sql`
     n'a pas été exécuté dans Supabase.
+100. Résolution des conflits de la PR du menu (4 décembre 2026) : mettre la
+    branche à jour depuis `main`, résoudre les différences uniquement dans
+    `README.md` et `SUIVI.md`, puis pousser le résultat. GitHub confirme
+    maintenant que la PR peut être fusionnée sans conflit. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
