@@ -486,10 +486,22 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 98. Aperçus Cloudflare (4 décembre 2026) : ajouter `"previews": {}` à
     `wrangler.jsonc`. Le build de la PR #129 échouait parce que la commande
     **Previews Base** était `npm run build`, qui ne génère pas
-    `.open-next/worker.js`. Je l'ai remplacée par `npm run cf:build` dans
-    Cloudflare; la commande **Preview** reste `npx wrangler preview`. Le build
-    #24456 a encore enregistré l'ancienne commande; lancer un build neuf et
-    vérifier les commandes affichées avant d'évaluer son résultat. Aucun SQL.
+    `.open-next/worker.js`. Le réglage **Previews Base** a été modifié vers
+    `npm run cf:build`, mais les builds #24456 et #efbcc ont encore enregistré
+    l'ancienne commande. Après les mises à jour successives, lancer un build
+    neuf et vérifier les commandes réellement affichées avant d'évaluer son
+    résultat. Aucun SQL.
+99. Menu des publications (4 décembre 2026) : remplacer l'action isolée «
+    Signaler » du menu ⋮ par un menu avec « Ça ne m'intéresse pas » et
+    « Signaler la publication ». Le masquage est enregistré individuellement
+    dans la table `hidden_reviews` et retire la publication des fils de ce
+    membre. Ajouter les traductions française, anglaise et espagnole.
+    Aucun fonctionnement du masquage tant que le fichier `19-masquer-publications.sql`
+    n'a pas été exécuté dans Supabase.
+100. Résolution des conflits de la PR du menu (4 décembre 2026) : mettre la
+    branche à jour depuis `main`, résoudre les différences uniquement dans
+    `README.md` et `SUIVI.md`, puis pousser le résultat. GitHub confirme
+    maintenant que la PR peut être fusionnée sans conflit. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -659,17 +671,19 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Corriger le décalage en bas de la conversation mobile quand le clavier est fermé (aucun SQL)
 - [x] Empêcher la barre de saisie de remonter par-dessus les derniers messages sur téléphone (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
+- [ ] Exécuter `19-masquer-publications.sql` dans **Supabase > SQL Editor > Run** pour activer « Ça ne m'intéresse pas » sur les publications
 - [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
 - [x] E-mails envoyés par Brevo, modèles en français (vérifié le 1er novembre 2026)
 - [ ] Ajouter `CRON_SECRET` et `SUPABASE_SERVICE_ROLE_KEY` dans Vercel (README)
 - [ ] Faire relire les pages Confidentialité et Conditions par un juriste afin de vérifier les règles applicables aux pays visés
 - [ ] Quand assez de vrais membres sont inscrits : exécuter `demo-supprimer.sql`
-- [ ] Cloudflare : lancer un build neuf de la PR #129 et confirmer qu'il utilise
-      `npm run cf:build` dans **Previews Base**. Le bouton « Retry build » et le
-      build #24456 réutilisent l'ancienne commande `npm run build`. Après réussite,
-      vérifier `/studio/image`. Renseigner les variables `NEXT_PUBLIC_…` dans
-      les paramètres de build et les secrets dans les paramètres du Worker.
+- [ ] Cloudflare : confirmer qu'un build neuf de la PR #129 utilise
+      `npm run cf:build` et génère `.open-next/worker.js`. Le bouton « Retry
+      build » sur #efbcc doit prendre les commandes enregistrées actuellement.
+      Après réussite, vérifier `/studio/image`. Renseigner les variables
+      `NEXT_PUBLIC_…` dans les paramètres de build et les secrets dans les
+      paramètres du Worker.
 - [ ] Cloudflare : l'erreur 1102 persistante est `Worker exceeded CPU time
       limit`. Le compte est sur Workers Free (10 ms CPU/requête); passer à
       Workers Paid (minimum 5 USD/mois, 30 s CPU par défaut), puis vérifier

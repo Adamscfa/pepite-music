@@ -125,12 +125,35 @@ export async function reportReview(_prev: FormState, formData: FormData): Promis
   if (!me) return { error: LOGIN };
   const reason = String(formData.get("reason"));
   if (!REASONS.includes(reason)) return { error: "Choisis une raison." };
+  const reviewId = Number(formData.get("review_id"));
+  if (!Number.isSafeInteger(reviewId) || reviewId <= 0) return { error: FAILED };
   const supabase = await createClient();
   const { error } = await supabase
     .from("reports")
-    .insert({ review_id: Number(formData.get("review_id")), user_id: me.id, reason });
+    .insert({ review_id: reviewId, user_id: me.id, reason });
   // 23505 : déjà signalé par ce membre, on le remercie quand même.
   if (error && error.code !== "23505") return { error: FAILED };
+  revalidatePath("/", "layout");
+  return { done: true };
+}
+
+// Cette publication ne sera plus proposée dans les fils de ce membre.
+export async function hideReview(_prev: FormState, formData: FormData): Promise<FormState> {
+  const me = await getCurrentProfile();
+  if (!me) return { error: LOGIN };
+  const reviewId = Number(formData.get("review_id"));
+  if (!Number.isSafeInteger(reviewId) || reviewId <= 0) return { error: FAILED };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("hidden_reviews")
+    .insert({ review_id: reviewId, user_id: me.id });
+  if (error && error.code !== "23505") {
+    if (error.code === "42P01" || error.code === "PGRST205") {
+      return { error: "Cette option sera disponible après l'installation de la mise à jour Supabase." };
+    }
+    console.error("Masquage d'une publication impossible :", error);
+    return { error: FAILED };
+  }
   revalidatePath("/", "layout");
   return { done: true };
 }
