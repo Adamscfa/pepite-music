@@ -54,7 +54,7 @@ export default async function ReviewCard({
         {me?.id === review.user_id ? (
           <DeleteReviewButton reviewId={review.id} locale={locale} />
         ) : me ? (
-          <ReportButton reviewId={review.id} />
+          <ReportButton reviewId={review.id} locale={locale} />
         ) : null}
       </header>
 
