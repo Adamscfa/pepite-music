@@ -26,7 +26,8 @@ configurations :
 
 Important : `npm run build` produit seulement le build Next.js classique; pour
 Cloudflare, choisis `npm run cf:build` dans **Production** et **Previews Base**.
-Après avoir changé ces commandes, déclenche un nouveau build.
+Après avoir changé ces commandes, déclenche un nouveau build; « Retry build »
+sur un ancien build peut réutiliser ses anciennes commandes.
 
 Le bloc `"previews": {}` de `wrangler.jsonc` est nécessaire à la commande
 d'aperçu Cloudflare. Le fichier `wrangler.jsonc` configure le Worker. Dans

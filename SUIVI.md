@@ -488,8 +488,9 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     **Previews Base** était `npm run build`, qui ne génère pas
     `.open-next/worker.js`. Le réglage **Previews Base** a été modifié vers
     `npm run cf:build`, mais les builds #24456 et #efbcc ont encore enregistré
-    l'ancienne commande. Retenter un build après la mise à jour des réglages.
-    Aucun SQL.
+    l'ancienne commande. Après les mises à jour successives, lancer un build
+    neuf et vérifier les commandes réellement affichées avant d'évaluer son
+    résultat. Aucun SQL.
 99. Menu des publications (4 décembre 2026) : remplacer l'action isolée «
     Signaler » du menu ⋮ par un menu avec « Ça ne m'intéresse pas » et
     « Signaler la publication ». Le masquage est enregistré individuellement
