@@ -16,14 +16,23 @@ Fait avec [Next.js](https://nextjs.org) (le site), [Supabase](https://supabase.c
 ## Déployer sur Cloudflare Workers
 
 Le projet utilise l'adaptateur OpenNext pour exécuter Next.js sur Cloudflare.
-Dans **Workers & Pages > pepite-music > Settings > Build**, configure :
+Dans **Workers & Pages > pepite-music > Settings > Build**, règle les deux
+configurations :
 
-- **Build command** : `npm run cf:build`
-- **Deploy command** : `npx wrangler deploy`
-- **Preview command** : `npx wrangler preview` (si les aperçus de branche sont activés)
+- **Production** — Build command : `npm run cf:build`; Deploy command :
+  `npx wrangler deploy`.
+- **Previews Base** — Build command : `npm run cf:build`; Preview command :
+  `npx wrangler preview`.
 
-Le fichier `wrangler.jsonc` configure le Worker. Dans **Workers Builds >
-Settings > Build > Build variables and secrets**, ajoute :
+Important : n'utilise pas `npm run build` dans **Production** ni dans
+**Previews Base**. Cette commande produit le build Next.js classique, pas le
+fichier Worker `.open-next/worker.js` attendu par Cloudflare.
+Après avoir changé ces commandes, déclenche un nouveau build; « Retry build »
+sur un ancien build peut réutiliser ses anciennes commandes.
+
+Le bloc `"previews": {}` de `wrangler.jsonc` est nécessaire à la commande
+d'aperçu Cloudflare. Le fichier `wrangler.jsonc` configure le Worker. Dans
+**Workers Builds > Settings > Build > Build variables and secrets**, ajoute :
 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` et
 `NEXT_PUBLIC_VAPID_PUBLIC_KEY`. Ajoute aussi ces variables publiques dans
 **Settings > Variables and Secrets** du Worker. Dans ce même écran, configure

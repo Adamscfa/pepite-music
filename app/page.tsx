@@ -9,30 +9,25 @@ import { getCurrentProfile, getRecentReviews } from "@/lib/data";
 import { getNewReleases } from "@/lib/deezer";
 import { getHomeTrends } from "@/lib/home";
 import { Suspense } from "react";
-import { MobileHighlightsSkeleton, RightRailSkeleton } from "@/components/HomeSkeletons";
+import { FeedSkeleton, HomeHeroSkeleton, MobileHighlightsSkeleton, RightRailSkeleton } from "@/components/HomeSkeletons";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/server-locale";
 
-export default async function FeedPage({ searchParams }: PageProps<"/">) {
-  const [me, locale] = await Promise.all([getCurrentProfile(), getLocale()]);
+async function HomeFeatured({
+  hasAccount,
+  locale,
+}: {
+  hasAccount: boolean;
+  locale: Awaited<ReturnType<typeof getLocale>>;
+}) {
   const tx = (key: Parameters<typeof t>[1]) => t(locale, key);
-  const params = await searchParams;
-  const followingOnly = Boolean(me) && params.fil === "abonnements";
-  // Le fil se charge par paquets de 15 avis (plus léger sur une connexion 4G).
-  const PAGE = 15;
-  const shown = Math.min(150, Math.max(PAGE, Number(params.n) || PAGE));
-  const [reviews, trends, newReleases] = await Promise.all([
-    getRecentReviews({ followedBy: followingOnly ? me!.id : undefined, limit: shown }),
-    getHomeTrends(),
-    getNewReleases(6),
-  ]);
-
+  const [trends, newReleases] = await Promise.all([getHomeTrends(), getNewReleases(6)]);
   const topAlbums = trends.albums;
   const slides: Slide[] = [
     {
       title: tx("welcome"),
       text: tx("welcomeText"),
-      cta: me
+      cta: hasAccount
         ? { href: "/explorer", label: tx("exploreNow") }
         : { href: "/connexion?mode=inscription", label: tx("createAccount") },
       covers: topAlbums.slice(0, 5).map((a) => a.cover),
@@ -52,6 +47,17 @@ export default async function FeedPage({ searchParams }: PageProps<"/">) {
     // Le premier bandeau reste toujours ; les autres seulement si Deezer a répondu.
   ].filter((s, i) => i === 0 || s.covers.length > 0);
 
+  return slides.length > 0 ? <HeroSlider slides={slides} /> : null;
+}
+
+export default async function FeedPage({ searchParams }: PageProps<"/">) {
+  const [me, locale, params] = await Promise.all([getCurrentProfile(), getLocale(), searchParams]);
+  const tx = (key: Parameters<typeof t>[1]) => t(locale, key);
+  const followingOnly = Boolean(me) && params.fil === "abonnements";
+  // Le fil se charge par paquets de 15 avis (plus léger sur une connexion 4G).
+  const PAGE = 15;
+  const shown = Math.min(150, Math.max(PAGE, Number(params.n) || PAGE));
+
   return (
     <div className="with-rail">
       <div className="feed-col">
@@ -65,7 +71,9 @@ export default async function FeedPage({ searchParams }: PageProps<"/">) {
             <span className="more-link">{tx("start")}</span>
           </Link>
         )}
-        {slides.length > 0 && <HeroSlider slides={slides} />}
+        <Suspense fallback={<HomeHeroSkeleton />}>
+          <HomeFeatured hasAccount={Boolean(me)} locale={locale} />
+        </Suspense>
         {/* Ces blocs arrivent juste après le reste de la page, sans la retarder. */}
         <Suspense fallback={<MobileHighlightsSkeleton />}>
           <MobileHighlights />
@@ -87,26 +95,51 @@ export default async function FeedPage({ searchParams }: PageProps<"/">) {
           )}
         </div>
 
-        {reviews.length ? (
-          <div className="feed">
-            {reviews.map((review) => (
-              <ReviewCard key={review.id} review={review} canLike={Boolean(me)} withComments />
-            ))}
-            {reviews.length >= shown - 5 && shown < 150 && (
-              <LoadMore href={`/?${followingOnly ? "fil=abonnements&" : ""}n=${shown + PAGE}`} />
-            )}
-          </div>
-        ) : (
-          <div className="empty">
-            {followingOnly
-              ? tx("emptyFollowing")
-              : tx("emptyFeed")}
-          </div>
-        )}
+        <Suspense fallback={<FeedSkeleton />}>
+          <FeedContent
+            followedBy={followingOnly ? me!.id : undefined}
+            limit={shown}
+            canLike={Boolean(me)}
+            followingOnly={followingOnly}
+            pageSize={PAGE}
+            locale={locale}
+          />
+        </Suspense>
       </div>
       <Suspense fallback={<RightRailSkeleton />}>
         <RightRail />
       </Suspense>
+    </div>
+  );
+}
+
+async function FeedContent({
+  followedBy,
+  limit,
+  canLike,
+  followingOnly,
+  pageSize,
+  locale,
+}: {
+  followedBy?: string;
+  limit: number;
+  canLike: boolean;
+  followingOnly: boolean;
+  pageSize: number;
+  locale: Awaited<ReturnType<typeof getLocale>>;
+}) {
+  const reviews = await getRecentReviews({ followedBy, limit });
+  if (!reviews.length) {
+    return <div className="empty">{t(locale, followingOnly ? "emptyFollowing" : "emptyFeed")}</div>;
+  }
+  return (
+    <div className="feed">
+      {reviews.map((review) => (
+        <ReviewCard key={review.id} review={review} canLike={canLike} withComments />
+      ))}
+      {reviews.length >= limit - 5 && limit < 150 && (
+        <LoadMore href={`/?${followingOnly ? "fil=abonnements&" : ""}n=${limit + pageSize}`} />
+      )}
     </div>
   );
 }

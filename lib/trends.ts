@@ -55,9 +55,15 @@ function albumsFromTracks(tracks: ChartTrack[], limit: number): AlbumHit[] {
   const seen = new Set<number>();
   const albums: AlbumHit[] = [];
   for (const t of tracks) {
-    if (seen.has(t.albumId)) continue;
+    if (t.albumReleaseType === "single" || seen.has(t.albumId)) continue;
     seen.add(t.albumId);
-    albums.push({ id: t.albumId, title: t.albumTitle, artist: t.artist, cover: t.cover });
+    albums.push({
+      id: t.albumId,
+      title: t.albumTitle,
+      artist: t.artist,
+      cover: t.cover,
+      releaseType: t.albumReleaseType,
+    });
     if (albums.length >= limit) break;
   }
   return albums;
