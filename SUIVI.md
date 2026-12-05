@@ -502,6 +502,12 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
     branche à jour depuis `main`, résoudre les différences uniquement dans
     `README.md` et `SUIVI.md`, puis pousser le résultat. GitHub confirme
     maintenant que la PR peut être fusionnée sans conflit. Aucun SQL.
+101. Singles dans les classements Deezer (5 décembre 2026) : les pistes des
+     playlists de classement ne contiennent pas toujours le type ni le nombre
+     de titres de leur album. Pour les albums candidats, relire la fiche Deezer
+     avant de remplir le classement d'albums; reconnaître aussi comme single
+     toute sortie d'un seul titre. Appliqué à l'accueil, la page Classements,
+     les Tops par pays/monde et les affiches du Studio. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -668,6 +674,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Ajouter un bouton d’extrait sur les publications, album ou titre (aucun SQL)
 - [x] Afficher le fil d’accueil sans attendre les données Deezer du bandeau (aucun SQL)
 - [x] Ajouter la configuration `previews` requise par l’aperçu Workers Builds (aucun SQL)
+- [x] Exclure les singles du classement d'albums même quand Deezer omet leur type dans les pistes (aucun SQL)
 - [x] Corriger le décalage en bas de la conversation mobile quand le clavier est fermé (aucun SQL)
 - [x] Empêcher la barre de saisie de remonter par-dessus les derniers messages sur téléphone (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés

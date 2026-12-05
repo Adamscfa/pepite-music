@@ -1,6 +1,7 @@
 import "server-only";
 import { getTopRatedAlbums } from "./data";
 import {
+  albumsFromChartTracks,
   getChart,
   getCountryCharts,
   getPlaylistChart,
@@ -67,13 +68,7 @@ export const THEMES: { id: StudioTheme; label: string }[] = [
 // (inutiles ici, et c'est ce qui prenait le plus de temps).
 async function lightChart(id: number) {
   const tracks = await getPlaylistTracks(id);
-  const seen = new Set<number>();
-  const albums: AlbumHit[] = [];
-  for (const t of tracks) {
-    if (seen.has(t.albumId)) continue;
-    seen.add(t.albumId);
-    albums.push({ id: t.albumId, title: t.albumTitle, artist: t.artist, cover: t.cover });
-  }
+  const albums = await albumsFromChartTracks(tracks, 50);
   return { tracks, albums };
 }
 
