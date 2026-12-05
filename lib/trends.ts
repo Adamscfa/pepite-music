@@ -2,6 +2,7 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import {
+  albumsFromChartTracks,
   getCountryCharts,
   getPlaylistTracks,
   getTopAlbums,
@@ -50,25 +51,6 @@ export const getTrendScope = cache(async (): Promise<TrendScope> => {
   return { kind: "france" };
 });
 
-// Les albums dont viennent ces titres, sans doublon, dans l'ordre du classement.
-function albumsFromTracks(tracks: ChartTrack[], limit: number): AlbumHit[] {
-  const seen = new Set<number>();
-  const albums: AlbumHit[] = [];
-  for (const t of tracks) {
-    if (t.albumReleaseType === "single" || seen.has(t.albumId)) continue;
-    seen.add(t.albumId);
-    albums.push({
-      id: t.albumId,
-      title: t.albumTitle,
-      artist: t.artist,
-      cover: t.cover,
-      releaseType: t.albumReleaseType,
-    });
-    if (albums.length >= limit) break;
-  }
-  return albums;
-}
-
 export type Trends = { label: string; tracks: ChartTrack[]; albums: AlbumHit[] };
 
 function localizedCountryName(code: string | null, fallback: string, locale: Locale) {
@@ -88,7 +70,7 @@ export async function getTrends(limit = 10): Promise<Trends> {
             ? t(locale, "inWorld")
             : inCountry(localizedCountryName(scope.chart.code, scope.name, locale), locale),
         tracks: tracks.slice(0, limit),
-        albums: albumsFromTracks(tracks, limit),
+        albums: await albumsFromChartTracks(tracks, limit),
       };
     }
   }

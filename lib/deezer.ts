@@ -42,8 +42,8 @@ export type Album = {
 };
 
 function albumReleaseType(recordType?: string, trackCount?: number): AlbumReleaseType {
-  if (recordType === "single" || recordType === "ep" || recordType === "album") return recordType;
   if (trackCount === 1) return "single";
+  if (recordType === "single" || recordType === "ep" || recordType === "album") return recordType;
   return "other";
 }
 
@@ -195,6 +195,7 @@ export type ChartTrack = TrackHit & {
   albumTitle: string;
   artistId: number;
   albumReleaseType: AlbumReleaseType;
+  albumTrackCount?: number;
 };
 
 type RawChartTracks = {
@@ -219,6 +220,7 @@ const chartTrack = (t: RawChartTracks["data"][number]): ChartTrack => ({
   albumTitle: t.album.title,
   cover: t.album.cover_medium,
   albumReleaseType: albumReleaseType(t.album.record_type, t.album.nb_tracks),
+  albumTrackCount: t.album.nb_tracks,
 });
 
 // Top titres, albums et artistes d'un genre. Deezer classe selon le pays du serveur
@@ -253,6 +255,47 @@ export async function getPlaylistTracks(id: number): Promise<ChartTrack[]> {
 
 export const getWorldTopTracks = () => getPlaylistTracks(WORLD_PLAYLIST);
 
+// Les objets album inclus dans les pistes Deezer ne contiennent souvent ni type ni
+// nombre de titres. Relire la fiche album évite de placer ces singles dans le top albums.
+async function getChartAlbumReleaseType(track: ChartTrack): Promise<AlbumReleaseType> {
+  if (track.albumTrackCount !== undefined) return track.albumReleaseType;
+  const album = await get<{ record_type?: string; nb_tracks?: number }>(`/album/${track.albumId}`, 3600);
+  return album ? albumReleaseType(album.record_type, album.nb_tracks) : track.albumReleaseType;
+}
+
+export async function albumsFromChartTracks(tracks: ChartTrack[], limit: number): Promise<AlbumHit[]> {
+  const seen = new Set<number>();
+  const candidates = tracks.filter((track) => {
+    if (seen.has(track.albumId)) return false;
+    seen.add(track.albumId);
+    return track.albumReleaseType !== "single";
+  });
+  const albums: AlbumHit[] = [];
+
+  // Vérifier par petits lots, en gardant l'ordre du classement et en s'arrêtant
+  // dès que le nombre d'albums demandé est atteint.
+  for (let i = 0; i < candidates.length && albums.length < limit; i += 10) {
+    const batch = await Promise.all(
+      candidates.slice(i, i + 10).map(async (track) => ({
+        track,
+        releaseType: await getChartAlbumReleaseType(track),
+      })),
+    );
+    for (const { track, releaseType } of batch) {
+      if (releaseType === "single") continue;
+      albums.push({
+        id: track.albumId,
+        title: track.albumTitle,
+        artist: track.artist,
+        cover: track.cover,
+        releaseType,
+      });
+      if (albums.length >= limit) break;
+    }
+  }
+  return albums;
+}
+
 // Les artistes d'un classement, tirés de ses titres, dans l'ordre (15 au plus).
 // Photo de l'artiste ; s'il n'en a pas (image grise par défaut de Deezer) ou si Deezer
 // ne répond pas, on prend la pochette de son titre classé, pour ne perdre personne.
@@ -274,20 +317,7 @@ async function artistsFromTracks(tracks: ChartTrack[]): Promise<ArtistHit[]> {
 // les albums et les artistes qui y figurent, dans l'ordre du classement.
 export async function getPlaylistChart(id: number) {
   const tracks = await getPlaylistTracks(id);
-  const albums: AlbumHit[] = [];
-  const albumIds = new Set<number>();
-  for (const t of tracks) {
-    if (t.albumReleaseType !== "single" && !albumIds.has(t.albumId) && albums.length < 20) {
-      albumIds.add(t.albumId);
-      albums.push({
-        id: t.albumId,
-        title: t.albumTitle,
-        artist: t.artist,
-        cover: t.cover,
-        releaseType: t.albumReleaseType,
-      });
-    }
-  }
+  const albums = await albumsFromChartTracks(tracks, 20);
   const artists = await artistsFromTracks(tracks);
   return { tracks, albums, artists };
 }
