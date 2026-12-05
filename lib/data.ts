@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { getAlbum, getTrack } from "./deezer";
 import { createClient } from "./supabase/server";
 import { hasSupabaseConfig } from "./supabase/config";
 
@@ -87,6 +88,26 @@ type RawReview = Omit<Review, "likes" | "liked" | "saved" | "comments" | "reacti
   hidden?: boolean;
 };
 
+// Corrige à l'affichage les anciens avis enregistrés comme album avant la détection
+// des singles. On ne modifie pas les données ni les commentaires déjà associés.
+async function normalizeSingleReviews(reviews: RawReview[]): Promise<RawReview[]> {
+  const albumIds = [...new Set(reviews.filter((review) => !review.track_id).map((review) => review.album_id))];
+  if (!albumIds.length) return reviews;
+  const singles = new Map<number, { trackId: number; trackTitle: string }>();
+  await Promise.all(
+    albumIds.map(async (albumId) => {
+      const album = await getAlbum(albumId);
+      if (album?.releaseType === "single" && album.tracks.length === 1) {
+        singles.set(albumId, { trackId: album.tracks[0].id, trackTitle: album.tracks[0].title });
+      }
+    }),
+  );
+  return reviews.map((review) => {
+    const single = review.track_id ? null : singles.get(review.album_id);
+    return single ? { ...review, track_id: single.trackId, track_title: single.trackTitle } : review;
+  });
+}
+
 export const author = (p: Profile): Author => ({
   username: p.username,
   display_name: p.display_name,
@@ -135,8 +156,9 @@ export const getHiddenReviewIds = cache(async (): Promise<Set<number>> => {
 // Ajoute à chaque avis ses « j'aime », commentaires et réactions, et retire les avis masqués.
 // Requêtes séparées : si ces tables n'existent pas encore, les avis s'affichent quand même.
 async function withSocial(raw: RawReview[] | null): Promise<Review[]> {
+  const normalized = await normalizeSingleReviews(raw ?? []);
   const [blocked, hiddenReviewIds] = await Promise.all([getBlockedIds(), getHiddenReviewIds()]);
-  const reviews = (raw ?? []).filter(
+  const reviews = normalized.filter(
     (r) => !r.hidden && !blocked.has(r.user_id) && !hiddenReviewIds.has(r.id),
   );
   if (!reviews.length) return [];
@@ -247,14 +269,16 @@ export async function getAlbumReviews(albumId: number): Promise<Review[]> {
 
 export async function getTrackReviews(trackId: number): Promise<Review[]> {
   if (!hasSupabaseConfig) return [];
-  const supabase = await createClient();
-  const { data } = await supabase
+  const [supabase, track] = await Promise.all([createClient(), getTrack(trackId)]);
+  let query = supabase
     .from("reviews")
     .select(REVIEW_FIELDS)
-    .eq("track_id", trackId)
-    .order("updated_at", { ascending: false })
-    .returns<RawReview[]>();
-  return withSocial(data);
+    .order("updated_at", { ascending: false });
+  query = track
+    ? query.or(`track_id.eq.${trackId},and(album_id.eq.${track.albumId},track_id.is.null)`)
+    : query.eq("track_id", trackId);
+  const { data } = await query.returns<RawReview[]>();
+  return (await withSocial(data)).filter((review) => review.track_id === trackId);
 }
 
 export async function getUserReviews(userId: string): Promise<Review[]> {
@@ -869,9 +893,19 @@ export const getRatingSummary = cache(
     if (!hasSupabaseConfig) return { average: 0, count: 0 };
     const supabase = await createClient();
     let query = supabase.from("reviews").select("*");
-    query = "trackId" in target ? query.eq("track_id", target.trackId) : query.eq("album_id", target.albumId).is("track_id", null);
+    if ("trackId" in target) {
+      const track = await getTrack(target.trackId);
+      query = track
+        ? query.or(`track_id.eq.${target.trackId},and(album_id.eq.${track.albumId},track_id.is.null)`)
+        : query.eq("track_id", target.trackId);
+    } else {
+      query = query.eq("album_id", target.albumId).is("track_id", null);
+    }
     const { data } = await query.limit(5000).returns<RawReview[]>();
-    const ratings = (data ?? []).filter((r) => !r.hidden).map((r) => r.rating);
+    const normalized = "trackId" in target ? await normalizeSingleReviews(data ?? []) : data ?? [];
+    const ratings = normalized
+      .filter((review) => !review.hidden && (!("trackId" in target) || review.track_id === target.trackId))
+      .map((review) => review.rating);
     const count = ratings.length;
     return { count, average: count ? ratings.reduce((s, x) => s + x, 0) / count : 0 };
   },

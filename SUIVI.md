@@ -508,6 +508,11 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
      avant de remplir le classement d'albums; reconnaître aussi comme single
      toute sortie d'un seul titre. Appliqué à l'accueil, la page Classements,
      les Tops par pays/monde et les affiches du Studio. Aucun SQL.
+102. Anciens avis sur des singles (5 décembre 2026) : les avis antérieurs à la
+     détection des singles ont `track_id` vide, et apparaissaient donc comme avis
+     d'album. À l'affichage, vérifier les fiches Deezer des avis sans titre puis
+     les présenter sous leur unique morceau; faire aussi remonter ces avis sur
+     la page du morceau et dans son résumé de notes. Aucun changement de base.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -675,6 +680,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Afficher le fil d’accueil sans attendre les données Deezer du bandeau (aucun SQL)
 - [x] Ajouter la configuration `previews` requise par l’aperçu Workers Builds (aucun SQL)
 - [x] Exclure les singles du classement d'albums même quand Deezer omet leur type dans les pistes (aucun SQL)
+- [x] Présenter comme avis de titre les anciens avis enregistrés sur un single (aucun SQL)
 - [x] Corriger le décalage en bas de la conversation mobile quand le clavier est fermé (aucun SQL)
 - [x] Empêcher la barre de saisie de remonter par-dessus les derniers messages sur téléphone (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
