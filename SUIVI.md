@@ -4,7 +4,7 @@ Ce fichier sert de mémoire au projet. Il dit où on en est et quoi faire ensuit
 pour pouvoir reprendre le travail depuis n'importe quel compte ou n'importe quelle
 conversation. **À mettre à jour à chaque nouvelle étape.**
 
-Dernière mise à jour : 4 décembre 2026
+Dernière mise à jour : 6 décembre 2026
 
 ## Le projet en bref
 
@@ -518,7 +518,9 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
      un navigateur. Proposer l'installation native quand elle est prise en charge,
      sinon afficher les instructions adaptées à iPhone, Android ou ordinateur.
      L'invitation ne s'affiche pas si l'application est déjà installée et la
-     fermeture est mémorisée 30 jours. Aucun SQL.
+     présentation comme sa fermeture sont mémorisées pendant la session de
+     navigation : un seul rappel par visite, puis il revient à la visite suivante,
+     y compris pour les membres déjà inscrits. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -545,6 +547,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (visuel) | Mise en page du profil et icônes | Aucun SQL à exécuter |
 | Aucun (visuel) | Boutons de recommandation et de favoris | Aucun SQL à exécuter |
 | Aucun (performance) | Chargement parallèle des pages album | Aucun SQL à exécuter |
+| Aucun (rappel d'installation) | Un rappel par session de navigation, pour les membres connectés comme les visiteurs | Aucun SQL à exécuter |
 | Aucun (performance) | Regrouper les données sociales du fil en une passe | Aucun SQL à exécuter |
 | Aucun (performance) | Afficher le fil sans attendre le chargement Deezer du bandeau d’accueil | Aucun SQL à exécuter |
 | Aucun (interface) | Empêcher le débordement horizontal du cadre et de la barre latérale | Aucun SQL à exécuter |
@@ -687,7 +690,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Ajouter la configuration `previews` requise par l’aperçu Workers Builds (aucun SQL)
 - [x] Exclure les singles du classement d'albums même quand Deezer omet leur type dans les pistes (aucun SQL)
 - [x] Présenter comme avis de titre les anciens avis enregistrés sur un single (aucun SQL)
-- [x] Inviter les visiteurs du navigateur à installer Pépite, avec instructions par appareil (aucun SQL)
+- [x] Inviter tous les visiteurs, y compris les membres connectés, une fois par visite à installer Pépite, avec instructions par appareil (aucun SQL)
 - [x] Corriger le décalage en bas de la conversation mobile quand le clavier est fermé (aucun SQL)
 - [x] Empêcher la barre de saisie de remonter par-dessus les derniers messages sur téléphone (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
