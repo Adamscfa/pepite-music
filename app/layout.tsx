@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { JetBrains_Mono, Noto_Color_Emoji, Plus_Jakarta_Sans } from "next/font/google";
 import { ServiceWorker } from "@/components/AppPanel";
+import BrowserInstallPrompt from "@/components/BrowserInstallPrompt";
 import CloseMenus from "@/components/CloseMenus";
 import ErrorReporter from "@/components/ErrorReporter";
 import Header from "@/components/Header";
@@ -64,6 +65,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <PlayerProvider>
           <LocaleProvider locale={locale}>
             <InAppBrowserNotice locale={locale} />
+            <BrowserInstallPrompt locale={locale} />
             <div className="shell">
               <Header />
               <main>
