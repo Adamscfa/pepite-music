@@ -8,8 +8,39 @@ import Icon from "./Icon";
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 type Platform = "android" | "ios" | "other";
 
-const DISMISSED_KEY = "pepite-install-prompt-dismissed-until";
-const DISMISS_DAYS = 30;
+const SHOWN_KEY = "pepite-install-prompt-shown-this-session";
+const LEGACY_SHOWN_KEY = "pepite-install-prompt-shown";
+const LEGACY_DISMISSED_KEY = "pepite-install-prompt-dismissed-until";
+const LEGACY_COOKIE = "pepite_install_prompt_shown";
+
+function hasSeenPrompt() {
+  let seenThisSession = false;
+  try {
+    seenThisSession = sessionStorage.getItem(SHOWN_KEY) === "1";
+  } catch {
+    // The prompt still works when browser storage is disabled.
+  }
+  try {
+    localStorage.removeItem(LEGACY_SHOWN_KEY);
+    localStorage.removeItem(LEGACY_DISMISSED_KEY);
+  } catch {
+    // Ignore unavailable legacy storage; it no longer controls the prompt.
+  }
+  try {
+    document.cookie = `${LEGACY_COOKIE}=; max-age=0; path=/; SameSite=Lax`;
+  } catch {
+    // Ignore unavailable cookies; the prompt uses session storage.
+  }
+  return seenThisSession;
+}
+
+function markPromptSeen() {
+  try {
+    sessionStorage.setItem(SHOWN_KEY, "1");
+  } catch {
+    // The in-memory component state still prevents repeat prompts on this page.
+  }
+}
 
 export default function BrowserInstallPrompt({ locale }: { locale: Locale }) {
   const [platform, setPlatform] = useState<Platform>("other");
@@ -31,20 +62,26 @@ export default function BrowserInstallPrompt({ locale }: { locale: Locale }) {
     setPlatform(ios ? "ios" : /android/i.test(userAgent) ? "android" : "other");
     /* eslint-enable react-hooks/set-state-in-effect */
 
-    try {
-      if (Number(localStorage.getItem(DISMISSED_KEY)) > Date.now()) return;
-    } catch {
-      // The prompt still works when browser storage is disabled.
-    }
+    if (hasSeenPrompt()) return;
 
     const onPrompt = (event: Event) => {
       event.preventDefault();
       setInstall(event as InstallEvent);
     };
-    const onInstalled = () => setVisible(false);
+    const timer = window.setTimeout(() => {
+      const installed =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true;
+      markPromptSeen();
+      if (!installed) setVisible(true);
+    }, 12000);
+    const onInstalled = () => {
+      markPromptSeen();
+      window.clearTimeout(timer);
+      setVisible(false);
+    };
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
-    const timer = window.setTimeout(() => setVisible(true), 12000);
 
     return () => {
       window.clearTimeout(timer);
@@ -55,11 +92,7 @@ export default function BrowserInstallPrompt({ locale }: { locale: Locale }) {
 
   function dismiss() {
     setVisible(false);
-    try {
-      localStorage.setItem(DISMISSED_KEY, String(Date.now() + DISMISS_DAYS * 24 * 60 * 60 * 1000));
-    } catch {
-      // Dismiss for this page view even when browser storage is disabled.
-    }
+    markPromptSeen();
   }
 
   async function installApp() {
