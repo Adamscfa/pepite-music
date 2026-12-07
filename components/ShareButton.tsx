@@ -25,6 +25,7 @@ export default function ShareButton({
   const [imageFailed, setImageFailed] = useState(false);
   const [sharingImage, setSharingImage] = useState(false);
   const [imageShareFailed, setImageShareFailed] = useState(false);
+  const [preparedImage, setPreparedImage] = useState<{ path: string; file: File } | null>(null);
   const [shareUrl, setShareUrl] = useState("");
 
   useEffect(() => {
@@ -34,6 +35,27 @@ export default function ShareButton({
     else if (!shareUrl && dialog.open) dialog.close();
   }, [shareUrl]);
 
+  useEffect(() => {
+    if (!shareUrl || !imagePath) return;
+
+    const imageUrl = imagePath;
+    const controller = new AbortController();
+    async function prepareImage() {
+      try {
+        const response = await fetch(imageUrl, { cache: "no-store", signal: controller.signal });
+        if (!response.ok) throw new Error(`Image share returned ${response.status}`);
+        const blob = await response.blob();
+        const file = new File([blob], "pepite-avis.png", { type: blob.type || "image/png" });
+        if (!controller.signal.aborted) setPreparedImage({ path: imageUrl, file });
+      } catch {
+        if (!controller.signal.aborted) setImageShareFailed(true);
+      }
+    }
+
+    void prepareImage();
+    return () => controller.abort();
+  }, [imagePath, shareUrl]);
+
   function closeDialog() {
     setShareUrl("");
     setCopied(false);
@@ -41,32 +63,42 @@ export default function ShareButton({
     setImageShareFailed(false);
   }
 
-  async function shareImage() {
-    if (!imagePath || sharingImage) return;
-    setSharingImage(true);
+  function downloadImage() {
+    if (!imagePath) return;
+    const link = document.createElement("a");
+    link.href = imagePath;
+    link.download = "pepite-avis.png";
+    link.target = "_blank";
+    link.rel = "noreferrer";
+    link.click();
+  }
+
+  function shareImage() {
+    const file = preparedImage && preparedImage.path === imagePath ? preparedImage.file : null;
+    if (!file || sharingImage) return;
     setImageShareFailed(false);
+
     try {
-      const response = await fetch(imagePath, { cache: "no-store" });
-      if (!response.ok) throw new Error(`Image share returned ${response.status}`);
-      const file = new File([await response.blob()], "pepite-avis.png", { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file] }).catch((error: unknown) => {
-          if (error instanceof DOMException && error.name !== "AbortError") throw error;
-          if (!(error instanceof DOMException)) throw error;
+      if (typeof navigator.share === "function" && navigator.canShare?.({ files: [file] })) {
+        setSharingImage(true);
+        void navigator.share({
+          files: [file],
+          title,
+          text: shareUrl,
+        }).catch((error: unknown) => {
+          if (!(error instanceof DOMException && error.name === "AbortError")) {
+            setImageShareFailed(true);
+          }
+        }).finally(() => {
+          setSharingImage(false);
         });
-      } else {
-        const objectUrl = URL.createObjectURL(file);
-        const link = document.createElement("a");
-        link.href = objectUrl;
-        link.download = file.name;
-        link.click();
-        URL.revokeObjectURL(objectUrl);
+        return;
       }
     } catch {
       setImageShareFailed(true);
-    } finally {
-      setSharingImage(false);
     }
+
+    downloadImage();
   }
 
   return (
@@ -79,6 +111,7 @@ export default function ShareButton({
           const url = path ? new URL(path, window.location.origin).href : window.location.href;
           setCopied(false);
           setCopyFailed(false);
+          setImageShareFailed(false);
           setShareUrl(url);
         }}
       >
@@ -109,12 +142,20 @@ export default function ShareButton({
               type="button"
               className="share-sheet-preview"
               aria-label={t(locale, "shareImageLabel")}
-              disabled={sharingImage}
+              disabled={sharingImage || preparedImage?.path !== imagePath}
               onClick={() => void shareImage()}
             >
               <img src={imagePath} alt="" onError={() => setImageFailed(true)} />
             </button>
-            <p>{sharingImage ? t(locale, "shareImagePreparing") : t(locale, "shareImageLabel")}</p>
+            <p>
+              {sharingImage || preparedImage?.path !== imagePath
+                ? t(locale, "shareImagePreparing")
+                : t(locale, "shareImageLabel")}
+            </p>
+            <a className="share-sheet-option" href={imagePath} download="pepite-avis.png" target="_blank" rel="noreferrer">
+              <Icon name="download" size={20} />
+              <span>{t(locale, "downloadShareImage")}</span>
+            </a>
           </div>
         )}
         <div className="share-sheet-options">
