@@ -63,49 +63,42 @@ export default function ShareButton({
     setImageShareFailed(false);
   }
 
-  function downloadImage(file: File) {
-    const objectUrl = URL.createObjectURL(file);
+  function downloadImage() {
+    if (!imagePath) return;
     const link = document.createElement("a");
-    link.href = objectUrl;
-    link.download = file.name;
-    document.body.append(link);
+    link.href = imagePath;
+    link.download = "pepite-avis.png";
+    link.target = "_blank";
+    link.rel = "noreferrer";
     link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
   }
 
   function shareImage() {
     const file = preparedImage && preparedImage.path === imagePath ? preparedImage.file : null;
     if (!file || sharingImage) return;
-    setSharingImage(true);
     setImageShareFailed(false);
-
-    const downloadFallback = () => {
-      try {
-        downloadImage(file);
-      } catch {
-        setImageShareFailed(true);
-      } finally {
-        setSharingImage(false);
-      }
-    };
 
     try {
       if (typeof navigator.share === "function" && navigator.canShare?.({ files: [file] })) {
-        void navigator.share({ files: [file] }).catch((error: unknown) => {
-          if (error instanceof DOMException && error.name === "AbortError") return;
-          downloadFallback();
+        setSharingImage(true);
+        void navigator.share({
+          files: [file],
+          title,
+          text: shareUrl,
+        }).catch((error: unknown) => {
+          if (!(error instanceof DOMException && error.name === "AbortError")) {
+            setImageShareFailed(true);
+          }
         }).finally(() => {
           setSharingImage(false);
         });
         return;
       }
     } catch {
-      downloadFallback();
-      return;
+      setImageShareFailed(true);
     }
 
-    downloadFallback();
+    downloadImage();
   }
 
   return (
@@ -159,6 +152,10 @@ export default function ShareButton({
                 ? t(locale, "shareImagePreparing")
                 : t(locale, "shareImageLabel")}
             </p>
+            <a className="share-sheet-option" href={imagePath} download="pepite-avis.png" target="_blank" rel="noreferrer">
+              <Icon name="download" size={20} />
+              <span>{t(locale, "downloadShareImage")}</span>
+            </a>
           </div>
         )}
         <div className="share-sheet-options">
