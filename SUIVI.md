@@ -4,7 +4,7 @@ Ce fichier sert de mémoire au projet. Il dit où on en est et quoi faire ensuit
 pour pouvoir reprendre le travail depuis n'importe quel compte ou n'importe quelle
 conversation. **À mettre à jour à chaque nouvelle étape.**
 
-Dernière mise à jour : 7 décembre 2026
+Dernière mise à jour : 10 décembre 2026
 
 ## Le projet en bref
 
@@ -526,6 +526,10 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
      nécessaire au partage natif Android; ajouter aussi un téléchargement direct
      de l'image pour les téléphones dont le navigateur ne partage pas les fichiers.
      Aucun SQL.
+105. Top 10 du Studio pour la Côte d'Ivoire (10 décembre 2026) : si la liste des
+     playlists pays est incomplète dans une requête isolée, relire la playlist
+     Deezer par son ID au lieu de retomber sur le classement français. Versionner
+     l'URL de l'affiche pour écarter les anciennes images en cache. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -554,6 +558,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (performance) | Chargement parallèle des pages album | Aucun SQL à exécuter |
 | Aucun (rappel d'installation) | Un rappel par session de navigation, pour les membres connectés comme les visiteurs | Aucun SQL à exécuter |
 | Aucun (partage mobile) | Préparer l'image avant le partage natif et proposer aussi son téléchargement direct | Aucun SQL à exécuter |
+| Aucun (Studio) | Résoudre un top pays directement par son ID Deezer et renouveler le cache des affiches | Aucun SQL à exécuter |
 | Aucun (performance) | Regrouper les données sociales du fil en une passe | Aucun SQL à exécuter |
 | Aucun (performance) | Afficher le fil sans attendre le chargement Deezer du bandeau d’accueil | Aucun SQL à exécuter |
 | Aucun (interface) | Empêcher le débordement horizontal du cadre et de la barre latérale | Aucun SQL à exécuter |
@@ -741,7 +746,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
       depuis le Studio (sur ordinateur avec Chrome, puis sur téléphone), en
       vérifiant la recherche et la sélection manuelle d'albums ou de titres
 - [ ] Après publication, essayer l'affiche Top 10 du Studio (au moins un top
-      de pays en titres, un en albums et un Top Monde en artistes)
+      Côte d'Ivoire en titres, un top de pays en albums et un Top Monde en artistes)
 - [ ] Après publication, vérifier les affiches et vidéos dans les trois langues,
       ainsi que les textes personnalisés des duels de titres et d'albums
 - [ ] Quand le site répondra correctement sur Cloudflare, vérifier les URL de

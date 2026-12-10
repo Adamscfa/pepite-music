@@ -4,6 +4,7 @@ import {
   albumsFromChartTracks,
   getChart,
   getCountryCharts,
+  getCountryChart,
   getPlaylistChart,
   getNewReleases,
   getPlaylistTracks,
@@ -239,7 +240,10 @@ export async function getStudio(opts: {
   let country: CountryChart | null = null;
   if (opts.theme === "pays") {
     country = countries.find((c) => c.id === opts.countryId) ?? null;
-    if (!country && opts.countryId !== -1) {
+    if (!country && opts.countryId && opts.countryId > 0) {
+      country = await getCountryChart(opts.countryId);
+    }
+    if (!country && (opts.countryId === undefined || opts.countryId === -1)) {
       const scope = await getTrendScope();
       country = scope.kind === "pays" ? scope.chart : null;
     }
@@ -262,7 +266,9 @@ export async function getStudio(opts: {
       ? opts.kind === "artistes"
         ? await getPlaylistChart(country.id)
         : await lightChart(country.id)
-      : await getChart(0);
+      : opts.countryId && opts.countryId > 0
+        ? { tracks: [], albums: [], artists: [] }
+        : await getChart(0);
     const where = country?.name ? inCountry(country.name) : "en France";
     items = fromChart(chart);
     heading = `Top ${opts.count} des ${word} ${where} cette semaine`;
