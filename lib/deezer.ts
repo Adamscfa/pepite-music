@@ -413,6 +413,16 @@ async function buildCountryCharts(): Promise<CountryChart[]> {
   return result;
 }
 
+// Une page isolée (comme le rendu de l'affiche) peut recevoir un ID avant que
+// sa liste locale des tops pays soit complète. Retrouver alors le pays par l'ID Deezer.
+export async function getCountryChart(id: number): Promise<CountryChart | null> {
+  if (!Number.isSafeInteger(id) || id <= 0) return null;
+  const playlist = await get<{ id: number; title: string }>(`/playlist/${id}`, 86400);
+  if (!playlist || playlist.id !== id || !isCountryTop(playlist)) return null;
+  const parsed = frenchChartTitle(playlist.title);
+  return parsed.code ? { id, ...parsed } : null;
+}
+
 export type ArtistHit = { id: number; name: string; picture: string };
 
 type RawArtists = { data: { id: number; name: string; picture_medium: string }[] };

@@ -47,11 +47,12 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
   const color = Object.hasOwn(POSTER_COLORS, one(p.couleur)) ? one(p.couleur) : "";
   const count = format === "affiche" ? 10 : [5, 10].includes(Number(one(p.nombre))) ? Number(one(p.nombre)) : 10;
   const seed = Number(one(p.graine)) || 1;
+  const requestedCountryId = p.pays === undefined ? undefined : Number(one(p.pays)) || -1;
   const { heading, items, caption, captionLocale, country, countries, poster } = await getStudio({
     theme,
     kind,
     // pays vide = la France choisie dans le menu ; absent = le pays du visiteur.
-    countryId: p.pays === undefined ? undefined : Number(one(p.pays)) || -1,
+    countryId: requestedCountryId,
     count,
     seed,
     locale: contentLocale,
@@ -61,9 +62,10 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
   const enc = encodeURIComponent;
   const posterQuery = new URLSearchParams({
     s: "affiche",
+    v: "2",
     theme,
     type: kind,
-    pays: country ? String(country.id) : "",
+    pays: country ? String(country.id) : requestedCountryId && requestedCountryId > 0 ? String(requestedCountryId) : "",
     graine: String(seed),
     couleur: color,
     ...(contentLocale ? { langue: contentLocale } : {}),
@@ -119,7 +121,7 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
     type: kind,
     nombre: String(count),
     graine: String(seed + 1),
-    pays: country ? String(country.id) : "",
+    pays: country ? String(country.id) : requestedCountryId && requestedCountryId > 0 ? String(requestedCountryId) : "",
     format,
     couleur: color,
     ...(contentLocale ? { langue: contentLocale } : {}),
