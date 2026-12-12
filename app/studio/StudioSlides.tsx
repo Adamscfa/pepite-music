@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Slide = { src: string; name: string; label: string };
 
@@ -45,12 +45,65 @@ export default function StudioSlides({
   const [status, setStatus] = useState("");
   const [done, setDone] = useState<Set<number>>(new Set());
   const [copied, setCopied] = useState(false);
+  const [preparedPoster, setPreparedPoster] = useState<{ src: string; file: File } | null>(null);
   const batches: Slide[][] = [];
   for (let i = 0; i < slides.length; i += BATCH) batches.push(slides.slice(i, i + BATCH));
+  const singlePoster = poster && slides.length === 1 ? slides[0] : null;
+  const singlePosterSrc = singlePoster?.src;
+  const singlePosterName = singlePoster?.name;
+
+  useEffect(() => {
+    if (!singlePosterSrc || !singlePosterName) return;
+    let cancelled = false;
+    const slide = { src: singlePosterSrc, name: singlePosterName, label: "" };
+    void toJpeg(slide)
+      .then((file) => {
+        if (!cancelled) {
+          setPreparedPoster({ src: singlePosterSrc, file });
+          setStatus("");
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setStatus("L’image n’a pas pu être préparée. Réessaie.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [singlePosterName, singlePosterSrc]);
 
   async function save(list: Slide[], index: number) {
     setStatus("Préparation…");
     try {
+      const prepared = poster && list.length === 1 && preparedPoster?.src === list[0].src
+        ? preparedPoster.file
+        : null;
+      if (poster && list.length === 1 && !prepared) {
+        setStatus("L’image est encore en préparation. Réessaie dans un instant.");
+        return;
+      }
+      if (prepared) {
+        const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+        if (isTouchDevice && navigator.canShare?.({ files: [prepared] })) {
+          const share = navigator.share({ files: [prepared] });
+          void share
+            .then(() => {
+              setDone((d) => new Set(d).add(index));
+              setStatus("");
+            })
+            .catch((error: unknown) => {
+              setStatus(
+                error instanceof DOMException && error.name === "AbortError"
+                  ? ""
+                  : "Le partage a échoué. Appuie longuement sur l’affiche pour l’enregistrer.",
+              );
+            });
+          return;
+        }
+        download(prepared);
+        setDone((d) => new Set(d).add(index));
+        setStatus("");
+        return;
+      }
       const files = await Promise.all(list.map(toJpeg));
       const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
       if (isTouchDevice && navigator.canShare?.({ files })) {
@@ -88,7 +141,12 @@ export default function StudioSlides({
         {batches.map((b, i) => {
           const from = i * BATCH + 1;
           return (
-            <button key={i} className={done.has(i) ? "btn ghost" : "btn"} onClick={() => save(b, i)}>
+            <button
+              key={i}
+              className={done.has(i) ? "btn ghost" : "btn"}
+              onClick={() => save(b, i)}
+              disabled={Boolean(singlePoster && preparedPoster?.src !== singlePoster.src)}
+            >
               {done.has(i) ? "✓ " : ""}
               {poster ? "Enregistrer l'affiche" : `Images ${from} à ${from + b.length - 1}`}
             </button>
@@ -113,7 +171,13 @@ export default function StudioSlides({
       <div className={poster ? "studio-slides studio-poster" : "studio-slides"}>
         {slides.map((s, i) => (
           <figure key={s.src}>
-            <button type="button" className="studio-one" onClick={() => save([s], -1 - i)} title="Enregistrer cette image">
+            <button
+              type="button"
+              className="studio-one"
+              onClick={() => save([s], -1 - i)}
+              title="Enregistrer cette image"
+              disabled={Boolean(singlePoster && preparedPoster?.src !== singlePoster.src)}
+            >
               <img src={s.src} alt={s.label} loading={i < 6 ? "eager" : "lazy"} width={1080} height={poster ? 1350 : 1920} />
             </button>
             <figcaption>{s.label}</figcaption>
