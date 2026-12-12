@@ -4,7 +4,7 @@ Ce fichier sert de mémoire au projet. Il dit où on en est et quoi faire ensuit
 pour pouvoir reprendre le travail depuis n'importe quel compte ou n'importe quelle
 conversation. **À mettre à jour à chaque nouvelle étape.**
 
-Dernière mise à jour : 10 décembre 2026
+Dernière mise à jour : 12 décembre 2026
 
 ## Le projet en bref
 
@@ -530,6 +530,11 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
      playlists pays est incomplète dans une requête isolée, relire la playlist
      Deezer par son ID au lieu de retomber sur le classement français. Versionner
      l'URL de l'affiche pour écarter les anciennes images en cache. Aucun SQL.
+106. Question de note dans le Studio (12 décembre 2026) : rechercher librement
+     un album, un titre ou un artiste dans Deezer, sélectionner sa pochette et
+     générer une affiche verticale avec cinq étoiles vides et une question de
+     notation. Ajouter l'enregistrement et le partage mobile de l'image ainsi
+     que le texte de publication. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -559,6 +564,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (rappel d'installation) | Un rappel par session de navigation, pour les membres connectés comme les visiteurs | Aucun SQL à exécuter |
 | Aucun (partage mobile) | Préparer l'image avant le partage natif et proposer aussi son téléchargement direct | Aucun SQL à exécuter |
 | Aucun (Studio) | Résoudre un top pays directement par son ID Deezer et renouveler le cache des affiches | Aucun SQL à exécuter |
+| Aucun (Studio) | Créer et partager une affiche de question de note avec recherche libre d'album, titre ou artiste | Aucun SQL à exécuter |
 | Aucun (performance) | Regrouper les données sociales du fil en une passe | Aucun SQL à exécuter |
 | Aucun (performance) | Afficher le fil sans attendre le chargement Deezer du bandeau d’accueil | Aucun SQL à exécuter |
 | Aucun (interface) | Empêcher le débordement horizontal du cadre et de la barre latérale | Aucun SQL à exécuter |
@@ -701,6 +707,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Ajouter la configuration `previews` requise par l’aperçu Workers Builds (aucun SQL)
 - [x] Exclure les singles du classement d'albums même quand Deezer omet leur type dans les pistes (aucun SQL)
 - [x] Présenter comme avis de titre les anciens avis enregistrés sur un single (aucun SQL)
+- [x] Ajouter au Studio une affiche partageable « Tu lui donnes combien ? » avec recherche libre de pochettes d'albums, titres et artistes (aucun SQL)
+- [x] Préparer les affiches uniques du Studio avant le toucher pour que le partage natif fonctionne sur téléphone (aucun SQL)
 - [x] Inviter tous les visiteurs, y compris les membres connectés, une fois par visite à installer Pépite, avec instructions par appareil (aucun SQL)
 - [x] Fiabiliser le partage d'image sur mobile : préparer l'image avant le partage natif et proposer aussi son téléchargement direct (aucun SQL)
 - [x] Corriger le décalage en bas de la conversation mobile quand le clavier est fermé (aucun SQL)
@@ -747,6 +755,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
       vérifiant la recherche et la sélection manuelle d'albums ou de titres
 - [ ] Après publication, essayer l'affiche Top 10 du Studio (au moins un top
       Côte d'Ivoire en titres, un top de pays en albums et un Top Monde en artistes)
+- [ ] Après publication, tester l'affiche « Tu lui donnes combien ? » dans le
+      Studio avec un album, un titre et un artiste, sur ordinateur et téléphone
 - [ ] Après publication, vérifier les affiches et vidéos dans les trois langues,
       ainsi que les textes personnalisés des duels de titres et d'albums
 - [ ] Quand le site répondra correctement sur Cloudflare, vérifier les URL de

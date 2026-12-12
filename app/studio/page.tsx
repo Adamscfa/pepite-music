@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getAlbum, getArtist, getTrack } from "@/lib/deezer";
 import { getCurrentProfile } from "@/lib/data";
 import {
   getStudio,
@@ -12,13 +13,39 @@ import {
   STUDIO_LOCALES,
   THEMES,
   type StudioKind,
+  type StudioItem,
   type StudioTheme,
 } from "@/lib/studio";
 import { siteLabel } from "@/lib/og";
 import StudioSlides from "./StudioSlides";
+import StudioRatingPicker from "./StudioRatingPicker";
 import StudioVideo from "./StudioVideo";
 
 export const metadata: Metadata = { title: "Studio TikTok" };
+
+async function loadRatingItem(value: string): Promise<StudioItem | null> {
+  const match = value.match(/^(album|titre|artiste):([1-9]\d*)$/);
+  if (!match) return null;
+  const id = Number(match[2]);
+  if (!Number.isSafeInteger(id)) return null;
+
+  if (match[1] === "artiste") {
+    const artist = await getArtist(id);
+    return artist
+      ? { kind: "artiste", id, title: artist.name, artist: artist.name, cover: artist.picture }
+      : null;
+  }
+  if (match[1] === "titre") {
+    const track = await getTrack(id);
+    return track
+      ? { kind: "titre", id, title: track.title, artist: track.artist, cover: track.cover }
+      : null;
+  }
+  const album = await getAlbum(id);
+  return album
+    ? { kind: "album", id, title: album.title, artist: album.artist, cover: album.cover }
+    : null;
+}
 
 // Réservé aux admins : prépare un carrousel d'images verticales pour TikTok.
 export default async function StudioPage({ searchParams }: PageProps<"/studio">) {
@@ -37,26 +64,45 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
         : "albums";
   // Format : carrousel (une image par album), affiche Top 10 (une seule image), ou vidéo
   // (« note » : 4 albums à noter ; « duel » : 2 manches de 1 contre 2).
-  const FORMATS = ["carrousel", "affiche", "video-note", "video-duel"] as const;
+  const FORMATS = ["carrousel", "affiche", "video-note", "video-duel", "question-note"] as const;
   const format = FORMATS.find((f) => f === one(p.format)) ?? "carrousel";
   const isVideo = format === "video-note" || format === "video-duel";
+  const isRatingQuestion = format === "question-note";
   const rawLocale = one(p.langue);
   const requestedLocale = isStudioCaptionLocale(rawLocale) ? rawLocale : "";
   const contentLocale =
-    (format === "affiche" || isVideo) && requestedLocale ? requestedLocale : undefined;
+    (format === "affiche" || isVideo || isRatingQuestion) && requestedLocale ? requestedLocale : undefined;
   const color = Object.hasOwn(POSTER_COLORS, one(p.couleur)) ? one(p.couleur) : "";
   const count = format === "affiche" ? 10 : [5, 10].includes(Number(one(p.nombre))) ? Number(one(p.nombre)) : 10;
   const seed = Number(one(p.graine)) || 1;
   const requestedCountryId = p.pays === undefined ? undefined : Number(one(p.pays)) || -1;
-  const { heading, items, caption, captionLocale, country, countries, poster } = await getStudio({
-    theme,
-    kind,
-    // pays vide = la France choisie dans le menu ; absent = le pays du visiteur.
-    countryId: requestedCountryId,
-    count,
-    seed,
-    locale: contentLocale,
-  });
+  const ratingItem = isRatingQuestion ? await loadRatingItem(one(p.element)) : null;
+  const ratingLocale = contentLocale ?? "fr";
+  const ratingCopy = {
+    fr: `Et toi, tu lui donnes combien sur 5 étoiles ?\n${ratingItem?.title ?? "À toi de noter"} · ${ratingItem?.artist ?? ""}\n#musique #pepitemusic`,
+    en: `What rating would you give it out of 5?\n${ratingItem?.title ?? "Your turn to rate"} · ${ratingItem?.artist ?? ""}\n#music #pepitemusic`,
+    es: `¿Qué nota le pondrías del 1 al 5?\n${ratingItem?.title ?? "Te toca puntuar"} · ${ratingItem?.artist ?? ""}\n#musica #pepitemusic`,
+  }[ratingLocale];
+  const studioData = isRatingQuestion
+    ? {
+        heading: "Choisis une œuvre à faire noter",
+        items: ratingItem ? [ratingItem] : [],
+        caption: ratingCopy,
+        captionLocale: ratingLocale,
+        country: null,
+        countries: [],
+        poster: { title: "QUESTION", place: "À TOI DE NOTER", footer: "", color: "vert" as const },
+      }
+    : await getStudio({
+        theme,
+        kind,
+        // pays vide = la France choisie dans le menu ; absent = le pays du visiteur.
+        countryId: requestedCountryId,
+        count,
+        seed,
+        locale: contentLocale,
+      });
+  const { heading, items, caption, captionLocale, country, countries, poster } = studioData;
 
   const k = kind === "titres" ? "titre" : kind === "artistes" ? "artiste" : "album";
   const enc = encodeURIComponent;
@@ -77,6 +123,15 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
       label: `${poster.title} · ${poster.place}`,
     },
   ];
+  const ratingSlides = ratingItem
+    ? [
+        {
+          src: `/studio/image?s=rating&v=1&k=${ratingItem.kind}&id=${ratingItem.id}&langue=${ratingLocale}`,
+          name: `note-${ratingItem.title}`.replace(/[^\p{L}\p{N} -]/gu, "").slice(0, 60),
+          label: `${ratingItem.title} · ${ratingItem.artist}`,
+        },
+      ]
+    : [];
   const carouselSlides = [
     {
       src: `/studio/image?s=intro&k=${k}&h=${enc(heading)}&c=${items
@@ -93,7 +148,7 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
     })),
     { src: "/studio/image?s=fin", name: `${String(items.length + 1).padStart(2, "0")}-fin`, label: "Fin · lien en bio" },
   ];
-  const slides = format === "affiche" ? posterSlides : carouselSlides;
+  const slides = format === "affiche" ? posterSlides : isRatingQuestion ? ratingSlides : carouselSlides;
 
   // Vidéos : les 4 premiers de la liste, et un texte de publication adapté.
   const videoItems = items.slice(0, 4).map((i) => ({
@@ -131,11 +186,15 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
     <div className="studio">
       <div className="eyebrow">Réservé aux admins</div>
       <h1>Studio TikTok</h1>
-      <p className="small">
-        Choisis un thème, puis enregistre les images et poste-les ensemble en <b>carrousel photo</b> sur TikTok,
-        avec le texte ci-dessous. Mets le lien de Pépite dans ta bio : les liens ne sont pas cliquables dans les
-        publications.
-      </p>
+      {isRatingQuestion ? (
+        <p className="small">Choisis un album, un titre ou un artiste : le Studio crée une affiche avec sa pochette et cinq étoiles à noter.</p>
+      ) : (
+        <p className="small">
+          Choisis un thème, puis enregistre les images et poste-les ensemble en <b>carrousel photo</b> sur TikTok,
+          avec le texte ci-dessous. Mets le lien de Pépite dans ta bio : les liens ne sont pas cliquables dans les
+          publications.
+        </p>
+      )}
 
       <form className="studio-form">
         <label>
@@ -143,62 +202,69 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
           <select name="format" defaultValue={format} className="select">
             <option value="carrousel">Carrousel (une image par album)</option>
             <option value="affiche">Affiche Top 10 (une seule image)</option>
+            <option value="question-note">Question « Tu lui donnes combien ? »</option>
             <option value="video-note">Vidéo « Ta note ? » (jusqu’à 4 titres ou albums)</option>
             <option value="video-duel">Vidéo duel (2 ou 4 titres ou albums)</option>
           </select>
         </label>
-        <label>
-          Thème
-          <select name="theme" defaultValue={theme} className="select">
-            {THEMES.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Pays {"(pour « Top d'un pays »)"}
-          <select name="pays" defaultValue={country?.id ?? ""} className="select">
-            <option value="">France</option>
-            {countries.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name ?? c.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Type
-          <select name="type" defaultValue={kind} className="select">
-            <option value="albums">Albums</option>
-            <option value="titres">Titres</option>
-            {["pays", "monde"].includes(theme) && <option value="artistes">Artistes</option>}
-          </select>
-        </label>
-        <label>
-          Nombre {"(carrousel)"}
-          <select name="nombre" defaultValue={count} className="select">
-            <option value="5">5</option>
-            <option value="10">10</option>
-          </select>
-        </label>
-        <label>
-          Couleur {"(affiche)"}
-          <select name="couleur" defaultValue={color} className="select">
-            <option value="">Selon le pays</option>
-            {Object.keys(POSTER_COLORS).map((c) => (
-              <option key={c} value={c}>
-                {c[0].toUpperCase() + c.slice(1)}
-              </option>
-            ))}
-          </select>
-        </label>
-        {(format === "affiche" || isVideo) && (
+        {isRatingQuestion ? (
+          <StudioRatingPicker initialItem={ratingItem} />
+        ) : (
+          <>
+            <label>
+              Thème
+              <select name="theme" defaultValue={theme} className="select">
+                {THEMES.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Pays {"(pour « Top d'un pays »)"}
+              <select name="pays" defaultValue={country?.id ?? ""} className="select">
+                <option value="">France</option>
+                {countries.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name ?? c.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Type
+              <select name="type" defaultValue={kind} className="select">
+                <option value="albums">Albums</option>
+                <option value="titres">Titres</option>
+                {["pays", "monde"].includes(theme) && <option value="artistes">Artistes</option>}
+              </select>
+            </label>
+            <label>
+              Nombre {"(carrousel)"}
+              <select name="nombre" defaultValue={count} className="select">
+                <option value="5">5</option>
+                <option value="10">10</option>
+              </select>
+            </label>
+            <label>
+              Couleur {"(affiche)"}
+              <select name="couleur" defaultValue={color} className="select">
+                <option value="">Selon le pays</option>
+                {Object.keys(POSTER_COLORS).map((c) => (
+                  <option key={c} value={c}>
+                    {c[0].toUpperCase() + c.slice(1)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
+        {(format === "affiche" || isVideo || isRatingQuestion) && (
           <label>
-            Langue {"(affiche / vidéo)"}
+            Langue {"(affiche / vidéo / question)"}
             <select name="langue" defaultValue={requestedLocale} className="select">
-              <option value="">Automatique selon le pays</option>
+              <option value="">{isRatingQuestion ? "Français" : "Automatique selon le pays"}</option>
               {STUDIO_LOCALES.map((locale) => (
                 <option key={locale.id} value={locale.id}>
                   {locale.label}
@@ -222,7 +288,9 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
       </div>
 
       {items.length ? (
-        isVideo ? (
+        isRatingQuestion ? (
+          <StudioSlides slides={slides} caption={caption} poster />
+        ) : isVideo ? (
           <StudioVideo
             key={`${format}-${kind}-${captionLocale}-${videoItems.map((i) => i.id).join()}`}
             mode={format === "video-duel" ? "duel" : "note"}
@@ -241,7 +309,11 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
           <StudioSlides slides={slides} caption={caption} poster={format === "affiche"} />
         )
       ) : (
-        <div className="empty">Rien à montrer pour ce choix (Deezer ne répond pas ou personne n&apos;a encore noté).</div>
+        <div className="empty">
+          {isRatingQuestion
+            ? "Recherche puis sélectionne un album, un titre ou un artiste pour préparer l’affiche."
+            : "Rien à montrer pour ce choix (Deezer ne répond pas ou personne n&apos;a encore noté)."}
+        </div>
       )}
     </div>
   );

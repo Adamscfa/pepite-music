@@ -1592,6 +1592,10 @@ main:has(.chat) { padding-top: 0; }
 .studio-video-search { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .studio-video-search input { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--bg); color: var(--ink); }
 .studio-video-picker-list { display: grid; gap: 6px; max-height: 240px; overflow-y: auto; list-style: none; margin: 0; padding: 0; }
+.studio-rating-picker { display: grid; gap: 10px; flex: 1 1 100%; min-width: min(100%, 320px); padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.studio-rating-result { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 8px; width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; }
+.studio-rating-result:hover { border-color: var(--accent); }
+.studio-rating-result img { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; background: var(--line); }
 .studio-video-choice { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-width: 0; padding: 6px; border: 1px solid var(--line); border-radius: 10px; }
 .studio-video-choice img { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; background: var(--line); }
 .studio-video-choice-text { display: grid; min-width: 0; }

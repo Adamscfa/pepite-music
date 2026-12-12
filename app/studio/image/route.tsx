@@ -75,6 +75,71 @@ export async function GET(request: Request) {
   const me = await getCurrentProfile();
   if (!me?.is_admin) return new Response("Réservé aux admins", { status: 404 });
 
+  if (slide === "rating") {
+    const rawKind = q.get("k");
+    const kind = rawKind === "titre" || rawKind === "artiste" ? rawKind : rawKind === "album" ? "album" : null;
+    const id = Number(q.get("id"));
+    if (!kind || !Number.isSafeInteger(id) || id <= 0) return new Response("Choix invalide", { status: 400 });
+    const rawLocale = q.get("langue") ?? "";
+    const locale = isStudioCaptionLocale(rawLocale) ? rawLocale : "fr";
+    const [logo, item] = await Promise.all([logoDataUri(), lookup(kind, id)]);
+    if (!item?.cover) return new Response("Élément introuvable", { status: 404 });
+    const copy = {
+      fr: { ask: "ET TOI, TU LUI DONNES", rating: "COMBIEN SUR 5 ÉTOILES ?", label: "À TOI DE NOTER" },
+      en: { ask: "WHAT RATING WOULD", rating: "YOU GIVE IT OUT OF 5?", label: "YOUR TURN TO RATE" },
+      es: { ask: "¿QUÉ NOTA LE PONDRÍAS?", rating: "DEL 1 AL 5?", label: "TE TOCA PUNTUAR" },
+    }[locale];
+    const title = cut(item.title, 48);
+    const subtitle = cut(item.artist, 58);
+    const prompt = `${copy.ask} ${copy.rating} ☆☆☆☆☆ ${title} ${subtitle} ${copy.label} Pépite`;
+    return new ImageResponse(
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "58px 76px",
+          backgroundImage: "linear-gradient(180deg, #0B1410 0%, #123326 56%, #2E9E6B 100%)",
+          color: "#FFFFFF",
+          fontFamily: "Inter",
+          fontWeight: 500,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 36, fontWeight: 800 }}>
+          <img src={logo} width={78} height={54} alt="" />
+          Pépite
+        </div>
+        <img
+          src={big(item.cover)}
+          width={690}
+          height={690}
+          style={{ borderRadius: 28, boxShadow: "0 30px 80px rgba(0,0,0,.5)" }}
+          alt=""
+        />
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, textAlign: "center" }}>
+          <div style={{ fontSize: 48, fontWeight: 800, lineHeight: 1.1, maxWidth: 900 }}>{title}</div>
+          <div style={{ fontSize: 30, color: "#D8F3E6" }}>{subtitle}</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
+          <div style={{ fontSize: 38, fontWeight: 800, textAlign: "center" }}>{copy.ask}</div>
+          <div style={{ fontSize: 38, fontWeight: 800, textAlign: "center" }}>{copy.rating}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 18, color: "#FFC531", fontSize: 82 }}>
+            ☆ ☆ ☆ ☆ ☆
+          </div>
+        </div>
+        <div style={{ fontSize: 24, color: "#D8F3E6" }}>{siteLabel}</div>
+      </div>,
+      {
+        ...await options(prompt),
+        width: 1080,
+        height: 1350,
+      },
+    );
+  }
+
   if (slide === "affiche") {
     // Mêmes réglages que la page Studio : on refait la liste ici (le classement Deezer
     // est gardé une heure, donc c'est la même).
