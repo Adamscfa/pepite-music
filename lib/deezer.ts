@@ -479,6 +479,30 @@ export async function getArtistAlbums(artist: Artist): Promise<ArtistAlbum[]> {
 
 export type TrackHit = { id: number; title: string; artist: string; albumId: number; cover: string };
 
+type RawArtistTopTracks = {
+  data: {
+    id: number;
+    title: string;
+    artist: { name: string };
+    album: { id: number; cover_medium: string };
+  }[];
+};
+
+export async function getArtistTopTracks(artistId: number, limit = 6): Promise<TrackHit[]> {
+  if (!Number.isSafeInteger(artistId) || artistId <= 0) return [];
+  const json = await get<RawArtistTopTracks>(
+    `/artist/${artistId}/top?limit=${Math.min(Math.max(limit, 4), 6)}`,
+    86400,
+  );
+  return (json?.data ?? []).map((track) => ({
+    id: track.id,
+    title: track.title,
+    artist: track.artist.name,
+    albumId: track.album.id,
+    cover: track.album.cover_medium,
+  }));
+}
+
 type RawTracks = {
   data: { id: number; title: string; artist: { name: string }; album: { id: number; cover_medium: string } }[];
 };

@@ -538,6 +538,10 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 107. Fils d'avis plus rapides (14 décembre 2026) : charger en parallèle la
      normalisation Deezer des anciens avis sur singles et les données sociales,
      en évitant les recherches d'albums bloqués ou masqués. Aucun SQL.
+108. Question du titre préféré (14 décembre 2026) : choisir un artiste dans le
+     Studio et créer une affiche 4:5 avec quatre à six de ses titres populaires,
+     leurs pochettes numérotées et une invitation à répondre en commentaire.
+     Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -568,6 +572,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (partage mobile) | Préparer l'image avant le partage natif et proposer aussi son téléchargement direct | Aucun SQL à exécuter |
 | Aucun (Studio) | Résoudre un top pays directement par son ID Deezer et renouveler le cache des affiches | Aucun SQL à exécuter |
 | Aucun (Studio) | Créer et partager une affiche de question de note avec recherche libre d'album, titre ou artiste | Aucun SQL à exécuter |
+| Aucun (Studio) | Créer une affiche demandant le titre préféré d'un artiste, avec 4 à 6 pochettes | Aucun SQL à exécuter |
 | Aucun (performance) | Lancer en parallèle les lectures Deezer et sociales du fil, et éviter les recherches pour les avis masqués | Aucun SQL à exécuter |
 | Aucun (performance) | Regrouper les données sociales du fil en une passe | Aucun SQL à exécuter |
 | Aucun (performance) | Afficher le fil sans attendre le chargement Deezer du bandeau d’accueil | Aucun SQL à exécuter |
@@ -716,6 +721,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Inviter tous les visiteurs, y compris les membres connectés, une fois par visite à installer Pépite, avec instructions par appareil (aucun SQL)
 - [x] Fiabiliser le partage d'image sur mobile : préparer l'image avant le partage natif et proposer aussi son téléchargement direct (aucun SQL)
 - [x] Accélérer les fils d'avis sans modifier leur affichage : lancer les requêtes Deezer/sociales en parallèle et éviter les albums masqués (aucun SQL)
+- [x] Ajouter au Studio une affiche « Ton titre préféré de… ? » avec 4 à 6 titres populaires et leurs pochettes (aucun SQL)
 - [x] Corriger le décalage en bas de la conversation mobile quand le clavier est fermé (aucun SQL)
 - [x] Empêcher la barre de saisie de remonter par-dessus les derniers messages sur téléphone (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
@@ -762,6 +768,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
       Côte d'Ivoire en titres, un top de pays en albums et un Top Monde en artistes)
 - [ ] Après publication, tester l'affiche « Tu lui donnes combien ? » dans le
       Studio avec un album, un titre et un artiste, sur ordinateur et téléphone
+- [ ] Après publication, essayer l'affiche « Ton titre préféré de… ? » avec
+      plusieurs artistes et les choix de 4, 5 et 6 titres, sur ordinateur et téléphone
 - [ ] Après publication, vérifier les affiches et vidéos dans les trois langues,
       ainsi que les textes personnalisés des duels de titres et d'albums
 - [ ] Quand le site répondra correctement sur Cloudflare, vérifier les URL de
