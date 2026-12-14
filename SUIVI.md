@@ -541,7 +541,8 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 108. Question du titre préféré (14 décembre 2026) : choisir un artiste dans le
      Studio et créer une affiche 4:5 avec quatre à six de ses titres populaires,
      leurs pochettes numérotées et une invitation à répondre en commentaire.
-     Aucun SQL.
+     Reprendre le fond orange, les titres blancs et la grille à deux colonnes
+     des affiches Top 10. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
