@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { Fragment, isValidElement, type ReactElement, type ReactNode } from "react";
 import { getCurrentProfile } from "@/lib/data";
-import { getAlbum, getArtist, getTrack } from "@/lib/deezer";
+import { getAlbum, getArtist, getArtistTopTracks, getTrack } from "@/lib/deezer";
 import { logoDataUri, siteLabel } from "@/lib/og";
 import {
   getStudio,
@@ -131,6 +131,133 @@ export async function GET(request: Request) {
           </div>
         </div>
         <div style={{ fontSize: 24, color: "#D8F3E6" }}>{siteLabel}</div>
+      </div>,
+      {
+        ...await options(prompt),
+        width: 1080,
+        height: 1350,
+      },
+    );
+  }
+
+  if (slide === "artist-favorites") {
+    const id = Number(q.get("id"));
+    const count = Number(q.get("count"));
+    if (!Number.isSafeInteger(id) || id <= 0 || ![4, 5, 6].includes(count)) {
+      return new Response("Choix invalide", { status: 400 });
+    }
+    const rawLocale = q.get("langue") ?? "";
+    const locale = isStudioCaptionLocale(rawLocale) ? rawLocale : "fr";
+    const [artist, tracks] = await Promise.all([getArtist(id), getArtistTopTracks(id, count)]);
+    if (!artist || tracks.length < 4) return new Response("Pas assez de titres pour créer la grille", { status: 404 });
+    const title = cut(artist.name, 28);
+    const copy = {
+      fr: { first: "TON TITRE PRÉFÉRÉ", prefix: "DE", footer: "TON CHOIX EN COMMENTAIRE" },
+      en: { first: "YOUR FAVORITE SONG", prefix: "BY", footer: "TELL US IN THE COMMENTS" },
+      es: { first: "¿TU CANCIÓN FAVORITA", prefix: "DE", footer: "CUÉNTANOS EN COMENTARIOS" },
+    }[locale];
+    const prompt = `${copy.first} ${copy.prefix} ${title} ? ${tracks.map((track) => track.title).join(" ")} ${copy.footer} Pépite`;
+    return new ImageResponse(
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "58px 54px 42px",
+          backgroundImage: "radial-gradient(ellipse at 85% 12%, #563018 0%, transparent 36%), linear-gradient(160deg, #121211 0%, #191713 65%, #301c10 100%)",
+          color: "#FFFFFF",
+          fontFamily: "Inter",
+          fontWeight: 500,
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, width: "100%" }}>
+          <div style={{ fontSize: 64, lineHeight: 1.05, fontWeight: 800, textAlign: "center" }}>{copy.first}</div>
+          <div style={{ display: "flex", justifyContent: "center", gap: 14, fontSize: 58, lineHeight: 1.05, fontWeight: 800 }}>
+            <span>{copy.prefix}</span>
+            <span style={{ color: "#FF7A1A" }}>{title}</span>
+            <span>?</span>
+          </div>
+        </div>
+        <div
+          style={{
+            width: "100%",
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: 24,
+          }}
+        >
+          {tracks.map((track, index) => (
+            <div
+              key={track.id}
+              style={{
+                width: 282,
+                height: 376,
+                display: "flex",
+                flexDirection: "column",
+                padding: 8,
+                background: "#211D18",
+                border: "2px solid #D97935",
+                borderRadius: 10,
+              }}
+            >
+              <div style={{ position: "relative", display: "flex", width: 266, height: 266 }}>
+                <img
+                  src={big(track.cover, 500)}
+                  width={266}
+                  height={266}
+                  style={{ objectFit: "cover", borderRadius: 4 }}
+                  alt=""
+                />
+                <div
+                  style={{
+                    position: "absolute",
+                    top: 10,
+                    left: 10,
+                    width: 44,
+                    height: 44,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: 24,
+                    background: "#F07831",
+                    color: "#171411",
+                    fontSize: 26,
+                    fontWeight: 800,
+                  }}
+                >
+                  {index + 1}
+                </div>
+              </div>
+              <div
+                style={{
+                  marginTop: 10,
+                  display: "flex",
+                  fontSize: 23,
+                  fontWeight: 800,
+                  lineHeight: 1.1,
+                  height: 54,
+                  overflow: "hidden",
+                }}
+              >
+                {cut(track.title, 38)}
+              </div>
+              <div style={{ color: "#D7C8BA", fontSize: 18, overflow: "hidden", whiteSpace: "nowrap" }}>
+                {cut(track.artist, 30)}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
+          <div style={{ color: "#FF7A1A", fontSize: 30, fontWeight: 800, letterSpacing: 1, textAlign: "center" }}>
+            {copy.footer}
+          </div>
+          <div style={{ fontSize: 26, color: "#F4F0EC" }}>{siteLabel}</div>
+        </div>
       </div>,
       {
         ...await options(prompt),

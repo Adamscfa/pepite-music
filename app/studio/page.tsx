@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAlbum, getArtist, getTrack } from "@/lib/deezer";
+import { getAlbum, getArtist, getArtistTopTracks, getTrack } from "@/lib/deezer";
 import { getCurrentProfile } from "@/lib/data";
 import {
   getStudio,
@@ -19,6 +19,7 @@ import {
 import { siteLabel } from "@/lib/og";
 import StudioSlides from "./StudioSlides";
 import StudioRatingPicker from "./StudioRatingPicker";
+import StudioArtistFavoritesPicker from "./StudioArtistFavoritesPicker";
 import StudioVideo from "./StudioVideo";
 
 export const metadata: Metadata = { title: "Studio TikTok" };
@@ -64,25 +65,55 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
         : "albums";
   // Format : carrousel (une image par album), affiche Top 10 (une seule image), ou vidéo
   // (« note » : 4 albums à noter ; « duel » : 2 manches de 1 contre 2).
-  const FORMATS = ["carrousel", "affiche", "video-note", "video-duel", "question-note"] as const;
+  const FORMATS = [
+    "carrousel",
+    "affiche",
+    "video-note",
+    "video-duel",
+    "question-note",
+    "artist-favorites",
+  ] as const;
   const format = FORMATS.find((f) => f === one(p.format)) ?? "carrousel";
   const isVideo = format === "video-note" || format === "video-duel";
   const isRatingQuestion = format === "question-note";
+  const isArtistFavorites = format === "artist-favorites";
   const rawLocale = one(p.langue);
   const requestedLocale = isStudioCaptionLocale(rawLocale) ? rawLocale : "";
   const contentLocale =
-    (format === "affiche" || isVideo || isRatingQuestion) && requestedLocale ? requestedLocale : undefined;
+    (format === "affiche" || isVideo || isRatingQuestion || isArtistFavorites) && requestedLocale
+      ? requestedLocale
+      : undefined;
   const color = Object.hasOwn(POSTER_COLORS, one(p.couleur)) ? one(p.couleur) : "";
   const count = format === "affiche" ? 10 : [5, 10].includes(Number(one(p.nombre))) ? Number(one(p.nombre)) : 10;
   const seed = Number(one(p.graine)) || 1;
   const requestedCountryId = p.pays === undefined ? undefined : Number(one(p.pays)) || -1;
   const ratingItem = isRatingQuestion ? await loadRatingItem(one(p.element)) : null;
+  const artistId = Number(one(p.artiste));
+  const favoriteCount = [4, 5, 6].includes(Number(one(p.nombre))) ? Number(one(p.nombre)) : 6;
+  const [favoriteArtist, favoriteTracks] =
+    isArtistFavorites && Number.isSafeInteger(artistId) && artistId > 0
+      ? await Promise.all([getArtist(artistId), getArtistTopTracks(artistId, favoriteCount)])
+      : [null, []];
   const ratingLocale = contentLocale ?? "fr";
   const ratingCopy = {
     fr: `Et toi, tu lui donnes combien sur 5 étoiles ?\n${ratingItem?.title ?? "À toi de noter"} · ${ratingItem?.artist ?? ""}\n#musique #pepitemusic`,
     en: `What rating would you give it out of 5?\n${ratingItem?.title ?? "Your turn to rate"} · ${ratingItem?.artist ?? ""}\n#music #pepitemusic`,
     es: `¿Qué nota le pondrías del 1 al 5?\n${ratingItem?.title ?? "Te toca puntuar"} · ${ratingItem?.artist ?? ""}\n#musica #pepitemusic`,
   }[ratingLocale];
+  const artistFavoriteItems = (favoriteTracks.length >= 4 ? favoriteTracks : []).map((track) => ({
+    kind: "titre" as const,
+    id: track.id,
+    title: track.title,
+    artist: track.artist,
+    cover: track.cover,
+  }));
+  const artistFavoriteCopy = favoriteArtist
+    ? {
+        fr: `Ton titre préféré de ${favoriteArtist.name} ?\nChoisis dans la grille et dis-nous ton favori en commentaire ! #musique #pepitemusic`,
+        en: `What's your favorite song by ${favoriteArtist.name}?\nPick one from the grid and tell us in the comments! #music #pepitemusic`,
+        es: `¿Cuál es tu canción favorita de ${favoriteArtist.name}?\nElige una y cuéntanos en los comentarios. #musica #pepitemusic`,
+      }[ratingLocale]
+    : "Choisis un artiste pour préparer la question.";
   const studioData = isRatingQuestion
     ? {
         heading: "Choisis une œuvre à faire noter",
@@ -93,6 +124,21 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
         countries: [],
         poster: { title: "QUESTION", place: "À TOI DE NOTER", footer: "", color: "vert" as const },
       }
+    : isArtistFavorites
+      ? {
+          heading: favoriteArtist ? `Ton titre préféré de ${favoriteArtist.name} ?` : "Choisis un artiste",
+          items: artistFavoriteItems,
+          caption: artistFavoriteCopy,
+          captionLocale: ratingLocale,
+          country: null,
+          countries: [],
+          poster: {
+            title: "TON TITRE PRÉFÉRÉ",
+            place: favoriteArtist?.name ?? "DE L’ARTISTE ?",
+            footer: "TON CHOIX EN COMMENTAIRE",
+            color: "vert" as const,
+          },
+        }
     : await getStudio({
         theme,
         kind,
@@ -132,6 +178,16 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
         },
       ]
     : [];
+  const artistFavoritesSlides =
+    favoriteArtist && artistFavoriteItems.length
+      ? [
+          {
+            src: `/studio/image?s=artist-favorites&v=1&id=${favoriteArtist.id}&count=${favoriteCount}&langue=${ratingLocale}`,
+            name: `favori-${favoriteArtist.name}`.replace(/[^\p{L}\p{N} -]/gu, "").slice(0, 60),
+            label: `Ton titre préféré de ${favoriteArtist.name} ?`,
+          },
+        ]
+      : [];
   const carouselSlides = [
     {
       src: `/studio/image?s=intro&k=${k}&h=${enc(heading)}&c=${items
@@ -148,7 +204,14 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
     })),
     { src: "/studio/image?s=fin", name: `${String(items.length + 1).padStart(2, "0")}-fin`, label: "Fin · lien en bio" },
   ];
-  const slides = format === "affiche" ? posterSlides : isRatingQuestion ? ratingSlides : carouselSlides;
+  const slides =
+    format === "affiche"
+      ? posterSlides
+      : isRatingQuestion
+        ? ratingSlides
+        : isArtistFavorites
+          ? artistFavoritesSlides
+          : carouselSlides;
 
   // Vidéos : les 4 premiers de la liste, et un texte de publication adapté.
   const videoItems = items.slice(0, 4).map((i) => ({
@@ -188,6 +251,8 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
       <h1>Studio TikTok</h1>
       {isRatingQuestion ? (
         <p className="small">Choisis un album, un titre ou un artiste : le Studio crée une affiche avec sa pochette et cinq étoiles à noter.</p>
+      ) : isArtistFavorites ? (
+        <p className="small">Choisis un artiste : le Studio prépare une affiche avec ses titres les plus populaires pour inviter chacun à donner son favori en commentaire.</p>
       ) : (
         <p className="small">
           Choisis un thème, puis enregistre les images et poste-les ensemble en <b>carrousel photo</b> sur TikTok,
@@ -203,12 +268,31 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
             <option value="carrousel">Carrousel (une image par album)</option>
             <option value="affiche">Affiche Top 10 (une seule image)</option>
             <option value="question-note">Question « Tu lui donnes combien ? »</option>
+            <option value="artist-favorites">Question « Ton titre préféré de… ? »</option>
             <option value="video-note">Vidéo « Ta note ? » (jusqu’à 4 titres ou albums)</option>
             <option value="video-duel">Vidéo duel (2 ou 4 titres ou albums)</option>
           </select>
         </label>
         {isRatingQuestion ? (
           <StudioRatingPicker initialItem={ratingItem} />
+        ) : isArtistFavorites ? (
+          <>
+            <StudioArtistFavoritesPicker
+              initialArtist={
+                favoriteArtist
+                  ? { id: favoriteArtist.id, name: favoriteArtist.name, picture: favoriteArtist.picture }
+                  : null
+              }
+            />
+            <label>
+              Nombre de titres
+              <select name="nombre" defaultValue={favoriteCount} className="select">
+                {[4, 5, 6].map((number) => (
+                  <option key={number} value={number}>{number}</option>
+                ))}
+              </select>
+            </label>
+          </>
         ) : (
           <>
             <label>
@@ -260,11 +344,11 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
             </label>
           </>
         )}
-        {(format === "affiche" || isVideo || isRatingQuestion) && (
+        {(format === "affiche" || isVideo || isRatingQuestion || isArtistFavorites) && (
           <label>
             Langue {"(affiche / vidéo / question)"}
             <select name="langue" defaultValue={requestedLocale} className="select">
-              <option value="">{isRatingQuestion ? "Français" : "Automatique selon le pays"}</option>
+              <option value="">{isRatingQuestion || isArtistFavorites ? "Français" : "Automatique selon le pays"}</option>
               {STUDIO_LOCALES.map((locale) => (
                 <option key={locale.id} value={locale.id}>
                   {locale.label}
@@ -288,7 +372,7 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
       </div>
 
       {items.length ? (
-        isRatingQuestion ? (
+        isRatingQuestion || isArtistFavorites ? (
           <StudioSlides slides={slides} caption={caption} poster />
         ) : isVideo ? (
           <StudioVideo
@@ -312,6 +396,10 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
         <div className="empty">
           {isRatingQuestion
             ? "Recherche puis sélectionne un album, un titre ou un artiste pour préparer l’affiche."
+            : isArtistFavorites
+              ? favoriteArtist
+                ? "Deezer ne fournit pas assez de titres populaires pour créer une grille avec cet artiste."
+                : "Recherche puis sélectionne un artiste pour préparer la grille de titres."
             : "Rien à montrer pour ce choix (Deezer ne répond pas ou personne n&apos;a encore noté)."}
         </div>
       )}
