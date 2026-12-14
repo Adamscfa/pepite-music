@@ -148,7 +148,11 @@ export async function GET(request: Request) {
     }
     const rawLocale = q.get("langue") ?? "";
     const locale = isStudioCaptionLocale(rawLocale) ? rawLocale : "fr";
-    const [artist, tracks] = await Promise.all([getArtist(id), getArtistTopTracks(id, count)]);
+    const [artist, tracks, logo] = await Promise.all([
+      getArtist(id),
+      getArtistTopTracks(id, count),
+      logoDataUri(),
+    ]);
     if (!artist || tracks.length < 4) return new Response("Pas assez de titres pour créer la grille", { status: 404 });
     const title = cut(artist.name, 28);
     const copy = {
@@ -156,7 +160,51 @@ export async function GET(request: Request) {
       en: { first: "YOUR FAVORITE SONG", prefix: "BY", footer: "TELL US IN THE COMMENTS" },
       es: { first: "¿TU CANCIÓN FAVORITA", prefix: "DE", footer: "CUÉNTANOS EN COMENTARIOS" },
     }[locale];
-    const prompt = `${copy.first} ${copy.prefix} ${title} ? ${tracks.map((track) => track.title).join(" ")} ${copy.footer} Pépite`;
+    const footer = `${copy.footer} · ${siteLabel}`;
+    const allText = [copy.first, copy.prefix, title, footer, "Pépite", ...tracks.flatMap((track) => [track.title, track.artist])].join(" ");
+    const [bold, medium] = await Promise.all([font(800, allText), font(500, allText)]);
+    const fonts = [
+      ...(bold ? [{ name: "Inter", data: bold, weight: 800 as const, style: "normal" as const }] : []),
+      ...(medium ? [{ name: "Inter", data: medium, weight: 500 as const, style: "normal" as const }] : []),
+    ];
+    const column = (from: number, to: number) => (
+      <div style={{ display: "flex", flexDirection: "column", width: 462, gap: 22 }}>
+        {tracks.slice(from, to).map((track, offset) => {
+          const index = from + offset;
+          return (
+            <div key={track.id} style={{ display: "flex", alignItems: "center", height: 158 }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignSelf: "flex-start",
+                  width: 52,
+                  fontSize: 34,
+                  fontWeight: 800,
+                  lineHeight: 1,
+                }}
+              >
+                {index + 1}.
+              </div>
+              <img
+                src={big(track.cover, 500)}
+                width={158}
+                height={158}
+                style={{ objectFit: "cover", borderRadius: 6, boxShadow: "0 10px 24px rgba(0,0,0,.3)" }}
+                alt=""
+              />
+              <div style={{ display: "flex", flexDirection: "column", width: 234, marginLeft: 18, gap: 6 }}>
+                <div style={{ display: "flex", fontSize: 27, fontWeight: 800, lineHeight: 1.15 }}>
+                  {cut(track.title, 28)}
+                </div>
+                <div style={{ display: "flex", fontSize: 20, color: "rgba(255,255,255,.82)", lineHeight: 1.2 }}>
+                  {cut(track.artist, 30)}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
     return new ImageResponse(
       <div
         style={{
@@ -166,103 +214,62 @@ export async function GET(request: Request) {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: "58px 54px 42px",
-          backgroundImage: "radial-gradient(ellipse at 85% 12%, #563018 0%, transparent 36%), linear-gradient(160deg, #121211 0%, #191713 65%, #301c10 100%)",
+          padding: "58px 60px 40px",
+          backgroundImage: "linear-gradient(160deg, #E96A19 0%, #D9590B 58%, #B64707 100%)",
           color: "#FFFFFF",
           fontFamily: "Inter",
           fontWeight: 500,
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, width: "100%" }}>
-          <div style={{ fontSize: 64, lineHeight: 1.05, fontWeight: 800, textAlign: "center" }}>{copy.first}</div>
-          <div style={{ display: "flex", justifyContent: "center", gap: 14, fontSize: 58, lineHeight: 1.05, fontWeight: 800 }}>
-            <span>{copy.prefix}</span>
-            <span style={{ color: "#FF7A1A" }}>{title}</span>
-            <span>?</span>
-          </div>
-        </div>
-        <div
-          style={{
-            width: "100%",
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            alignItems: "center",
-            gap: 24,
-          }}
-        >
-          {tracks.map((track, index) => (
+        <div style={{ display: "flex", flexDirection: "column", width: 960, height: 1252 }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%" }}>
+            <div style={{ display: "flex", fontSize: 72, lineHeight: 1, fontWeight: 800, textAlign: "center" }}>
+              {copy.first}
+            </div>
             <div
-              key={track.id}
               style={{
-                width: 282,
-                height: 376,
                 display: "flex",
-                flexDirection: "column",
-                padding: 8,
-                background: "#211D18",
-                border: "2px solid #D97935",
-                borderRadius: 10,
+                justifyContent: "center",
+                gap: 12,
+                marginTop: 12,
+                fontSize: 52,
+                lineHeight: 1.05,
+                fontWeight: 800,
               }}
             >
-              <div style={{ position: "relative", display: "flex", width: 266, height: 266 }}>
-                <img
-                  src={big(track.cover, 500)}
-                  width={266}
-                  height={266}
-                  style={{ objectFit: "cover", borderRadius: 4 }}
-                  alt=""
-                />
-                <div
-                  style={{
-                    position: "absolute",
-                    top: 10,
-                    left: 10,
-                    width: 44,
-                    height: 44,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderRadius: 24,
-                    background: "#F07831",
-                    color: "#171411",
-                    fontSize: 26,
-                    fontWeight: 800,
-                  }}
-                >
-                  {index + 1}
-                </div>
-              </div>
-              <div
-                style={{
-                  marginTop: 10,
-                  display: "flex",
-                  fontSize: 23,
-                  fontWeight: 800,
-                  lineHeight: 1.1,
-                  height: 54,
-                  overflow: "hidden",
-                }}
-              >
-                {cut(track.title, 38)}
-              </div>
-              <div style={{ color: "#D7C8BA", fontSize: 18, overflow: "hidden", whiteSpace: "nowrap" }}>
-                {cut(track.artist, 30)}
-              </div>
+              <span>{copy.prefix}</span>
+              <span>{title}</span>
+              <span>?</span>
             </div>
-          ))}
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
-          <div style={{ color: "#FF7A1A", fontSize: 30, fontWeight: 800, letterSpacing: 1, textAlign: "center" }}>
-            {copy.footer}
           </div>
-          <div style={{ fontSize: 26, color: "#F4F0EC" }}>{siteLabel}</div>
+          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 54 }}>
+            {column(0, Math.ceil(tracks.length / 2))}
+            {column(Math.ceil(tracks.length / 2), tracks.length)}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "flex-end",
+              flexGrow: 1,
+              gap: 8,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 36, fontWeight: 800 }}>
+              <img src={logo} width={64} height={44} alt="" />
+              <div style={{ display: "flex" }}>Pépite</div>
+            </div>
+            <div style={{ display: "flex", fontSize: 22, color: "rgba(255,255,255,.85)" }}>{footer}</div>
+          </div>
         </div>
       </div>,
       {
-        ...await options(prompt),
+        ...SIZE,
+        ...(fonts.length ? { fonts } : {}),
         width: 1080,
         height: 1350,
+        headers: { "Cache-Control": "private, max-age=86400" },
       },
     );
   }
