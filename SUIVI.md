@@ -4,7 +4,7 @@ Ce fichier sert de mémoire au projet. Il dit où on en est et quoi faire ensuit
 pour pouvoir reprendre le travail depuis n'importe quel compte ou n'importe quelle
 conversation. **À mettre à jour à chaque nouvelle étape.**
 
-Dernière mise à jour : 12 décembre 2026
+Dernière mise à jour : 14 décembre 2026
 
 ## Le projet en bref
 
@@ -535,6 +535,9 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
      générer une affiche verticale avec cinq étoiles vides et une question de
      notation. Ajouter l'enregistrement et le partage mobile de l'image ainsi
      que le texte de publication. Aucun SQL.
+107. Fils d'avis plus rapides (14 décembre 2026) : charger en parallèle la
+     normalisation Deezer des anciens avis sur singles et les données sociales,
+     en évitant les recherches d'albums bloqués ou masqués. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -565,6 +568,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (partage mobile) | Préparer l'image avant le partage natif et proposer aussi son téléchargement direct | Aucun SQL à exécuter |
 | Aucun (Studio) | Résoudre un top pays directement par son ID Deezer et renouveler le cache des affiches | Aucun SQL à exécuter |
 | Aucun (Studio) | Créer et partager une affiche de question de note avec recherche libre d'album, titre ou artiste | Aucun SQL à exécuter |
+| Aucun (performance) | Lancer en parallèle les lectures Deezer et sociales du fil, et éviter les recherches pour les avis masqués | Aucun SQL à exécuter |
 | Aucun (performance) | Regrouper les données sociales du fil en une passe | Aucun SQL à exécuter |
 | Aucun (performance) | Afficher le fil sans attendre le chargement Deezer du bandeau d’accueil | Aucun SQL à exécuter |
 | Aucun (interface) | Empêcher le débordement horizontal du cadre et de la barre latérale | Aucun SQL à exécuter |
@@ -711,6 +715,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Préparer les affiches uniques du Studio avant le toucher pour que le partage natif fonctionne sur téléphone (aucun SQL)
 - [x] Inviter tous les visiteurs, y compris les membres connectés, une fois par visite à installer Pépite, avec instructions par appareil (aucun SQL)
 - [x] Fiabiliser le partage d'image sur mobile : préparer l'image avant le partage natif et proposer aussi son téléchargement direct (aucun SQL)
+- [x] Accélérer les fils d'avis sans modifier leur affichage : lancer les requêtes Deezer/sociales en parallèle et éviter les albums masqués (aucun SQL)
 - [x] Corriger le décalage en bas de la conversation mobile quand le clavier est fermé (aucun SQL)
 - [x] Empêcher la barre de saisie de remonter par-dessus les derniers messages sur téléphone (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés

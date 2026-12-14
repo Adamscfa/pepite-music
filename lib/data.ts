@@ -156,9 +156,8 @@ export const getHiddenReviewIds = cache(async (): Promise<Set<number>> => {
 // Ajoute à chaque avis ses « j'aime », commentaires et réactions, et retire les avis masqués.
 // Requêtes séparées : si ces tables n'existent pas encore, les avis s'affichent quand même.
 async function withSocial(raw: RawReview[] | null): Promise<Review[]> {
-  const normalized = await normalizeSingleReviews(raw ?? []);
   const [blocked, hiddenReviewIds] = await Promise.all([getBlockedIds(), getHiddenReviewIds()]);
-  const reviews = normalized.filter(
+  const reviews = (raw ?? []).filter(
     (r) => !r.hidden && !blocked.has(r.user_id) && !hiddenReviewIds.has(r.id),
   );
   if (!reviews.length) return [];
@@ -170,7 +169,8 @@ async function withSocial(raw: RawReview[] | null): Promise<Review[]> {
     const { data } = await supabase.from("saved_reviews").select("review_id").eq("user_id", me.id).in("review_id", ids);
     return data ?? [];
   });
-  const [me, likes, comments, reactions, saved] = await Promise.all([
+  const [normalized, me, likes, comments, reactions, saved] = await Promise.all([
+    normalizeSingleReviews(reviews),
     mePromise,
     supabase.from("review_likes").select("review_id, user_id").in("review_id", ids),
     supabase
@@ -208,7 +208,7 @@ async function withSocial(raw: RawReview[] | null): Promise<Review[]> {
     byEmoji.set(reaction.emoji, count);
   }
 
-  return reviews.map((r) => {
+  return normalized.map((r) => {
     const reviewLikes = likesByReview.get(r.id) ?? [];
     const reviewComments = commentsByReview.get(r.id) ?? [];
     const reviewReactions = reactionsByReview.get(r.id);
