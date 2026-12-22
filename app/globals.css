@@ -2560,3 +2560,161 @@ section.dash-box + section.dash-box { margin-top: 0; }
   .post-actions { gap: 1px; }
   .post-actions > .action { font-size: 11px; }
 }
+
+
+/* =====================================================================
+   Pépite Premium UI — harmonisation globale sans modifier les composants
+   ni leurs comportements. Couche de finition purement visuelle.
+   ===================================================================== */
+:root {
+  --ui-radius-sm: 10px;
+  --ui-radius-md: 14px;
+  --ui-radius-lg: 20px;
+  --ui-ease: cubic-bezier(.2, .75, .25, 1);
+  --ui-shadow-soft: 0 8px 28px rgb(10 24 16 / .07);
+  --ui-shadow-hover: 0 14px 36px rgb(10 24 16 / .12);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-image: radial-gradient(ellipse at 50% -18%, color-mix(in srgb, var(--gold) 5%, transparent), transparent 58%);
+}
+::selection { background: color-mix(in srgb, var(--gold) 28%, transparent); color: var(--ink); }
+img { -webkit-user-drag: none; }
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+button, input, textarea, select { accent-color: var(--gold); }
+:where(button, a, input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* Navigation : surfaces discrètes, état actif lisible, transitions homogènes. */
+.sidebar {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--side) 96%, var(--gold) 4%), var(--side) 44%);
+  border-right-color: color-mix(in srgb, var(--side-ink) 10%, transparent);
+}
+.side-logo img, .top-logo img {
+  box-shadow: 0 4px 14px rgb(0 0 0 / .12);
+}
+.side-nav a {
+  min-height: 46px;
+  border: 1px solid transparent;
+  transition: background .18s var(--ui-ease), color .18s var(--ui-ease), border-color .18s var(--ui-ease), transform .18s var(--ui-ease);
+}
+.side-nav a:hover { transform: translateX(2px); }
+.side-nav a[aria-current="page"] {
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--gold) 16%, transparent);
+}
+.top {
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+}
+.top-icon, .me-menu summary, .icon-btn {
+  transition: background .18s var(--ui-ease), color .18s var(--ui-ease), border-color .18s var(--ui-ease), transform .18s var(--ui-ease);
+}
+.top-icon:hover, .icon-btn:hover { transform: translateY(-1px); }
+.me-pop {
+  box-shadow: 0 18px 48px rgb(0 0 0 / .18);
+  border-radius: var(--ui-radius-md);
+  padding: 9px;
+}
+.me-pop a, .me-pop button { min-height: 40px; }
+.publish, .btn, .hero-btn, .join-btn {
+  transition: transform .18s var(--ui-ease), box-shadow .18s var(--ui-ease), background .18s var(--ui-ease), border-color .18s var(--ui-ease);
+}
+.publish:hover, .btn:hover, .hero-btn:hover, .join-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--gold) 18%, transparent);
+}
+.publish:active, .btn:active, .hero-btn:active, .join-btn:active { transform: translateY(0) scale(.985); }
+
+/* Contenu : rythme plus régulier et surfaces mieux différenciées. */
+main { scroll-margin-top: 88px; }
+.feed-col { gap: 22px; }
+.feed { gap: 18px; }
+.rail { gap: 16px; }
+.rail-box, .box, .dash-box, .dash-tile, .empty, .notice {
+  border-radius: var(--ui-radius-lg);
+}
+.rail-box, .box, .dash-box {
+  box-shadow: var(--ui-shadow-soft);
+}
+.section-title, .rail-title { letter-spacing: -.035em; }
+.feed-head { align-items: center; }
+.tabs {
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 78%, var(--bg));
+}
+.tabs a, .tabs button { transition: color .18s var(--ui-ease), background .18s var(--ui-ease); }
+.tabs a[aria-current="page"], .tabs button[aria-pressed="true"] {
+  box-shadow: 0 2px 8px rgb(0 0 0 / .06);
+}
+
+/* Formulaires et contrôles : même langage visuel, sans toucher aux valeurs. */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select, .select) {
+  border-radius: var(--ui-radius-sm);
+  transition: border-color .18s var(--ui-ease), box-shadow .18s var(--ui-ease), background .18s var(--ui-ease);
+}
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select):focus,
+.field input:focus, .field textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 13%, transparent);
+}
+.chip, .chip-select, .search-category {
+  transition: transform .18s var(--ui-ease), border-color .18s var(--ui-ease), background .18s var(--ui-ease), color .18s var(--ui-ease);
+}
+.chip:hover, .chip-select:hover, .search-category:hover { transform: translateY(-1px); }
+
+/* Listes, résultats et éléments interactifs. */
+.results, .search-suggestions, .autocomplete {
+  box-shadow: 0 18px 46px rgb(0 0 0 / .16);
+}
+.rank-list li, .strip-person, .fav, .list-card {
+  transition: transform .18s var(--ui-ease);
+}
+.rank-list li:hover { transform: translateX(2px); }
+.cover { transition: filter .2s var(--ui-ease), box-shadow .2s var(--ui-ease); }
+a:hover > .cover { filter: saturate(1.04); }
+
+/* Barre mobile : effet verre et zones tactiles confortables. */
+@media (max-width: 760px) {
+  .top {
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+  .bottom-nav {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    border-top: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(20px) saturate(1.35);
+    backdrop-filter: blur(20px) saturate(1.35);
+  }
+  .bottom-nav a, .bottom-nav button { min-height: 54px; }
+  main { padding-bottom: max(120px, calc(104px + env(safe-area-inset-bottom))); }
+  .feed-col { gap: 18px; }
+  .feed { gap: 14px; }
+  .rail-box, .box, .dash-box { padding: 16px; }
+}
+@media (max-width: 380px) {
+  .top { gap: 7px; }
+  main { padding-inline: 11px; }
+}
+
+/* Respect des préférences d'accessibilité et des appareils peu animés. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
