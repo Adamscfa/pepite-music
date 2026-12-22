@@ -577,6 +577,9 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 118. Fond des pochettes du fil neutralisé (22 décembre 2026) : remplacer le
      dégradé derrière les pochettes ajustées au cadre vertical par le fond de
      carte, afin d'éviter les bandes vertes visibles autour des images. Aucun SQL.
+119. Photos du fil bord à bord sur téléphone (22 décembre 2026) : afficher les
+     pochettes sur toute la largeur de l'écran, sans marges latérales, tout en
+     gardant les textes et commandes dans une zone de lecture confortable. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -624,6 +627,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (performance commentaires) | Afficher immédiatement la saisie et paralléliser les lectures indépendantes | Aucun SQL à exécuter |
 | Aucun (visuel) | Remplacer le dégradé vert derrière les pochettes par un fond neutre | Aucun SQL à exécuter |
 | Aucun (visuel) | Neutraliser le fond dégradé du cadre vertical des pochettes dans le fil | Aucun SQL à exécuter |
+| Aucun (interface mobile) | Afficher les images des publications de bord à bord | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Conversation façon WhatsApp : en-tête, fil défilant et saisie au-dessus du clavier | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Espacement de défilement pour éviter que la saisie masque la fin du fil | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Caler la conversation sur le clavier uniquement quand il est ouvert | Aucun SQL à exécuter |
@@ -752,6 +756,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Afficher la rédaction sans attendre la liste de commentaires (aucun SQL)
 - [x] Retirer le dégradé vert de fond des pochettes (aucun SQL)
 - [x] Neutraliser le fond vert visible autour des pochettes du fil (aucun SQL)
+- [x] Afficher les pochettes des publications sur toute la largeur de l'écran mobile (aucun SQL)
 - [x] Afficher correctement les options de partage sur téléphone (aucun SQL)
 - [x] Intégrer l'affiche d'un avis dans « Partager » et retirer le bouton story séparé (aucun SQL)
 - [x] Garder le pouce « J’aime », présenter les actions d'avis façon Facebook et retirer l'icône de repartage (aucun SQL)
