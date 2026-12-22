@@ -12,7 +12,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/avis/[id
   const body = review.body ? `« ${cut(review.body, 220)} »` : "";
 
   return ogImage(
-    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: OG.green, color: "#FFFFFF", fontFamily: "Body", fontWeight: 500 }}>
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: OG.black, color: "#FFFFFF", fontFamily: "Body", fontWeight: 500 }}>
       <OgCover src={review.cover_url?.replace("250x250", "1000x1000")} size={1080} />
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, padding: "52px 72px 84px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>

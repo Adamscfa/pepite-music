@@ -13,6 +13,7 @@ import SetupNotice from "@/components/SetupNotice";
 import "./globals.css";
 import { getLocale } from "@/lib/server-locale";
 import { t } from "@/lib/i18n";
+import { readTheme } from "@/lib/theme";
 import { siteUrl } from "@/lib/seo";
 
 // Une même famille en deux largeurs : normale pour le texte, condensée pour les titres (comme sur une affiche).
@@ -42,21 +43,18 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#12231B" },
-  ],
+  themeColor: "#151515",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  // Thème choisi avec le bouton ☀/☾ ; sans choix, on suit le réglage du téléphone.
+  // Noir par défaut, sauf si un autre thème a été choisi avec le bouton ☀/☾.
   const [cookieStore, locale] = await Promise.all([cookies(), getLocale()]);
-  const theme = cookieStore.get("theme")?.value;
+  const theme = readTheme(cookieStore.get("theme")?.value);
   return (
     <html
       lang={locale}
       className={`${sans.variable} ${display.variable} ${emoji.variable}`}
-      data-theme={theme === "light" || theme === "dark" ? theme : undefined}
+      data-theme={theme === "auto" ? undefined : theme}
     >
       <body>
         <ServiceWorker />
