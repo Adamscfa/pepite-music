@@ -37,6 +37,8 @@ export default function CommentThread({
   me,
   meId,
   sheet = false,
+  loading = false,
+  loadError,
   onCommentAdded,
 }: {
   reviewId: number;
@@ -45,6 +47,8 @@ export default function CommentThread({
   me: Author | null;
   meId: string | null;
   sheet?: boolean;
+  loading?: boolean;
+  loadError?: string;
   onCommentAdded?: () => void;
 }) {
   const locale = useLocale();
@@ -124,8 +128,10 @@ export default function CommentThread({
           </ul>
         </>
       ) : (
-        <p className="thread-empty">
-          {t(locale, "noCommentsYet")} {t(locale, "startDiscussion")}
+        <p className="thread-empty" role={loadError ? "alert" : loading ? "status" : undefined}>
+          {loadError ?? (loading
+            ? t(locale, "loadingComments")
+            : `${t(locale, "noCommentsYet")} ${t(locale, "startDiscussion")}`)}
         </p>
       )}
     </section>

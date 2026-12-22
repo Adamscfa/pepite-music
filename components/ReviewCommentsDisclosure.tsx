@@ -149,21 +149,20 @@ export function ReviewCommentsPanel({
           <Icon name="close" size={20} />
         </button>
       </div>
-      {error ? (
-        <p className="comments-sheet-message" role="alert">{error}</p>
-      ) : comments ? (
-        <CommentThread
-          reviewId={reviewId}
-          authorId={authorId}
-          comments={comments}
-          me={me}
-          meId={meId}
-          sheet
-          onCommentAdded={() => setComments(null)}
-        />
-      ) : (
-        <p className="comments-sheet-message" role="status">{t(locale, "loadingComments")}</p>
-      )}
+      <CommentThread
+        reviewId={reviewId}
+        authorId={authorId}
+        comments={comments ?? []}
+        me={me}
+        meId={meId}
+        sheet
+        loading={!comments && !error}
+        loadError={error || undefined}
+        onCommentAdded={() => {
+          setComments(null);
+          setError("");
+        }}
+      />
     </dialog>
   );
 }

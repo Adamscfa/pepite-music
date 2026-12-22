@@ -354,7 +354,7 @@ function toComment(c: RawComment, likes: { comment_id: number; user_id: string }
 // Tous les commentaires d'un avis, réponses comprises (rangées ensuite par la page).
 export async function getComments(reviewId: number): Promise<Comment[]> {
   const supabase = await createClient();
-  const [me, { data }] = await Promise.all([
+  const [me, { data }, blocked] = await Promise.all([
     getCurrentProfile(),
     supabase
       .from("review_comments")
@@ -362,6 +362,7 @@ export async function getComments(reviewId: number): Promise<Comment[]> {
       .eq("review_id", reviewId)
       .order("created_at", { ascending: true })
       .returns<RawComment[]>(),
+    getBlockedIds(),
   ]);
   const raw = data ?? [];
   // Si le fichier 05 n'a pas encore été exécuté, la table n'existe pas : 0 j'aime partout.
@@ -374,7 +375,6 @@ export async function getComments(reviewId: number): Promise<Comment[]> {
           raw.map((c) => c.id),
         )
     : { data: [] };
-  const blocked = await getBlockedIds();
   return raw.filter((c) => !blocked.has(c.user_id)).map((c) => toComment(c, likes ?? [], me?.id));
 }
 

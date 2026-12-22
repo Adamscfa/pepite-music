@@ -568,6 +568,9 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 115. Barre de commentaire épinglée sur téléphone (22 décembre 2026) : réserver
      une hauteur minimale et fixer la zone de rédaction au bas de la feuille,
      indépendamment du défilement des commentaires. Aucun SQL.
+116. Ouverture rapide des commentaires (22 décembre 2026) : afficher la zone de
+     rédaction pendant le chargement de la liste et charger en parallèle les
+     identifiants bloqués. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -612,6 +615,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (interface commentaires) | Fenêtre compacte, réponses reliées et saisie adaptée au clavier mobile | Aucun SQL à exécuter |
 | Aucun (interface commentaires) | Espacement régulier des fils, sans étirement des commentaires | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Garder la barre de rédaction visible en bas de la fenêtre Comments | Aucun SQL à exécuter |
+| Aucun (performance commentaires) | Afficher immédiatement la saisie et paralléliser les lectures indépendantes | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Conversation façon WhatsApp : en-tête, fil défilant et saisie au-dessus du clavier | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Espacement de défilement pour éviter que la saisie masque la fin du fil | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Caler la conversation sur le clavier uniquement quand il est ouvert | Aucun SQL à exécuter |
@@ -737,6 +741,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Refaire visuellement la fenêtre de commentaires tout en gardant les réponses, likes, mentions et suppressions (aucun SQL)
 - [x] Aligner les fils de commentaires en haut avec 12 px d'espacement, sans étirer parents et réponses (aucun SQL)
 - [x] Épingler la barre de rédaction en bas de la fenêtre Comments sur téléphone (aucun SQL)
+- [x] Afficher la rédaction sans attendre la liste de commentaires (aucun SQL)
 - [x] Afficher correctement les options de partage sur téléphone (aucun SQL)
 - [x] Intégrer l'affiche d'un avis dans « Partager » et retirer le bouton story séparé (aucun SQL)
 - [x] Garder le pouce « J’aime », présenter les actions d'avis façon Facebook et retirer l'icône de repartage (aucun SQL)
