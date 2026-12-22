@@ -144,33 +144,13 @@ function CommentItem({ comment: c, depth, ctx }: { comment: Comment; depth: numb
         <Avatar user={c.profile} />
       </Link>
       <div className="comment-main">
-        <div className="comment-content-row">
-          <div className="comment-content">
-            <div className="comment-head">
-              <Link href={`/profil/${c.profile.username}`} className="link-under">
-                <b>{c.profile.display_name}</b>
-              </Link>
-              <DemoBadge show={c.profile.is_demo} />
-              {c.user_id === ctx.authorId && <span className="comment-author-badge">{t(ctx.locale, "reviewAuthor")}</span>}
-              <span>{timeAgo(c.created_at, ctx.locale)}</span>
-            </div>
-            <p className="comment-body">
-              <MentionText text={c.body} />
-            </p>
-          </div>
-          <CommentLike comment={c} canLike={Boolean(ctx.me)} locale={ctx.locale} />
-        </div>
-        <div className="comment-actions">
-          {ctx.me && (
-            <button
-              type="button"
-              className="text-btn"
-              aria-expanded={ctx.replying === c.id}
-              onClick={() => ctx.setReplying(ctx.replying === c.id ? null : c.id)}
-            >
-              {t(ctx.locale, "replyLabel")}
-            </button>
-          )}
+        <div className="comment-head">
+          <Link href={`/profil/${c.profile.username}`} className="link-under">
+            <b>{c.profile.display_name}</b>
+          </Link>
+          <DemoBadge show={c.profile.is_demo} />
+          {c.user_id === ctx.authorId && <span className="comment-author-badge">{t(ctx.locale, "reviewAuthor")}</span>}
+          <span>{timeAgo(c.created_at, ctx.locale)}</span>
           {ctx.meId === c.user_id && (
             <details className="comment-more">
               <summary aria-label={t(ctx.locale, "moreActions")}>
@@ -181,6 +161,22 @@ function CommentItem({ comment: c, depth, ctx }: { comment: Comment; depth: numb
                 <button type="submit">{t(ctx.locale, "deleteComment")}</button>
               </form>
             </details>
+          )}
+        </div>
+        <p className="comment-body">
+          <MentionText text={c.body} />
+        </p>
+        <div className="comment-actions">
+          <CommentLike comment={c} canLike={Boolean(ctx.me)} locale={ctx.locale} />
+          {ctx.me && (
+            <button
+              type="button"
+              className="text-btn"
+              aria-expanded={ctx.replying === c.id}
+              onClick={() => ctx.setReplying(ctx.replying === c.id ? null : c.id)}
+            >
+              {t(ctx.locale, "replyLabel")}
+            </button>
           )}
         </div>
 
@@ -238,7 +234,7 @@ function CommentLike({ comment, canLike, locale }: { comment: Comment; canLike: 
   if (!canLike) {
     return (
       <Link href="/connexion" className="heart-btn" title={t(locale, "loginToLikeComment")}>
-        <Icon name="heart" size={17} filled={state.liked} /> {state.likes}
+        <Icon name="heart" size={14} filled={state.liked} /> <span>{state.likes}</span>
       </Link>
     );
   }
@@ -282,7 +278,7 @@ function CommentLike({ comment, canLike, locale }: { comment: Comment; canLike: 
         disabled={pending}
         onClick={handleToggle}
       >
-        <Icon name="heart" size={17} filled={state.liked} /> {state.likes}
+        <Icon name="heart" size={14} filled={state.liked} /> <span>{state.likes}</span>
       </button>
       {error && <span className="comment-like-error" role="alert">{error}</span>}
     </span>

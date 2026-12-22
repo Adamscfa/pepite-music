@@ -53,12 +53,14 @@ export function ReviewCommentsToggle({
 export function ReviewCommentsPanel({
   id,
   reviewId,
+  count,
   authorId,
   me,
   meId,
 }: {
   id: string;
   reviewId: number;
+  count: number;
   authorId: string;
   me: Author | null;
   meId: string | null;
@@ -75,6 +77,26 @@ export function ReviewCommentsPanel({
     if (!element) return;
     if (disclosure.open && !element.open) element.showModal();
     else if (!disclosure.open && element.open) element.close();
+  }, [disclosure.open]);
+
+  useEffect(() => {
+    if (!disclosure.open) return;
+    const element = dialog.current;
+    const viewport = window.visualViewport;
+    if (!element || !viewport) return;
+
+    const updateViewport = () => {
+      element.style.setProperty("--comments-visual-height", `${viewport.height}px`);
+      element.style.setProperty("--comments-visual-top", `${viewport.offsetTop}px`);
+      element.style.setProperty("--comments-sheet-height", `${Math.min(viewport.height * 0.78, 760)}px`);
+    };
+    updateViewport();
+    viewport.addEventListener("resize", updateViewport);
+    viewport.addEventListener("scroll", updateViewport);
+    return () => {
+      viewport.removeEventListener("resize", updateViewport);
+      viewport.removeEventListener("scroll", updateViewport);
+    };
   }, [disclosure.open]);
 
   useEffect(() => {
@@ -117,7 +139,7 @@ export function ReviewCommentsPanel({
     >
       <div className="comments-sheet-handle" aria-hidden="true" />
       <div className="comments-sheet-heading">
-        <h2>{t(locale, "commentsSheetTitle")}</h2>
+        <h2>{t(locale, "commentsHeading").replace("{count}", String(comments?.length ?? count))}</h2>
         <button
           type="button"
           className="comments-sheet-close"

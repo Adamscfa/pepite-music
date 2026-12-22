@@ -97,6 +97,7 @@ export default async function ReviewCard({
           <ReviewCommentsPanel
             id={`review-comments-${review.id}`}
             reviewId={review.id}
+            count={review.comments}
             authorId={review.user_id}
             me={me ? { username: me.username, display_name: me.display_name, avatar_url: me.avatar_url } : null}
             meId={me?.id ?? null}

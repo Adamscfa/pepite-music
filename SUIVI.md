@@ -558,6 +558,13 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
      affichage du mot de passe, états de chargement et erreurs accessibles.
      Les actions Supabase, Google OAuth, la récupération du mot de passe et les
      champs attendus sont conservés. Aucun SQL.
+113. Commentaires compacts (22 décembre 2026) : fenêtre en thème Pépite,
+     en-tête avec compteur, avatar et actions sous le texte, réponses reliées
+     discrètement, rédaction fixe et sélecteur d'émojis repliable. Les actions
+     Supabase existantes et les règles RLS ne changent pas. Aucun SQL.
+114. Espacement des commentaires resserré (22 décembre 2026) : aligner les fils
+     en haut de la liste, avec 12 px réguliers entre commentaires principaux;
+     conserver les réponses et leur commande près du parent. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -599,6 +606,8 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (diagnostic Cloudflare) | Comparer le symptôme côté propriétaire aux réponses du domaine public et au journal du build | Aucun SQL à exécuter |
 | Aucun (performance Classements) | Ne pas précharger les classements de genre non demandés | Aucun SQL à exécuter |
 | Aucun (interface authentification) | Refonte responsive de connexion, inscription et récupération | Aucun SQL à exécuter |
+| Aucun (interface commentaires) | Fenêtre compacte, réponses reliées et saisie adaptée au clavier mobile | Aucun SQL à exécuter |
+| Aucun (interface commentaires) | Espacement régulier des fils, sans étirement des commentaires | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Conversation façon WhatsApp : en-tête, fil défilant et saisie au-dessus du clavier | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Espacement de défilement pour éviter que la saisie masque la fin du fil | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Caler la conversation sur le clavier uniquement quand il est ouvert | Aucun SQL à exécuter |
@@ -721,6 +730,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Mettre à jour le domaine Pépite vers `https://pepite-music.com` dans les affiches, liens du site et configuration Android
 - [x] Éviter le préchargement automatique des six autres classements de genre, qui entraînait des chargements Deezer inutiles (aucun SQL)
 - [x] Refaire les formulaires et l'en-tête des pages d'authentification sans toucher aux actions Supabase (aucun SQL)
+- [x] Refaire visuellement la fenêtre de commentaires tout en gardant les réponses, likes, mentions et suppressions (aucun SQL)
+- [x] Aligner les fils de commentaires en haut avec 12 px d'espacement, sans étirer parents et réponses (aucun SQL)
 - [x] Afficher correctement les options de partage sur téléphone (aucun SQL)
 - [x] Intégrer l'affiche d'un avis dans « Partager » et retirer le bouton story séparé (aucun SQL)
 - [x] Garder le pouce « J’aime », présenter les actions d'avis façon Facebook et retirer l'icône de repartage (aucun SQL)
