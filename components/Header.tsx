@@ -10,7 +10,8 @@ import LiveUpdates from "./LiveUpdates";
 import NavLink from "./NavLink";
 import PublishButton from "./PublishButton";
 import SearchBox from "./SearchBox";
-import ThemeToggle, { type Theme } from "./ThemeToggle";
+import ThemeToggle from "./ThemeToggle";
+import { readTheme } from "@/lib/theme";
 import LanguageSelector from "./LanguageSelector";
 import { getLocale } from "@/lib/server-locale";
 import { t } from "@/lib/i18n";
@@ -40,7 +41,7 @@ function Item({ href, match, icon, label, count = 0 }: { href: string; match: st
 export default async function Header() {
   const [me, locale] = await Promise.all([getCurrentProfile(), getLocale()]);
   const unread = me ? await getUnreadCounts(me.id) : { notifications: 0, messages: 0 };
-  const theme = ((await cookies()).get("theme")?.value ?? "auto") as Theme;
+  const theme = readTheme((await cookies()).get("theme")?.value);
   const tx = (key: Parameters<typeof t>[1]) => t(locale, key);
   const profile = me ? `/profil/${me.username}` : "/connexion";
 

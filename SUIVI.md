@@ -608,7 +608,13 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
      jaunes et polices du site. La page d'un titre utilise enfin son image Pépite
      au lieu de la pochette seule. Les aperçus avec pochette font 800 × 420 pour
      rester légers (WhatsApp ignore les images trop lourdes). Tout se règle dans
-     `lib/og.tsx`. Aucun SQL.
+     `lib/og.tsx`. En ligne depuis la PR #165. Aucun SQL.
+126. Couleurs noir et vert du logo (22 décembre 2026, branche
+     `design/noir-et-vert`) : remplacent le vert bouteille et le jaune, sur le site
+     et les images de partage. Le site est noir par défaut (`lib/theme.ts`) ; le
+     mode clair et le mode automatique restent disponibles avec le bouton du
+     thème. Couleurs dans `:root` (`app/globals.css`) et dans `OG` (`lib/og.tsx`).
+     Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -702,6 +708,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (partage mobile) | Afficher les choix de partage dans un panneau adapté à l'écran du téléphone | Aucun SQL à exécuter |
 | Aucun (visuel) | Nouvelle identité visuelle : vert du logo, jaune « pépite », titres condensés | Aucun SQL à exécuter |
 | Aucun (visuel) | Images de partage (aperçus de liens et story d'un avis) au nouveau style | Aucun SQL à exécuter |
+| Aucun (visuel) | Couleurs noir et vert du logo, site noir par défaut | Aucun SQL à exécuter |
 | Aucun (partage d'avis) | Intégrer le partage de l'affiche verticale au bouton « Partager » et garder le lien à part | Aucun SQL à exécuter |
 | Aucun (interface) | Présenter les actions des avis façon Facebook, sans action de repartage | Aucun SQL à exécuter |
 | Aucun (commentaires) | Mentionner l'auteur, aligner les « J'aime » et ajouter des émojis rapides | Aucun SQL à exécuter |
@@ -881,6 +888,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] (idées à ajouter ici)
 - [ ] Images de partage : après la mise en ligne, envoyer un lien d'avis et un lien d'album sur
   WhatsApp pour vérifier l'aperçu.
+- [ ] Couleurs noir et vert : vérifier profil, messages et notifications avec un compte connecté,
+  puis fusionner `design/noir-et-vert` (aucun SQL).
 - [ ] Passer aussi le Studio et l'appli Android au nouveau style.
 
 ## Idées mises de côté

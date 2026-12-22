@@ -9,8 +9,8 @@ const TEXT = "Note tes albums et tes titres, et lis ce que les autres en pensent
 
 export default async function Image() {
   return ogImage(
-    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: OG.nugget, color: OG.ink, fontFamily: "Body", fontWeight: 500 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 136, padding: "0 64px", background: OG.green }}>
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: OG.green, color: OG.ink, fontFamily: "Body", fontWeight: 500 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 136, padding: "0 64px", background: OG.black }}>
         <OgBrand size={62} />
         <div style={{ fontSize: 28, color: OG.soft }}>{siteLabel}</div>
       </div>

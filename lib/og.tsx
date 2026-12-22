@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import type { ReactElement, ReactNode } from "react";
 import { deezerAt } from "./images";
-import { logoMarkDataUri, logoMarkWhiteDataUri } from "./logo-mark-data";
+import { logoMarkDataUri } from "./logo-mark-data";
 import { siteLabel } from "./site";
 
 // Éléments communs aux images de partage : aperçus de liens et « story » d'un avis.
@@ -12,11 +12,11 @@ export const ogSize = { width: 1200, height: 630 };
 export const ogCardSize = { width: 800, height: 420 };
 
 export const OG = {
-  green: "#0F4A33",
-  accent: "#17694A",
-  nugget: "#F7C52E",
-  ink: "#14241C",
-  soft: "#B5CFC1",
+  black: "#151515",
+  panel: "#242726",
+  green: "#3AAE7B",
+  ink: "#0E1A14",
+  soft: "#A3A8A5",
   heart: "#FF5C8A",
 };
 
@@ -77,7 +77,7 @@ export function OgStars({ value, size = 44 }: { value: number; size?: number }) 
         <svg key={n} width={size} height={size} viewBox="0 0 24 24">
           <path
             d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"
-            fill={n <= value ? OG.nugget : "rgba(255,255,255,.22)"}
+            fill={n <= value ? OG.green : "rgba(255,255,255,.22)"}
           />
         </svg>
       ))}
@@ -99,24 +99,24 @@ export function OgHeart({ size = 44 }: { size?: number }) {
 export function OgBrand({ size = 44 }: { size?: number }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: Math.round(size / 3), fontFamily: "Display", fontWeight: 800, fontSize: size, lineHeight: 1, color: "#FFFFFF" }}>
-      <img src={logoMarkWhiteDataUri} width={Math.round(size * 1.45)} height={size} alt="" />
+      <img src={logoMarkDataUri} width={Math.round(size * 1.45)} height={size} alt="" />
       Pépite
     </div>
   );
 }
 
-// Pochette carrée, ou le logo sur un aplat vert quand il n'y en a pas.
+// Pochette carrée, ou le logo sur un aplat gris foncé quand il n'y en a pas.
 export function OgCover({ src, size }: { src?: string | null; size: number }) {
   return src ? (
     <img src={src} width={size} height={size} style={{ objectFit: "cover" }} alt="" />
   ) : (
-    <div style={{ width: size, height: size, display: "flex", alignItems: "center", justifyContent: "center", background: OG.accent }}>
-      <img src={logoMarkWhiteDataUri} width={Math.round(size * 0.46)} height={Math.round(size * 0.317)} alt="" />
+    <div style={{ width: size, height: size, display: "flex", alignItems: "center", justifyContent: "center", background: OG.panel }}>
+      <img src={logoMarkDataUri} width={Math.round(size * 0.46)} height={Math.round(size * 0.317)} alt="" />
     </div>
   );
 }
 
-// Aperçu de lien : pochette bord à bord à gauche, texte sur aplat vert à droite.
+// Aperçu de lien : pochette bord à bord à gauche, texte sur fond noir à droite.
 export function OgCard({
   cover,
   kicker,
@@ -135,7 +135,7 @@ export function OgCard({
   children?: ReactNode;
 }) {
   return (
-    <div style={{ width: "100%", height: "100%", display: "flex", background: OG.green, color: "#FFFFFF", fontFamily: "Body", fontWeight: 500 }}>
+    <div style={{ width: "100%", height: "100%", display: "flex", background: OG.black, color: "#FFFFFF", fontFamily: "Body", fontWeight: 500 }}>
       <OgCover src={cover ? deezerAt(cover, 500) : null} size={ogCardSize.height} />
       <div style={{ width: 380, height: 420, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "29px 31px" }}>
         <OgBrand size={30} />

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import LanguageSelector from "@/components/LanguageSelector";
-import ThemeToggle, { type Theme } from "@/components/ThemeToggle";
+import ThemeToggle from "@/components/ThemeToggle";
+import { readTheme } from "@/lib/theme";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/server-locale";
 
@@ -13,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SettingsPage() {
   const [locale, cookieStore] = await Promise.all([getLocale(), cookies()]);
-  const theme = (cookieStore.get("theme")?.value ?? "auto") as Theme;
+  const theme = readTheme(cookieStore.get("theme")?.value);
 
   return (
     <div className="legal-narrow account-settings">

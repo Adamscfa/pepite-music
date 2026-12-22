@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { type Locale, t } from "@/lib/i18n";
+import type { Theme } from "@/lib/theme";
 
-export type Theme = "auto" | "light" | "dark";
 
 const NEXT: Record<Theme, Theme> = { auto: "dark", dark: "light", light: "auto" };
 const ICON: Record<Theme, React.ReactNode> = {
