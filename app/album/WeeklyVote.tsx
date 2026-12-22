@@ -8,7 +8,7 @@ export default function WeeklyVote({ albumId, myVote }: { albumId: number; myVot
       <input type="hidden" name="album_id" value={albumId} />
       {votedHere && <input type="hidden" name="remove" value="1" />}
       <button className={votedHere ? "btn gold" : "btn ghost"}>
-        {votedHere ? "💎 Ta Pépite de la semaine" : "💎 Voter Pépite de la semaine"}
+        {votedHere ? "Ta Pépite de la semaine" : "Voter Pépite de la semaine"}
       </button>
       <p className="small" style={{ margin: "6px 0 0" }}>
         {votedHere

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import { JetBrains_Mono, Noto_Color_Emoji, Plus_Jakarta_Sans } from "next/font/google";
+import { Noto_Color_Emoji, Sofia_Sans, Sofia_Sans_Condensed } from "next/font/google";
 import { ServiceWorker } from "@/components/AppPanel";
 import BrowserInstallPrompt from "@/components/BrowserInstallPrompt";
 import CloseMenus from "@/components/CloseMenus";
@@ -15,11 +15,11 @@ import { getLocale } from "@/lib/server-locale";
 import { t } from "@/lib/i18n";
 import { siteUrl } from "@/lib/seo";
 
-// Une seule police ronde et nette pour tout le site (titres et texte), comme sur la maquette.
-const sans = Plus_Jakarta_Sans({ variable: "--font-sans", subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
+// Une même famille en deux largeurs : normale pour le texte, condensée pour les titres (comme sur une affiche).
+const sans = Sofia_Sans({ variable: "--font-sans", subsets: ["latin", "latin-ext"] });
+const display = Sofia_Sans_Condensed({ variable: "--font-display", subsets: ["latin", "latin-ext"], weight: "800" });
 // Emojis en couleur, identiques sur tous les appareils (Windows les dessine autrement sinon).
 const emoji = Noto_Color_Emoji({ variable: "--font-emoji", subsets: ["emoji"], weight: "400", preload: false });
-const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"], weight: ["500"] });
 
 // Les pages dépendent du membre connecté : on les génère à chaque visite.
 export const dynamic = "force-dynamic";
@@ -43,8 +43,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F3F2F7" },
-    { media: "(prefers-color-scheme: dark)", color: "#080B0A" },
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#12231B" },
   ],
 };
 
@@ -55,7 +55,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={locale}
-      className={`${sans.variable} ${mono.variable} ${emoji.variable}`}
+      className={`${sans.variable} ${display.variable} ${emoji.variable}`}
       data-theme={theme === "light" || theme === "dark" ? theme : undefined}
     >
       <body>

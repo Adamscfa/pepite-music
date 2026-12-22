@@ -220,9 +220,6 @@ function Discussion({ title, items, tracks, locale }: { title: string; items: Di
   return (
     <section className="rail-box discussed">
       <h2 className="rail-title">
-        <span className="flame">
-          <Icon name="comment" size={20} filled />
-        </span>
         {title}
       </h2>
       {items.length ? (

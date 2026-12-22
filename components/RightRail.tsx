@@ -6,7 +6,6 @@ import { getLocale } from "@/lib/server-locale";
 import Avatar from "./Avatar";
 import Cover from "./Cover";
 import DemoBadge from "./DemoBadge";
-import Icon from "./Icon";
 import TrendingTracks from "./TrendingTracks";
 
 // Colonne de droite de l'accueil : albums tendance, meilleurs contributeurs, et un encart.
@@ -24,9 +23,6 @@ export default async function RightRail() {
       {albums.length > 0 && (
         <section className="rail-box">
           <h2 className="rail-title">
-            <span className="flame">
-              <Icon name="flame" size={22} filled />
-            </span>
             <span>
               {t(locale, "trendingAlbums")} <small className="trend-where">{label}</small>
             </span>
@@ -42,15 +38,16 @@ export default async function RightRail() {
                     <small>{a.artist}</small>
                   </span>
                 </Link>
-                <span className="rank-stat" title={t(locale, "reviewsOnPepite")}>
-                  <Icon name="flame" size={15} filled />
-                  {counts.get(a.id) ?? 0}
-                </span>
+                {(counts.get(a.id) ?? 0) > 0 && (
+                  <span className="rank-stat" title={t(locale, "reviewsOnPepite")}>
+                    {t(locale, "reviewsCount").replace("{count}", String(counts.get(a.id)))}
+                  </span>
+                )}
               </li>
             ))}
           </ol>
           <Link href="/explorer" className="more-link rail-more">
-            {t(locale, "exploreTrends")} →
+            {t(locale, "exploreTrends")}
           </Link>
         </section>
       )}
@@ -58,16 +55,13 @@ export default async function RightRail() {
       {tracks.length > 0 && (
         <section className="rail-box">
           <h2 className="rail-title">
-            <span className="flame">
-              <Icon name="music" size={22} />
-            </span>
             <span>
               {t(locale, "trendingTracks")} <small className="trend-where">{label}</small>
             </span>
           </h2>
           <TrendingTracks tracks={tracks} counts={Object.fromEntries(trackCounts)} variant="rail" />
           <Link href="/classements" className="more-link rail-more">
-            {t(locale, "allCharts")} →
+            {t(locale, "allCharts")}
           </Link>
         </section>
       )}
@@ -75,9 +69,6 @@ export default async function RightRail() {
       {contributors.length > 0 && (
         <section className="rail-box">
           <h2 className="rail-title">
-            <span className="trophy">
-              <Icon name="trophy" size={22} />
-            </span>
             {t(locale, "topContributors")}
           </h2>
           <ol className="rank-list">
@@ -95,11 +86,6 @@ export default async function RightRail() {
                     </small>
                   </span>
                 </Link>
-                {i === 0 && (
-                  <span className="crown" title={t(locale, "mostActive")}>
-                    ♛
-                  </span>
-                )}
               </li>
             ))}
           </ol>
@@ -109,7 +95,7 @@ export default async function RightRail() {
       {pepite && (
         <Link href={`/album/${pepite.album_id}`} className="rail-box rail-pepite">
           <div className="eyebrow">
-            💎 {weekly.current[0] ? t(locale, "weeklyGemOngoing") : t(locale, "weeklyGemLast")}
+            {weekly.current[0] ? t(locale, "weeklyGemOngoing") : t(locale, "weeklyGemLast")}
           </div>
           <div className="rank-item">
             <Cover src={pepite.cover_url} size="s" />
@@ -129,7 +115,6 @@ export default async function RightRail() {
 
       {!me && (
         <section className="join">
-          <Icon name="music" size={40} />
           <h2>{t(locale, "joinCommunity")}</h2>
           <p>{t(locale, "joinCommunityText")}</p>
           <Link href="/connexion?mode=inscription" className="btn join-btn">

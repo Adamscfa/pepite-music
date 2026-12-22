@@ -104,10 +104,6 @@ export default function AuthForm({
         <p className="auth-kicker">{tx("welcomeEyebrow")}</p>
         <h2>{tx("authPromoTitle")}</h2>
         <p className="auth-showcase-copy">{tx("authPromoDescription")}</p>
-        <div className="auth-discovery-note">
-          <Icon name="music" size={18} />
-          <span>{tx("findNextGem")}</span>
-        </div>
       </aside>
 
       <section className="auth-panel" aria-labelledby="auth-title">
