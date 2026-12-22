@@ -2257,3 +2257,48 @@ section.dash-box + section.dash-box { margin-top: 0; }
   .comments-sheet[open] { animation: none; }
   .thread-box-sheet .heart-btn[aria-pressed="true"] svg { animation: none; }
 }
+
+
+
+/* --- Espacement resserré entre les commentaires dans le panneau mobile --- */
+.thread-box-sheet > .comments {
+  row-gap: 0;
+}
+.thread-box-sheet > .comments > .comment {
+  padding-block: 5px;
+}
+.thread-box-sheet .comment-main .comment-body {
+  margin: 3px 0 4px;
+  line-height: 1.4;
+}
+.thread-box-sheet .comment-actions {
+  min-height: 18px;
+  gap: 12px;
+}
+.thread-box-sheet .comment-actions .text-btn {
+  line-height: 1.25;
+}
+.thread-box-sheet .toggle-replies {
+  margin-top: 4px;
+  line-height: 1.3;
+}
+.thread-box-sheet .comments.replies {
+  margin-top: 4px;
+  padding-top: 2px;
+  row-gap: 0;
+}
+.thread-box-sheet .comments.replies > .comment {
+  padding-block: 4px;
+}
+.thread-box-sheet .reply-form {
+  margin: 5px 0 2px;
+}
+@media (max-width: 480px) {
+  .thread-box-sheet > .comments {
+    padding-top: 6px;
+    padding-bottom: 12px;
+  }
+  .thread-box-sheet > .comments > .comment {
+    padding-block: 4px;
+  }
+}
