@@ -1,8 +1,10 @@
 import "server-only";
+import { createClient as createAnonClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { getAlbum, getTrack } from "./deezer";
-import { createClient } from "./supabase/server";
-import { hasSupabaseConfig } from "./supabase/config";
+import { shared } from "./shared-cache";
+import { createClient, isVisitor } from "./supabase/server";
+import { hasSupabaseConfig, supabaseKey, supabaseUrl } from "./supabase/config";
 
 export type Profile = {
   id: string;
@@ -91,6 +93,48 @@ type RawReview = Omit<Review, "likes" | "liked" | "saved" | "following" | "comme
   profile: Profile;
   hidden?: boolean;
 };
+
+// Pages publiques vues sans compte (surtout par les robots) : la réponse est gardée deux
+// minutes pour tous les visiteurs. Un membre connecté lit toujours la base en direct.
+const VISITOR_KEEP = 120;
+
+async function forVisitors<T>(key: string, load: () => Promise<T | null>, empty: T): Promise<T> {
+  return ((await isVisitor()) ? await shared(key, VISITOR_KEEP, load) : await load()) ?? empty;
+}
+
+// Une liste vide peut venir d'une panne : on ne la garde pas.
+const filled = <T,>(list: T[]): T[] | null => (list.length ? list : null);
+
+// Les couples album / titre qui ont reçu un avis, gardés cinq minutes. Presque toutes les
+// pages d'albums et de titres n'en ont aucun : inutile d'interroger la base pour elles.
+// null : liste impossible à lire en entier, il faut alors interroger la base normalement.
+export const getReviewedMusic = cache(
+  (): Promise<[number, number | null][] | null> =>
+    shared("musiques-notees", 300, async () => {
+      // Sans session : la liste sert à tout le monde.
+      const supabase = createAnonClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } });
+      const rows: [number, number | null][] = [];
+      // Supabase rend au plus 1000 lignes à la fois.
+      for (let page = 0; page < 20; page++) {
+        const { data, error } = await supabase
+          .from("reviews")
+          .select("album_id, track_id")
+          .order("id")
+          .range(page * 1000, page * 1000 + 999);
+        if (error || !data) return null;
+        for (const r of data) rows.push([Number(r.album_id), r.track_id === null ? null : Number(r.track_id)]);
+        if (data.length < 1000) return rows;
+      }
+      return null;
+    }),
+);
+
+// Vrai si un visiteur demande une musique que personne n'a notée.
+async function surelyUnrated(albumId: number | null, trackId?: number): Promise<boolean> {
+  if (!(await isVisitor())) return false;
+  const rated = await getReviewedMusic();
+  return Boolean(rated && !rated.some(([album, track]) => (trackId && track === trackId) || (track === null && album === albumId)));
+}
 
 // Corrige à l'affichage les anciens avis enregistrés comme album avant la détection
 // des singles. On ne modifie pas les données ni les commentaires déjà associés.
@@ -255,6 +299,11 @@ async function withSocial(raw: RawReview[] | null): Promise<Review[]> {
 // Le fil, du plus récent au plus ancien. « limit » grandit quand on fait défiler (accueil).
 export async function getRecentReviews({ followedBy, limit = 15 }: { followedBy?: string; limit?: number } = {}): Promise<Review[]> {
   if (!hasSupabaseConfig) return [];
+  if (followedBy) return loadRecentReviews(limit, followedBy);
+  return forVisitors(`fil-${limit}`, async () => filled(await loadRecentReviews(limit)), []);
+}
+
+async function loadRecentReviews(limit: number, followedBy?: string): Promise<Review[]> {
   const supabase = await createClient();
   let query = supabase.from("reviews").select(REVIEW_FIELDS).order("updated_at", { ascending: false }).limit(limit);
   if (followedBy) {
@@ -268,41 +317,62 @@ export async function getRecentReviews({ followedBy, limit = 15 }: { followedBy?
 }
 
 // Avis sur l'album entier (sans ceux qui portent sur une de ses chansons).
-export async function getAlbumReviews(albumId: number): Promise<Review[]> {
-  if (!hasSupabaseConfig) return [];
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("reviews")
-    .select(REVIEW_FIELDS)
-    .eq("album_id", albumId)
-    .order("updated_at", { ascending: false })
-    .returns<RawReview[]>();
-  return withSocial((data ?? []).filter((r) => !r.track_id));
-}
+export const getAlbumReviews = cache(async (albumId: number): Promise<Review[]> => {
+  if (!hasSupabaseConfig || (await surelyUnrated(albumId))) return [];
+  return forVisitors(
+    `album-${albumId}`,
+    async () => {
+      const supabase = await createClient();
+      const { data } = await supabase
+        .from("reviews")
+        .select(REVIEW_FIELDS)
+        .eq("album_id", albumId)
+        .is("track_id", null)
+        .order("updated_at", { ascending: false })
+        .returns<RawReview[]>();
+      return filled(await withSocial(data));
+    },
+    [],
+  );
+});
 
-export async function getTrackReviews(trackId: number): Promise<Review[]> {
+export const getTrackReviews = cache(async (trackId: number): Promise<Review[]> => {
   if (!hasSupabaseConfig) return [];
-  const [supabase, track] = await Promise.all([createClient(), getTrack(trackId)]);
-  let query = supabase
-    .from("reviews")
-    .select(REVIEW_FIELDS)
-    .order("updated_at", { ascending: false });
-  query = track
-    ? query.or(`track_id.eq.${trackId},and(album_id.eq.${track.albumId},track_id.is.null)`)
-    : query.eq("track_id", trackId);
-  const { data } = await query.returns<RawReview[]>();
-  return (await withSocial(data)).filter((review) => review.track_id === trackId);
-}
+  const track = await getTrack(trackId);
+  if (await surelyUnrated(track?.albumId ?? null, trackId)) return [];
+  return forVisitors(
+    `titre-${trackId}`,
+    async () => {
+      const supabase = await createClient();
+      let query = supabase
+        .from("reviews")
+        .select(REVIEW_FIELDS)
+        .order("updated_at", { ascending: false });
+      query = track
+        ? query.or(`track_id.eq.${trackId},and(album_id.eq.${track.albumId},track_id.is.null)`)
+        : query.eq("track_id", trackId);
+      const { data } = await query.returns<RawReview[]>();
+      return filled((await withSocial(data)).filter((review) => review.track_id === trackId));
+    },
+    [],
+  );
+});
 
 export async function getUserReviews(userId: string): Promise<Review[]> {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("reviews")
-    .select(REVIEW_FIELDS)
-    .eq("user_id", userId)
-    .order("updated_at", { ascending: false })
-    .returns<RawReview[]>();
-  return withSocial(data);
+  return forVisitors(
+    `membre-${userId}`,
+    async () => {
+      const supabase = await createClient();
+      const { data } = await supabase
+        .from("reviews")
+        .select(REVIEW_FIELDS)
+        .eq("user_id", userId)
+        .order("updated_at", { ascending: false })
+        .returns<RawReview[]>();
+      return filled(await withSocial(data));
+    },
+    [],
+  );
 }
 
 export async function getSavedReviews(userId: string): Promise<{ available: boolean; reviews: Review[] }> {
@@ -338,10 +408,16 @@ export async function getSavedReviews(userId: string): Promise<{ available: bool
 
 export const getReview = cache(async (id: number): Promise<Review | null> => {
   if (!hasSupabaseConfig) return null;
-  const supabase = await createClient();
-  const { data } = await supabase.from("reviews").select(REVIEW_FIELDS).eq("id", id).returns<RawReview[]>();
-  const [review] = await withSocial(data);
-  return review ?? null;
+  return forVisitors<Review | null>(
+    `avis-${id}`,
+    async () => {
+      const supabase = await createClient();
+      const { data } = await supabase.from("reviews").select(REVIEW_FIELDS).eq("id", id).returns<RawReview[]>();
+      const [review] = await withSocial(data);
+      return review ?? null;
+    },
+    null,
+  );
 });
 
 type RawComment = Omit<Comment, "profile" | "likes" | "liked" | "parent_id"> & {
@@ -366,6 +442,10 @@ function toComment(c: RawComment, likes: { comment_id: number; user_id: string }
 
 // Tous les commentaires d'un avis, réponses comprises (rangées ensuite par la page).
 export async function getComments(reviewId: number): Promise<Comment[]> {
+  return forVisitors(`commentaires-${reviewId}`, () => loadComments(reviewId), []);
+}
+
+async function loadComments(reviewId: number): Promise<Comment[] | null> {
   const supabase = await createClient();
   const [me, { data }, blocked] = await Promise.all([
     getCurrentProfile(),
@@ -377,7 +457,8 @@ export async function getComments(reviewId: number): Promise<Comment[]> {
       .returns<RawComment[]>(),
     getBlockedIds(),
   ]);
-  const raw = data ?? [];
+  if (!data) return null;
+  const raw = data;
   // Si le fichier 05 n'a pas encore été exécuté, la table n'existe pas : 0 j'aime partout.
   const { data: likes } = raw.length
     ? await supabase
@@ -492,6 +573,10 @@ export type RankedAlbum = AlbumRef & { average: number; count: number };
 
 export async function getTopRatedAlbums(limit = 12): Promise<RankedAlbum[]> {
   if (!hasSupabaseConfig) return [];
+  return forVisitors(`mieux-notes-${limit}`, async () => filled(await loadTopRatedAlbums(limit)), []);
+}
+
+async function loadTopRatedAlbums(limit: number): Promise<RankedAlbum[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("reviews")
@@ -780,8 +865,16 @@ export type Discussed = {
 };
 
 // Les titres (ou albums) dont on parle le plus : avis + commentaires reçus.
-export async function getMostDiscussed({ tracks, limit = 8 }: { tracks: boolean; limit?: number }) {
+export async function getMostDiscussed({ tracks, limit = 8 }: { tracks: boolean; limit?: number }): Promise<Discussed[]> {
   if (!hasSupabaseConfig) return [];
+  return forVisitors(
+    `discutes-${tracks ? "titres" : "albums"}-${limit}`,
+    async () => filled(await loadMostDiscussed(tracks, limit)),
+    [],
+  );
+}
+
+async function loadMostDiscussed(tracks: boolean, limit: number): Promise<Discussed[]> {
   const supabase = await createClient();
   let query = supabase.from("reviews").select("*").order("updated_at", { ascending: false }).limit(2000);
   query = tracks ? query.not("track_id", "is", null) : query.is("track_id", null);
@@ -819,10 +912,25 @@ export async function getMostDiscussed({ tracks, limit = 8 }: { tracks: boolean;
     .slice(0, limit);
 }
 
+// Compte les avis dans la liste des musiques notées : colonne 0 = album, 1 = titre.
+export function countReviews(rated: [number, number | null][], column: 0 | 1, ids: number[]): Map<number, number> {
+  const wanted = new Set(ids);
+  const counts = new Map<number, number>();
+  for (const row of rated) {
+    const id = row[column];
+    if (id !== null && wanted.has(id)) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  return counts;
+}
+
 // Nombre d'avis Pépite par album, pour une liste d'albums.
 export async function getReviewCounts(albumIds: number[]): Promise<Map<number, number>> {
   const counts = new Map<number, number>();
   if (!hasSupabaseConfig || !albumIds.length) return counts;
+  if (await isVisitor()) {
+    const rated = await getReviewedMusic();
+    if (rated) return countReviews(rated, 0, albumIds);
+  }
   const supabase = await createClient();
   const { data } = await supabase.from("reviews").select("album_id").in("album_id", albumIds);
   for (const r of data ?? []) counts.set(r.album_id, (counts.get(r.album_id) ?? 0) + 1);
@@ -879,6 +987,10 @@ export async function getBlockedMembers(): Promise<(Author & { id: string })[]> 
 export async function getTrackReviewCounts(trackIds: number[]): Promise<Map<number, number>> {
   const counts = new Map<number, number>();
   if (!hasSupabaseConfig || !trackIds.length) return counts;
+  if (await isVisitor()) {
+    const rated = await getReviewedMusic();
+    if (rated) return countReviews(rated, 1, trackIds);
+  }
   const supabase = await createClient();
   const { data } = await supabase.from("reviews").select("track_id").in("track_id", trackIds);
   for (const r of data ?? []) counts.set(r.track_id, (counts.get(r.track_id) ?? 0) + 1);
@@ -901,25 +1013,11 @@ export async function getMyReferrals(meId: string): Promise<Author[]> {
 // Note moyenne et nombre de notes d'un album (avis sur l'album entier) ou d'un titre,
 // sans les avis masqués par la modération. Pour les descriptions Google et les étoiles
 // dans les résultats de recherche.
-export const getRatingSummary = cache(
-  async (target: { albumId: number } | { trackId: number }): Promise<{ average: number; count: number }> => {
-    if (!hasSupabaseConfig) return { average: 0, count: 0 };
-    const supabase = await createClient();
-    let query = supabase.from("reviews").select("*");
-    if ("trackId" in target) {
-      const track = await getTrack(target.trackId);
-      query = track
-        ? query.or(`track_id.eq.${target.trackId},and(album_id.eq.${track.albumId},track_id.is.null)`)
-        : query.eq("track_id", target.trackId);
-    } else {
-      query = query.eq("album_id", target.albumId).is("track_id", null);
-    }
-    const { data } = await query.limit(5000).returns<RawReview[]>();
-    const normalized = "trackId" in target ? await normalizeSingleReviews(data ?? []) : data ?? [];
-    const ratings = normalized
-      .filter((review) => !review.hidden && (!("trackId" in target) || review.track_id === target.trackId))
-      .map((review) => review.rating);
-    const count = ratings.length;
-    return { count, average: count ? ratings.reduce((s, x) => s + x, 0) / count : 0 };
-  },
-);
+// Les mêmes avis que la page, déjà lus : aucune requête de plus.
+export async function getRatingSummary(
+  target: { albumId: number } | { trackId: number },
+): Promise<{ average: number; count: number }> {
+  const reviews = await ("trackId" in target ? getTrackReviews(target.trackId) : getAlbumReviews(target.albumId));
+  const count = reviews.length;
+  return { count, average: count ? reviews.reduce((sum, r) => sum + r.rating, 0) / count : 0 };
+}

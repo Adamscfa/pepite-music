@@ -635,6 +635,17 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
      avec une fenêtre de confirmation. Modifier ne remonte pas la publication dans
      le fil. Commentaires désactivés : les anciens restent visibles et seul le
      propriétaire peut encore écrire. SQL : `20-fermer-commentaires.sql`.
+     En ligne depuis la PR #169.
+130. Moins de requêtes vers Supabase (22 décembre 2026, branche
+     `fix/moins-de-requetes-supabase`) : le quota de trafic gratuit était dépassé
+     (fin du délai de grâce : 13 janvier 2027). `lib/shared-cache.ts` garde les
+     données publiques dans le cache de Cloudflare, sans réglage à ajouter. Pour
+     les visiteurs sans compte et les robots : avis, commentaires et classements
+     gardés 2 minutes, liste des musiques notées 5 minutes, plan du site 1 heure.
+     Une page d'album ou de titre sans avis ne demande plus rien à la base. Les
+     membres connectés lisent toujours leurs avis en direct. Ne jamais mettre de
+     donnée privée dans `shared()`. `unstable_cache` ne garde rien sur Cloudflare
+     sans stockage configuré : ne pas s'en servir. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -702,7 +713,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | `17-messages-abonnement-mutuel.sql` | Réserver la lecture et l'envoi des messages aux membres qui se suivent mutuellement | à exécuter |
 | `18-enregistrer-avis.sql` | Enregistrer des avis et les retrouver dans le menu « Enregistrés » | à exécuter |
 | `19-masquer-publications.sql` | « Masquer cette publication » | table présente (vérifié le 22 décembre 2026) |
-| `20-fermer-commentaires.sql` | Désactiver ou activer les commentaires d'une publication | à exécuter |
+| `20-fermer-commentaires.sql` | Désactiver ou activer les commentaires d'une publication | exécuté (vérifié le 22 décembre 2026) |
 | Aucun (hébergement Cloudflare) | Adaptateur OpenNext et configuration du Worker | Aucun SQL à exécuter |
 | Aucun (hébergement Cloudflare) | Activer le réglage requis pour la commande Preview Wrangler | Aucun SQL à exécuter |
 | Aucun (profil) | Consulter les listes d'abonnés et d'abonnements | Aucun SQL à exécuter |
@@ -852,7 +863,10 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Empêcher la barre de saisie de remonter par-dessus les derniers messages sur téléphone (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
 - [x] `19-masquer-publications.sql` : la table existe dans Supabase (vérifié le 22 décembre 2026)
-- [ ] Exécuter `20-fermer-commentaires.sql` dans **Supabase > SQL Editor > Run** pour activer « Désactiver les commentaires »
+- [x] Exécuter `20-fermer-commentaires.sql` (vérifié le 22 décembre 2026)
+- [ ] Après la mise en ligne de `fix/moins-de-requetes-supabase`, vérifier dans Supabase que les requêtes baissent nettement, avant le 13 janvier 2027
+- [ ] Cloudflare : bloquer les robots d'IA (**Security > Bots**), sans bloquer Google
+- [ ] Le bloc « Tendances » manque parfois sur l'accueil en ligne quand Deezer ne répond pas : à étudier
 - [ ] Après la mise en ligne, essayer le menu « ⋯ » avec un compte : modifier, désactiver les commentaires, masquer, ne plus suivre, signaler, supprimer un avis d'essai
 - [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
