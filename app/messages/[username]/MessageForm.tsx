@@ -8,7 +8,7 @@ import { scrollChatToBottom } from "./scroll";
 type AlbumHit = { id: number; title: string; artist: string; cover: string };
 
 // Barre d'écriture collée en bas de l'écran, comme dans WhatsApp.
-// Entrée envoie le message, Maj + Entrée passe à la ligne. Le bouton 💿 recommande un album.
+// Entrée envoie le message, Maj + Entrée passe à la ligne. Le bouton disque recommande un album.
 export default function MessageForm({ to, onTyping }: { to: string; onTyping?: () => void }) {
   const [state, action, pending] = useActionState<FormState, FormData>(sendMessage, {});
   const form = useRef<HTMLFormElement>(null);
@@ -106,7 +106,7 @@ export default function MessageForm({ to, onTyping }: { to: string; onTyping?: (
         <div className="album-chosen">
           <img src={album.cover} alt="" className="cover s" />
           <span>
-            <small>💿 Album à recommander</small>
+            <small>Album à recommander</small>
             <b>{album.title}</b>
             <small>{album.artist}</small>
           </span>
@@ -118,38 +118,40 @@ export default function MessageForm({ to, onTyping }: { to: string; onTyping?: (
       )}
 
       <input type="hidden" name="to" value={to} />
-      <button
-        type="button"
-        className="composer-btn"
-        aria-label="Recommander un album"
-        aria-expanded={picking}
-        title="Recommander un album"
-        onClick={() => setPicking(!picking)}
-      >
-        💿
-      </button>
-      <textarea
-        ref={field}
-        name="body"
-        required={!album}
-        rows={1}
-        maxLength={1000}
-        placeholder={album ? "Ajoute un mot (facultatif)" : "Écris un message"}
-        aria-label="Ton message"
-        onInput={() => {
-          grow();
-          onTyping?.();
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-            e.preventDefault();
-            if (album || field.current?.value.trim()) form.current?.requestSubmit();
-          }
-        }}
-      />
-      <button className="send round" disabled={pending} aria-label="Envoyer">
-        <Icon name="send" size={20} />
-      </button>
+      <div className="composer-row">
+        <button
+          type="button"
+          className="composer-btn"
+          aria-label="Recommander un album"
+          aria-expanded={picking}
+          title="Recommander un album"
+          onClick={() => setPicking(!picking)}
+        >
+          <Icon name="disc" size={22} />
+        </button>
+        <textarea
+          ref={field}
+          name="body"
+          required={!album}
+          rows={1}
+          maxLength={1000}
+          placeholder={album ? "Ajoute un mot (facultatif)" : "Écris un message"}
+          aria-label="Ton message"
+          onInput={() => {
+            grow();
+            onTyping?.();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              if (album || field.current?.value.trim()) form.current?.requestSubmit();
+            }
+          }}
+        />
+        <button className="send round" disabled={pending} aria-label="Envoyer">
+          <Icon name="send" size={20} />
+        </button>
+      </div>
     </form>
   );
 }

@@ -423,9 +423,6 @@ a:hover > .cover, .tile:hover .cover, a:hover > .tile-cover .cover { box-shadow:
 .bubble-more button { font-size: 12px; padding: 6px 8px; }
 .confirm-hint { display: none; padding: 2px 8px 6px; color: var(--danger); font-size: 11px; }
 .bubble-more form[data-confirm] .confirm-hint { display: block; }
-.friends { display: flex; gap: 10px; flex-wrap: wrap; }
-.friend { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px 5px 5px; font-weight: 600; font-size: 14px; }
-.friend:hover { border-color: var(--gold); }
 .follow-page { max-width: 640px; margin: 0 auto; }
 .follow-page-head { margin-bottom: 20px; }
 .follow-page-back { color: var(--muted); font-size: 13px; font-weight: 600; }
@@ -439,15 +436,6 @@ a:hover > .cover, .tile:hover .cover, a:hover > .tile-cover .cover { box-shadow:
 .follow-row-name b, .follow-row-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .follow-row-name small { color: var(--muted); font-size: 12px; }
 .follow-row-arrow { margin-left: auto; color: var(--muted); }
-.thread-head { margin: 14px 0 18px; font-size: 18px; }
-.thread { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
-.bubble { max-width: min(80%, 460px); background: var(--surface); border: 1px solid var(--line); border-radius: 18px 18px 18px 4px; padding: 10px 14px; align-self: flex-start; }
-.bubble.mine { align-self: flex-end; background: var(--gold); color: var(--on-gold); border-color: transparent; border-radius: 18px 18px 4px 18px; }
-.bubble p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
-.bubble .when { display: block; font-size: 11px; opacity: 0.65; margin-top: 4px; }
-.bubble-album { display: flex; gap: 10px; align-items: center; background: rgb(0 0 0 / 0.06); border-radius: var(--radius); padding: 8px; margin-bottom: 6px; }
-.bubble-album span { display: grid; }
-.bubble-album small { font-size: 11px; opacity: 0.75; }
 .message-form textarea { min-height: 70px; resize: vertical; }
 details.reco { margin-top: 12px; }
 details.reco > summary { display: inline-flex; align-items: center; justify-content: flex-start; gap: 9px; list-style: none; text-align: left; cursor: pointer; }
@@ -911,48 +899,6 @@ main { grid-column: 2; width: 100%; max-width: 1240px; margin: 0 auto; padding: 
 h1 .demo-badge { font-size: 12px; vertical-align: 8px; }
 
 /* =====================================================================
-   Conversation façon WhatsApp
-   ===================================================================== */
-.chat { display: flex; flex-direction: column; min-height: calc(100dvh - 130px); max-width: 860px; margin: 0 auto; }
-.chat-head { display: flex; align-items: center; gap: 12px; padding: 4px 0 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
-.chat-head .avatar { width: 40px; height: 40px; font-size: 16px; }
-.chat-back { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-size: 20px; color: var(--muted); }
-.chat-back:hover { background: var(--surface); color: var(--ink); }
-.chat .thread { flex: 1; justify-content: flex-end; gap: 6px; margin-bottom: 0; padding-bottom: 10px; }
-.chat-empty { text-align: center; margin: auto 0 20px; }
-.bubble { box-shadow: 0 1px 1px rgb(0 0 0 / .06); padding: 7px 10px 5px 12px; }
-.bubble p { font-size: 15px; line-height: 1.45; }
-.bubble .when { display: flex; justify-content: flex-end; align-items: center; gap: 3px; margin-top: 2px; font-size: 11px; opacity: 1; color: color-mix(in srgb, currentColor 62%, transparent); }
-.ticks { display: inline-flex; color: inherit; }
-.ticks.read { color: #0B57D0; }
-:root[data-theme="dark"] .bubble.mine .ticks.read { color: #0040A8; }
-/* 1 à 3 emojis seuls : en grand et sans bulle */
-.bubble.jumbo { background: none; border-color: transparent; box-shadow: none; padding: 0 2px; color: var(--ink); }
-.bubble.jumbo p { font-size: 46px; line-height: 1.15; letter-spacing: 2px; }
-.bubble.jumbo .when { color: var(--muted); }
-.bubble.jumbo .ticks.read { color: #0B57D0; }
-.bubble.emojis p { font-size: 26px; line-height: 1.3; }
-/* Barre d'écriture collée en bas */
-.composer { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; padding: 10px 0 18px; background: var(--bg); }
-.composer::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 14px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
-.composer textarea { flex: 1; min-width: 0; resize: none; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 12px 18px; line-height: 1.4; max-height: 140px; box-shadow: var(--shadow); }
-.composer textarea:focus { outline: 2px solid var(--gold); outline-offset: 0; }
-.composer .error { flex-basis: 100%; margin: 0 0 4px 8px; }
-.send.round { width: 48px; height: 48px; border-radius: 50%; }
-@media (max-width: 760px) {
-  .chat {
-    min-height: calc(100dvh - 210px);
-  }
-  .composer { padding: 8px 0 10px; }
-  .bubble { max-width: 85%; }
-}
-/* Sur une conversation, pas de marge sous la barre d'écriture. */
-main:has(.chat) { padding-bottom: 0; }
-@media (max-width: 760px) {
-  main:has(.chat) { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
-}
-
-/* =====================================================================
    Grande mise à jour : appli, premier pas, WhatsApp, musique d'ici,
    année en musique, messages, mentions, modération
    ===================================================================== */
@@ -1062,17 +1008,11 @@ main:has(.chat) { padding-bottom: 0; }
 }
 
 /* Messages : jours, « Vu à », en train d'écrire, recommander un album */
-.day-sep { display: flex; justify-content: center; margin: 10px 0 4px; }
-.day-sep span { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 3px 10px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: capitalize; }
-.seen { align-self: flex-end; font-size: 11px; color: var(--muted); margin: -2px 4px 2px; }
-.bubble.typing { padding: 10px 14px; }
 .dots { display: inline-flex; gap: 4px; }
 .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: typing 1.2s infinite ease-in-out; }
 .dots i:nth-child(2) { animation-delay: .15s; }
 .dots i:nth-child(3) { animation-delay: .3s; }
 @keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
-.composer-btn { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font-size: 20px; box-shadow: var(--shadow); }
-.composer-btn[aria-expanded="true"] { border-color: var(--gold); }
 .album-pick, .album-chosen { flex-basis: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); }
 .album-pick { display: grid; gap: 8px; }
 .album-pick-head { display: flex; justify-content: space-between; align-items: center; }
@@ -1218,9 +1158,6 @@ main:has(.chat) { padding-bottom: 0; }
   .bottom-publish span { width: 52px; height: 52px; margin-top: -22px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--on-gold); box-shadow: 0 2px 6px rgb(0 0 0 / .14); border: 4px solid var(--surface); }
   .player { bottom: calc(76px + env(safe-area-inset-bottom)); }
 
-  main:has(.chat) { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
-  .composer-btn, .send.round { width: 44px; height: 44px; }
-  .composer textarea { padding: 10px 14px; }
 
   /* Profil et premier pas */
   .prof { gap: 14px; }
@@ -1263,92 +1200,6 @@ main:has(.chat) { padding-bottom: 0; }
   .stats b { font-size: 22px; }
   .stats span { font-size: 11px; display: block; line-height: 1.3; }
   details.edit { margin-top: 16px; }
-}
-
-/* =====================================================================
-   Conversation : pas de barre de recherche, nom de l'ami collé en haut
-   ===================================================================== */
-body:has(.chat) .top { display: none; }
-main:has(.chat) { padding-top: 0; }
-.chat { min-height: 100dvh; }
-.chat-head { position: sticky; top: 0; z-index: 6; margin: 0 0 10px; padding: 12px 0; background: var(--bg); }
-.chat-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.chat-who .avatar { width: 42px; height: 42px; font-size: 17px; }
-.chat-who > span { display: grid; min-width: 0; }
-.chat-who b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chat-who small { color: var(--muted); font-size: 12px; }
-.chat-who small.typing-label { color: var(--gold); font-weight: 600; }
-.chat-who:hover b { text-decoration: underline; text-underline-offset: 3px; }
-/* Flèche « descendre au dernier message », au-dessus de la barre d'écriture */
-.chat-down {
-  /* Sur ordinateur : collée en bas à droite de la conversation, sans prendre de place */
-  position: sticky;
-  bottom: 100px;
-  margin: -46px 8px 0 auto;
-  z-index: 12;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: var(--shadow);
-  cursor: pointer;
-  opacity: 0;
-  transform: translateY(12px) scale(.9);
-  pointer-events: none;
-  transition: opacity .18s ease, transform .18s ease;
-}
-.chat-down.show { opacity: 1; transform: none; pointer-events: auto; }
-.chat-down:hover { border-color: var(--gold); }
-@media (max-width: 760px) {
-  /* Comme WhatsApp : en conversation, plein écran, sans le menu du bas */
-  html:has(.chat), body:has(.chat) {
-    height: 100%;
-    overflow: hidden;
-    overscroll-behavior: none;
-  }
-  body:has(.chat) { position: fixed; inset: 0; width: 100%; }
-  body:has(.chat) .bottom-nav { display: none; }
-  main:has(.chat) { padding: 0 12px env(safe-area-inset-bottom); }
-  .chat {
-    position: fixed;
-    top: var(--chat-visual-top, 0px);
-    right: 0;
-    bottom: var(--chat-visual-bottom, 0px);
-    left: 0;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    min-height: 0;
-    padding: env(safe-area-inset-top) 12px 0;
-    z-index: 10;
-  }
-  .chat-head {
-    position: relative;
-    margin: 0;
-    padding: 10px 0;
-    background: var(--bg);
-  }
-  .chat .thread {
-    min-height: 0;
-    margin: 0;
-    padding: 10px 0 calc(18px + env(safe-area-inset-bottom));
-    scroll-padding-block-end: calc(18px + env(safe-area-inset-bottom));
-    justify-content: flex-start;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-  }
-  .chat .thread > * { flex-shrink: 0; }
-  .chat-down { position: fixed; margin: 0; right: 16px; bottom: calc(var(--chat-visual-bottom, 0px) + 100px + env(safe-area-inset-bottom)); }
-  .composer {
-    position: relative;
-    padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
-    background: var(--bg);
-  }
 }
 
 /* =====================================================================
@@ -2621,8 +2472,6 @@ a:hover > .cover, .tile:hover .cover, a:hover > .tile-cover .cover { box-shadow:
 .genre-card span { font: 800 26px/1 var(--display); }
 .wrapped-hero { background: var(--panel); border-radius: 0; }
 .rank { font-size: 24px; }
-.ticks.read { color: #8FC7FF; }
-.bubble.jumbo .ticks.read { color: #0B57D0; }
 .auth-illustration-slot { width: auto; height: auto; border: 0; background: none; box-shadow: none; }
 .auth-illustration-slot img { width: 128px; }
 .auth-kicker { font-size: 15px; }
@@ -2680,4 +2529,125 @@ a:hover > .cover, .tile:hover .cover, a:hover > .tile-cover .cover { box-shadow:
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+}
+
+/* =====================================================================
+   Messagerie : deux colonnes sur ordinateur, un écran à la fois sur téléphone
+   ===================================================================== */
+.inbox-list h1 { font-size: 40px; margin: 0; padding: 22px 20px 16px; }
+.inbox-list h2 { font-size: 22px; padding: 26px 20px 8px; }
+.inbox-row { position: relative; display: flex; align-items: center; }
+.inbox-link { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 70px; padding: 11px 20px; color: inherit; }
+.inbox-link:hover { background: var(--surface); }
+.inbox-link:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.inbox-link[aria-current] { background: var(--surface); box-shadow: inset 3px 0 var(--gold); }
+.inbox-link .avatar { flex: none; width: 46px; height: 46px; font-size: 18px; }
+.inbox-link > svg { flex: none; color: var(--gold); }
+.inbox-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.inbox-text b, .inbox-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inbox-text b { font-size: 16px; }
+.inbox-text small { color: var(--muted); font-size: 14px; }
+.inbox-text .ticks { margin-right: 3px; }
+.unread .inbox-text small { color: var(--ink); font-weight: 700; }
+.inbox-side { display: grid; justify-items: end; align-content: center; gap: 4px; flex: none; }
+.inbox-side small { color: var(--muted); font-size: 13px; }
+.inbox-count { min-width: 20px; padding: 0 6px; border-radius: 3px; background: var(--gold); color: var(--on-gold); font: 700 12px/20px var(--body); text-align: center; }
+.inbox-row .conv-del { margin-right: 8px; }
+.inbox-note { margin: 0; padding: 22px 20px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.inbox-empty { display: grid; place-content: center; justify-items: center; gap: 10px; height: 100%; padding: 24px; color: var(--muted); text-align: center; }
+.inbox-empty p { margin: 0; }
+
+.ticks { display: inline-flex; color: inherit; }
+.ticks.read { color: var(--gold); }
+
+/* Conversation : nom de l'ami en haut, messages qui défilent, barre d'écriture en bas */
+.chat { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; }
+.chat > * { min-width: 0; }
+.chat-head { display: flex; align-items: center; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+.chat-back { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -10px; color: var(--ink); font-size: 24px; }
+.chat-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.chat-who .avatar { flex: none; width: 42px; height: 42px; font-size: 17px; }
+.chat-who > span { display: grid; min-width: 0; }
+.chat-who b { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-who small { color: var(--muted); font-size: 13px; }
+.chat-who small.typing-label { color: var(--gold); font-weight: 600; }
+.chat-who:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.thread { display: flex; flex-direction: column; gap: 6px; min-height: 0; padding: 18px 24px; overflow-y: auto; overscroll-behavior-y: contain; touch-action: pan-y; }
+/* Peu de messages : ils restent en bas, près de la barre d'écriture. */
+.thread::before { content: ""; margin-top: auto; }
+.thread > * { flex-shrink: 0; }
+.chat-empty { text-align: center; margin: 0 0 20px; }
+.bubble { align-self: flex-start; max-width: min(78%, 480px); padding: 9px 13px 6px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
+.bubble.mine { align-self: flex-end; background: var(--gold); color: var(--on-gold); }
+.bubble p { margin: 0; font-size: 16px; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
+.bubble .when { display: flex; justify-content: flex-end; align-items: center; gap: 3px; margin-top: 2px; font-size: 12px; color: color-mix(in srgb, currentColor 72%, transparent); }
+.bubble.mine .when { color: inherit; }
+.bubble.mine .ticks.read { color: inherit; }
+.bubble.mine .bubble-more summary { color: inherit; opacity: .75; }
+.bubble-album { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; color: inherit; }
+.bubble-album .cover { flex: none; border-radius: 0; }
+.bubble-album span { display: grid; min-width: 0; }
+.bubble-album small { font-size: 13px; }
+/* 1 à 3 emojis seuls : en grand et sans bulle */
+.bubble.jumbo { background: none; padding: 0 2px; color: var(--ink); }
+.bubble.jumbo p { font-size: 46px; line-height: 1.15; letter-spacing: 2px; }
+.bubble.jumbo .when { color: var(--muted); }
+.bubble.jumbo .ticks.read { color: var(--gold); }
+.bubble.emojis p { font-size: 26px; line-height: 1.3; }
+.bubble.typing { padding: 12px 14px; }
+.day-sep { align-self: center; margin: 12px 0 6px; color: var(--muted); font-size: 13px; }
+.day-sep span::first-letter { text-transform: uppercase; }
+.day-sep span { display: inline-block; }
+.seen { align-self: flex-end; color: var(--muted); font-size: 13px; }
+
+/* Barre d'écriture : disque (album), texte et envoi dans un même cadre */
+.composer { position: relative; z-index: 4; display: grid; gap: 10px; padding: 0 24px 20px; }
+.composer .error { margin: 0; }
+.composer-row { display: flex; align-items: flex-end; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.composer-row:focus-within { border-color: var(--gold); }
+.composer-row textarea { flex: 1; min-width: 0; max-height: 140px; padding: 13px 4px; resize: none; border: 0; outline: 0; background: none; font-size: 16px; line-height: 1.4; }
+.composer-btn, .composer .send.round { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 0; background: none; color: var(--muted); }
+.composer-btn:hover, .composer-btn[aria-expanded="true"] { color: var(--gold); }
+.composer .send.round, .composer .send.round:not(:disabled):hover { background: none; color: var(--gold); }
+.composer-btn:focus-visible, .composer .send:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
+
+/* Flèche « descendre au dernier message », au-dessus de la barre d'écriture */
+.chat-down { position: absolute; right: 24px; bottom: 92px; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+.chat-down.show { opacity: 1; pointer-events: auto; }
+.chat-down:hover { border-color: var(--gold); }
+
+@media (min-width: 761px) {
+  body:has(.inbox) .top { display: none; }
+  main:has(.inbox) { max-width: none; padding: 0; }
+  .inbox { display: grid; grid-template-columns: clamp(230px, 27vw, 350px) minmax(0, 1fr); height: 100dvh; }
+  .inbox-list { min-height: 0; overflow-y: auto; border-right: 1px solid var(--line); }
+  .inbox-main { min-width: 0; min-height: 0; overflow-y: auto; }
+  .chat { position: relative; height: 100%; }
+  .chat-back { display: none; }
+}
+/* Avec une souris, la croix de suppression n'apparaît qu'au survol (ou au clavier). */
+@media (min-width: 761px) and (hover: hover) {
+  .inbox-row .conv-del { position: absolute; right: 8px; margin: 0; background: var(--surface); opacity: 0; }
+  .inbox-row:hover .conv-del, .conv-del:focus-within, .conv-del:has(.confirm) { opacity: 1; }
+}
+@media (max-width: 760px) {
+  /* Un écran à la fois : la liste, ou la conversation. */
+  .inbox-list.open, .inbox-list:not(.open) + .inbox-main { display: none; }
+  .inbox-list { margin: 0 -12px; }
+  .inbox-list h1 { padding: 14px 16px 10px; }
+  .inbox-list h2, .inbox-note { padding-inline: 16px; }
+  .inbox-link { padding-inline: 16px; }
+  .inbox-row:has(.conv-del) .inbox-link { padding-right: 4px; }
+
+  /* Conversation en plein écran, sans menu ; elle suit le clavier (voir ThreadView). */
+  html:has(.chat), body:has(.chat) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body:has(.chat) { position: fixed; inset: 0; width: 100%; }
+  body:has(.chat) .top, body:has(.chat) .bottom-nav { display: none; }
+  main:has(.chat) { padding: 0; }
+  .chat { position: fixed; top: var(--chat-visual-top, 0px); right: 0; bottom: var(--chat-visual-bottom, 0px); left: 0; z-index: 10; padding-top: env(safe-area-inset-top); background: var(--bg); }
+  .chat-head { gap: 4px; padding: 8px 12px; }
+  .thread { padding: 14px 12px; }
+  .bubble { max-width: 82%; }
+  .composer { padding: 0 12px calc(12px + env(safe-area-inset-bottom)); }
+  .chat-down { right: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); }
 }

@@ -14,6 +14,7 @@ import { emojiCount } from "@/lib/format";
 import { getBrowserClient } from "@/lib/supabase/browser";
 import MessageForm from "./MessageForm";
 import ScrollDown from "./ScrollDown";
+import { scrollChatToBottom } from "./scroll";
 
 const time = (d: Date) => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -61,6 +62,11 @@ export default function ThreadView({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setReady(true);
   }, []);
+
+  // Les jours et les heures viennent d'apparaître et prennent de la place : on redescend.
+  useEffect(() => {
+    if (ready) scrollChatToBottom();
+  }, [ready]);
 
   // Make the conversation area follow the visible viewport, including the keyboard.
   useEffect(() => {
@@ -183,7 +189,7 @@ export default function ThreadView({
                   <Link href={`/album/${m.album_id}`} className="bubble-album">
                     <Cover src={m.cover_url} size="s" />
                     <span>
-                      <small>💿 Album recommandé</small>
+                      <small>Album recommandé</small>
                       <b>{m.album_title}</b>
                       <small>{m.artist_name}</small>
                     </span>
