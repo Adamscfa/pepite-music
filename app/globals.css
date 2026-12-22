@@ -100,7 +100,7 @@ h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-he
 }
 
 /* Pochettes */
-.cover { aspect-ratio: 1; max-width: 100%; border-radius: 6px; overflow: hidden; flex: none; box-shadow: 0 1px 2px rgb(0 0 0 / .2); background: linear-gradient(150deg, var(--plum), var(--gold)); display: block; object-fit: cover; }
+.cover { aspect-ratio: 1; max-width: 100%; border-radius: 6px; overflow: hidden; flex: none; box-shadow: 0 1px 2px rgb(0 0 0 / .2); background: var(--surface); display: block; object-fit: cover; }
 .cover.s { width: 44px; }
 .cover.m { width: 96px; }
 .cover.l { width: 100%; }
