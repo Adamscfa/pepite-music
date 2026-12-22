@@ -600,8 +600,15 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
      (Sofia Sans Condensed) ; pochettes carrées ; avis séparés par des filets au
      lieu de cartes. Suppression des dégradés, halos, flammes, couronnes et
      hashtags, et textes d'accueil réécrits. Les couleurs et l'arrondi se règlent
-     dans `:root`, en haut de `app/globals.css`. Les images de partage, le Studio
-     et l'appli Android gardent l'ancien style. Aucun SQL.
+     dans `:root`, en haut de `app/globals.css`. Le Studio et l'appli Android
+     gardent l'ancien style. En ligne depuis la PR #164. Aucun SQL.
+125. Images de partage au nouveau style (22 décembre 2026, branche
+     `design/images-partage`) : aperçus de liens (accueil, album, titre, avis) et
+     « story » d'un avis, avec pochette bord à bord, vert bouteille, étoiles
+     jaunes et polices du site. La page d'un titre utilise enfin son image Pépite
+     au lieu de la pochette seule. Les aperçus avec pochette font 800 × 420 pour
+     rester légers (WhatsApp ignore les images trop lourdes). Tout se règle dans
+     `lib/og.tsx`. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -694,6 +701,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (domaine) | Remplacer l'ancien domaine Vercel sur les affiches, SEO, notifications et configuration Android | Aucun SQL à exécuter |
 | Aucun (partage mobile) | Afficher les choix de partage dans un panneau adapté à l'écran du téléphone | Aucun SQL à exécuter |
 | Aucun (visuel) | Nouvelle identité visuelle : vert du logo, jaune « pépite », titres condensés | Aucun SQL à exécuter |
+| Aucun (visuel) | Images de partage (aperçus de liens et story d'un avis) au nouveau style | Aucun SQL à exécuter |
 | Aucun (partage d'avis) | Intégrer le partage de l'affiche verticale au bouton « Partager » et garder le lien à part | Aucun SQL à exécuter |
 | Aucun (interface) | Présenter les actions des avis façon Facebook, sans action de repartage | Aucun SQL à exécuter |
 | Aucun (commentaires) | Mentionner l'auteur, aligner les « J'aime » et ajouter des émojis rapides | Aucun SQL à exécuter |
@@ -868,9 +876,12 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] Google Search Console : la balise de vérification est sur le site
       (`verification` dans `app/layout.tsx`, 12 novembre 2026). Reste à cliquer
       sur **Valider**, puis envoyer `sitemap.xml` dans **Sitemaps**
-- [ ] Nouvelle identité visuelle : vérifier le profil, les messages, les notifications et les
+- [x] Nouvelle identité visuelle : vérifier le profil, les messages, les notifications et les
       commentaires avec un compte connecté, puis fusionner `design/identite-pepite` (aucun SQL)
 - [ ] (idées à ajouter ici)
+- [ ] Images de partage : après la mise en ligne, envoyer un lien d'avis et un lien d'album sur
+  WhatsApp pour vérifier l'aperçu.
+- [ ] Passer aussi le Studio et l'appli Android au nouveau style.
 
 ## Idées mises de côté
 
