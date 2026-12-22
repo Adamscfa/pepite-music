@@ -8,11 +8,13 @@ export default function Carousel({
   eyebrow,
   title,
   more,
+  trackClassName,
   children,
 }: {
   eyebrow: string;
   title: string;
   more?: { href: string; label: string };
+  trackClassName?: string;
   children: React.ReactNode;
 }) {
   const track = useRef<HTMLDivElement>(null);
@@ -42,7 +44,7 @@ export default function Carousel({
           </button>
         </div>
       </div>
-      <div className="carousel-track" ref={track}>
+      <div className={trackClassName ? `carousel-track ${trackClassName}` : "carousel-track"} ref={track}>
         {children}
       </div>
     </section>

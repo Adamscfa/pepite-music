@@ -352,7 +352,8 @@ a:hover > .cover, .tile:hover .cover, a:hover > .tile-cover .cover { box-shadow:
 .arrows { display: flex; gap: 6px; }
 .arrows button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font-size: 20px; line-height: 1; color: var(--muted); }
 .arrows button:hover { color: var(--ink); border-color: var(--gold); }
-.carousel-track { display: grid; grid-auto-flow: column; grid-auto-columns: 150px; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 12px; scrollbar-width: thin; }
+.carousel-track { display: grid; grid-auto-flow: column; grid-auto-columns: 150px; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 12px; scrollbar-width: none; -ms-overflow-style: none; }
+.carousel-track::-webkit-scrollbar { display: none; }
 .carousel-track > * { scroll-snap-align: start; }
 .tile { display: grid; gap: 6px; align-content: start; }
 .tile small { color: var(--muted); font-size: 12px; }
@@ -360,7 +361,7 @@ a:hover > .cover, .tile:hover .cover, a:hover > .tile-cover .cover { box-shadow:
 .badge { position: absolute; top: 8px; left: 8px; background: var(--gold); color: #04140c; font: 700 11px/1 var(--body); padding: 4px 8px; border-radius: 999px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); }
 @media (max-width: 640px) {
   .carousel-track { grid-auto-columns: 128px; }
-  .arrows { display: none; }
+  .arrows { display: flex; }
 }
 
 /* ---------- Lecteur flottant ---------- */
@@ -495,7 +496,8 @@ details.report summary::-webkit-details-marker { display: none; }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
 /* ---------- Classements ---------- */
-.genres { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 26px; scrollbar-width: none; }
+.genres { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 26px; scrollbar-width: none; -ms-overflow-style: none; }
+.genres::-webkit-scrollbar { display: none; }
 .genres .chip { white-space: nowrap; }
 .genres .chip[aria-current="page"] { background: var(--gold); border-color: var(--gold); color: #04140c; }
 .artists-row { grid-auto-columns: 120px; }
@@ -512,7 +514,15 @@ details.report summary::-webkit-details-marker { display: none; }
 @media (max-width: 640px) { .chart li { grid-template-columns: 24px 44px 1fr 28px; gap: 10px; } .chart-time { display: none; } }
 .arrows { align-items: center; }
 .more-link { color: var(--gold); font-weight: 600; font-size: 13px; margin-right: 6px; }
-@media (max-width: 640px) { .arrows { display: flex; } .arrows button { display: none; } }
+@media (max-width: 640px) {
+  .arrows { display: flex; }
+  .arrows button:first-of-type { display: none; }
+  .arrows button:last-of-type { display: inline-flex; align-items: center; justify-content: center; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .arrows button:first-of-type { display: none; }
+  .arrows button:last-of-type { display: inline-flex; align-items: center; justify-content: center; }
+}
 .genres { align-items: center; }
 .chip-select { border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; background: var(--surface); cursor: pointer; }
 .chip-select.on { background: var(--gold); border-color: var(--gold); color: #04140c; }
