@@ -20,8 +20,7 @@ import {
   ReviewCommentsToggle,
 } from "./ReviewCommentsDisclosure";
 
-// Un avis publié : l'auteur, la pochette, la note, le texte, puis les actions.
-// Dans le fil (withComments), on montre aussi les derniers commentaires et un champ pour répondre.
+// Carte éditoriale du fil : auteur, pochette, contexte musical, avis et actions.
 export default async function ReviewCard({
   review,
   canLike,
@@ -87,7 +86,11 @@ export default async function ReviewCard({
             locale={locale}
             title={review.track_title ?? review.album_title}
           />
-          {review.body && <p>{review.body}</p>}
+          {review.body && (
+            <details className="post-caption">
+              <summary>{review.body}</summary>
+            </details>
+          )}
         </div>
       </div>
 
@@ -110,7 +113,7 @@ export default async function ReviewCard({
   );
 }
 
-// Barre d'actions d'un avis : j'aime, commentaires, partage (qui propose aussi WhatsApp).
+// Barre d’actions : interactions existantes conservées.
 export function ReviewMeta({
   review,
   canLike,
