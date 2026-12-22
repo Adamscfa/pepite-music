@@ -1,8 +1,7 @@
-import { ImageResponse } from "next/og";
-import { Fragment, isValidElement, type ReactElement, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { getCurrentProfile } from "@/lib/data";
 import { getAlbum, getArtist, getArtistTopTracks, getTrack } from "@/lib/deezer";
-import { logoDataUri, siteLabel } from "@/lib/og";
+import { cut, OG, OgBrand, ogImage, siteLabel, titleSize } from "@/lib/og";
 import {
   getStudio,
   isStudioCaptionLocale,
@@ -16,9 +15,12 @@ import { renderStudioPoster } from "@/lib/studio-poster";
 //   s=intro : titre de la série et 4 pochettes ;
 //   s=item  : une pochette avec son rang ;
 //   s=fin   : « Lien en bio » ;
+//   s=rating, s=artist-favorites : questions à poser (1080 × 1350) ;
 //   s=affiche : l'affiche Top 10 (1080 × 1350), voir lib/studio-poster.tsx.
+// Couleurs et polices : lib/og.tsx, les mêmes que les images de partage.
 // Le navigateur garde l'image une journée : « Enregistrer » reprend celles déjà affichées
-// au lieu de tout refabriquer. Le CDN peut aussi garder chaque URL un jour.
+// au lieu de tout refabriquer. Le CDN peut aussi garder chaque URL un jour. Après un
+// changement de style, augmenter STUDIO_IMAGE_VERSION (lib/studio.ts).
 const SIZE = {
   width: 1080,
   height: 1920,
@@ -26,7 +28,6 @@ const SIZE = {
     "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
   },
 };
-const BG = "linear-gradient(180deg, #0B1410 0%, #123326 55%, #2E9E6B 100%)";
 
 async function lookup(kind: string, id: number) {
   if (kind === "artiste") {
@@ -41,33 +42,52 @@ async function lookup(kind: string, id: number) {
   return a ? { title: a.title, artist: a.artist, sub: a.year ? String(a.year) : "", cover: a.cover } : null;
 }
 
-// Police Inter en gras (sinon le texte reste fin) : chargée chez Google Fonts, seulement
-// les lettres utilisées, puis gardée en mémoire.
-async function font(weight: number, text: string): Promise<ArrayBuffer | null> {
-  try {
-    const css = await (
-      await fetch(`https://fonts.googleapis.com/css2?family=Inter:wght@${weight}&text=${encodeURIComponent(text)}`, {
-        cache: "force-cache",
-      })
-    ).text();
-    const url = css.match(/src: url\((.+?)\) format/)?.[1];
-    return url ? await (await fetch(url, { cache: "force-cache" })).arrayBuffer() : null;
-  } catch {
-    return null;
-  }
-}
-
-async function options(text: string) {
-  const [bold, medium] = await Promise.all([font(800, text), font(500, text)]);
-  const fonts = [
-    ...(bold ? [{ name: "Inter", data: bold, weight: 800 as const, style: "normal" as const }] : []),
-    ...(medium ? [{ name: "Inter", data: medium, weight: 500 as const, style: "normal" as const }] : []),
-  ];
-  return fonts.length ? { ...SIZE, fonts } : SIZE;
-}
-
 const big = (url: string, px = 1000) => url.replace(/\/\d+x\d+-/, `/${px}x${px}-`);
-const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+
+const display = (fontSize: number) => ({ fontFamily: "Display", fontWeight: 800, fontSize, lineHeight: 1 });
+
+// Contour d'une étoile vide, à remplir par la personne qui regarde.
+function EmptyStars({ size, color }: { size: number; color: string }) {
+  return (
+    <div style={{ display: "flex", gap: Math.round(size / 6) }}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <svg key={n} width={size} height={size} viewBox="0 0 24 24">
+          <path
+            d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"
+            fill="none"
+            stroke={color}
+            strokeWidth={1.8}
+            strokeLinejoin="round"
+          />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
+// Fond uni des images verticales. Zone sûre de TikTok : en haut la barre de recherche, en
+// bas le texte de la publication, à droite les boutons (j'aime, commentaires…). On n'y met
+// rien, donc il reste 820 px de large.
+function Frame({ green = false, children }: { green?: boolean; children: ReactNode }) {
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        padding: "250px 190px 500px 70px",
+        background: green ? OG.green : OG.black,
+        color: green ? OG.ink : "#FFFFFF",
+        fontFamily: "Body",
+        fontWeight: 500,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
 
 export async function GET(request: Request) {
   const q = new URL(request.url).searchParams;
@@ -82,61 +102,38 @@ export async function GET(request: Request) {
     if (!kind || !Number.isSafeInteger(id) || id <= 0) return new Response("Choix invalide", { status: 400 });
     const rawLocale = q.get("langue") ?? "";
     const locale = isStudioCaptionLocale(rawLocale) ? rawLocale : "fr";
-    const [logo, item] = await Promise.all([logoDataUri(), lookup(kind, id)]);
+    const item = await lookup(kind, id);
     if (!item?.cover) return new Response("Élément introuvable", { status: 404 });
     const copy = {
-      fr: { ask: "ET TOI, TU LUI DONNES", rating: "COMBIEN SUR 5 ÉTOILES ?", label: "À TOI DE NOTER" },
-      en: { ask: "WHAT RATING WOULD", rating: "YOU GIVE IT OUT OF 5?", label: "YOUR TURN TO RATE" },
-      es: { ask: "¿QUÉ NOTA LE PONDRÍAS?", rating: "DEL 1 AL 5?", label: "TE TOCA PUNTUAR" },
+      fr: { ask: "Et toi, tu lui donnes", rating: "combien sur 5 étoiles ?" },
+      en: { ask: "What rating would", rating: "you give it out of 5?" },
+      es: { ask: "¿Qué nota le pondrías", rating: "del 1 al 5?" },
     }[locale];
     const title = cut(item.title, 48);
-    const subtitle = cut(item.artist, 58);
-    const prompt = `${copy.ask} ${copy.rating} ☆☆☆☆☆ ${title} ${subtitle} ${copy.label} Pépite`;
-    return new ImageResponse(
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "58px 76px",
-          backgroundImage: "linear-gradient(180deg, #0B1410 0%, #123326 56%, #2E9E6B 100%)",
-          color: "#FFFFFF",
-          fontFamily: "Inter",
-          fontWeight: 500,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 36, fontWeight: 800 }}>
-          <img src={logo} width={78} height={54} alt="" />
-          Pépite
-        </div>
-        <img
-          src={big(item.cover)}
-          width={690}
-          height={690}
-          style={{ borderRadius: 28, boxShadow: "0 30px 80px rgba(0,0,0,.5)" }}
-          alt=""
-        />
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, textAlign: "center" }}>
-          <div style={{ fontSize: 48, fontWeight: 800, lineHeight: 1.1, maxWidth: 900 }}>{title}</div>
-          <div style={{ fontSize: 30, color: "#D8F3E6" }}>{subtitle}</div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
-          <div style={{ fontSize: 38, fontWeight: 800, textAlign: "center" }}>{copy.ask}</div>
-          <div style={{ fontSize: 38, fontWeight: 800, textAlign: "center" }}>{copy.rating}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 18, color: "#FFC531", fontSize: 82 }}>
-            ☆ ☆ ☆ ☆ ☆
+    const subtitle = kind === "artiste" ? "" : cut(item.artist, 58);
+    return ogImage(
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: OG.black, color: "#FFFFFF", fontFamily: "Body", fontWeight: 500 }}>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "space-between", padding: "44px 60px 36px" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <OgBrand size={50} />
+            <div style={{ fontSize: 28, color: OG.soft }}>{siteLabel}</div>
+          </div>
+          <img src={big(item.cover)} width={700} height={700} style={{ objectFit: "cover" }} alt="" />
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={display(titleSize(title, 960, [96, 76, 60]))}>{title}</div>
+            {subtitle ? <div style={{ fontSize: 34, color: OG.soft }}>{subtitle}</div> : null}
           </div>
         </div>
-        <div style={{ fontSize: 24, color: "#D8F3E6" }}>{siteLabel}</div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 220, padding: "0 60px", background: OG.green, color: OG.ink }}>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={display(62)}>{copy.ask}</div>
+            <div style={display(62)}>{copy.rating}</div>
+          </div>
+          <EmptyStars size={68} color={OG.ink} />
+        </div>
       </div>,
-      {
-        ...await options(prompt),
-        width: 1080,
-        height: 1350,
-      },
+      { ...SIZE, height: 1350 },
+      { display: `${title}${copy.ask}${copy.rating}`, body: `${subtitle}${siteLabel}` },
     );
   }
 
@@ -148,186 +145,77 @@ export async function GET(request: Request) {
     }
     const rawLocale = q.get("langue") ?? "";
     const locale = isStudioCaptionLocale(rawLocale) ? rawLocale : "fr";
-    const [artist, tracks, logo] = await Promise.all([
-      getArtist(id),
-      getArtistTopTracks(id, count),
-      logoDataUri(),
-    ]);
+    const [artist, tracks] = await Promise.all([getArtist(id), getArtistTopTracks(id, count)]);
     if (!artist || tracks.length < 4) return new Response("Pas assez de titres pour créer la grille", { status: 404 });
-    const title = cut(artist.name, 28);
+    const name = cut(artist.name, 28);
     const copy = {
-      fr: { first: "TON TITRE PRÉFÉRÉ", prefix: "DE", footer: "TON CHOIX EN COMMENTAIRE" },
-      en: { first: "YOUR FAVORITE SONG", prefix: "BY", footer: "TELL US IN THE COMMENTS" },
-      es: { first: "¿TU CANCIÓN FAVORITA", prefix: "DE", footer: "CUÉNTANOS EN COMENTARIOS" },
+      fr: { first: "Ton titre préféré", second: `de ${name} ?`, footer: "Ton choix en commentaire" },
+      en: { first: "Your favorite song", second: `by ${name}?`, footer: "Tell us in the comments" },
+      es: { first: "¿Tu canción favorita", second: `de ${name}?`, footer: "Cuéntanos en comentarios" },
     }[locale];
-    const footer = `${copy.footer} · ${siteLabel}`;
-    const allText = [copy.first, copy.prefix, title, footer, "Pépite", ...tracks.flatMap((track) => [track.title, track.artist])].join(" ");
-    const [bold, medium] = await Promise.all([font(800, allText), font(500, allText)]);
-    const fonts = [
-      ...(bold ? [{ name: "Inter", data: bold, weight: 800 as const, style: "normal" as const }] : []),
-      ...(medium ? [{ name: "Inter", data: medium, weight: 500 as const, style: "normal" as const }] : []),
-    ];
-    const favoriteCards = (from: number, to: number, centered = false) => (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: centered ? "center" : "space-between",
-          width: "100%",
-          gap: 20,
-          marginTop: from ? 18 : 0,
-        }}
-      >
-        {tracks.slice(from, to).map((track, offset) => {
-          const index = from + offset;
-          return (
-            <div
-              key={track.id}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                width: 300,
-                height: 414,
-                padding: 16,
-                backgroundColor: "#181818",
-                borderRadius: 16,
-              }}
-            >
-              <div style={{ position: "relative", display: "flex", width: 268, height: 268 }}>
-                <img
-                  src={big(track.cover, 500)}
-                  width={268}
-                  height={268}
-                  style={{ objectFit: "cover", borderRadius: 10 }}
-                  alt=""
-                />
-                <div
-                  style={{
-                    position: "absolute",
-                    top: 12,
-                    left: 12,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: 42,
-                    height: 42,
-                    borderRadius: 24,
-                    backgroundColor: "#1ED760",
-                    color: "#101010",
-                    fontSize: 23,
-                    fontWeight: 800,
-                  }}
-                >
-                  {index + 1}
-                </div>
-              </div>
+    const cards = tracks.map((track) => ({ id: track.id, cover: track.cover, title: cut(track.title, 34), artist: cut(track.artist, 26) }));
+    const row = (from: number, to: number) => (
+      <div style={{ display: "flex", gap: 30 }}>
+        {cards.slice(from, to).map((track, offset) => (
+          <div key={track.id} style={{ display: "flex", flexDirection: "column", width: 300, height: 424 }}>
+            <div style={{ position: "relative", display: "flex", width: 300, height: 300 }}>
+              <img src={big(track.cover, 500)} width={300} height={300} style={{ objectFit: "cover" }} alt="" />
               <div
                 style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
                   display: "flex",
-                  marginTop: 16,
-                  fontSize: 27,
-                  lineHeight: 1.16,
-                  height: 64,
-                  fontWeight: 800,
-                  overflow: "hidden",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: 58,
+                  height: 58,
+                  background: OG.green,
+                  color: OG.ink,
+                  ...display(42),
                 }}
               >
-                {cut(track.title, 38)}
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  marginTop: 4,
-                  color: "#B3B3B3",
-                  fontSize: 20,
-                  lineHeight: 1.2,
-                }}
-              >
-                {cut(track.artist, 34)}
+                {`${from + offset + 1}`}
               </div>
             </div>
-          );
-        })}
+            <div style={{ marginTop: 14, ...display(34) }}>{track.title}</div>
+            <div style={{ marginTop: 6, fontSize: 22, color: OG.soft }}>{track.artist}</div>
+          </div>
+        ))}
       </div>
     );
-    return new ImageResponse(
+    return ogImage(
       <div
         style={{
           width: "100%",
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          alignItems: "center",
           justifyContent: "space-between",
-          padding: "48px 50px 38px",
-          backgroundColor: "#121212",
+          padding: "48px 60px 44px",
+          background: OG.black,
           color: "#FFFFFF",
-          fontFamily: "Inter",
+          fontFamily: "Body",
           fontWeight: 500,
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", width: 980, height: 1264 }}>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", width: "100%" }}>
-            <div
-              style={{
-                display: "flex",
-                color: "#1ED760",
-                fontSize: 22,
-                lineHeight: 1,
-                fontWeight: 800,
-                letterSpacing: 3,
-              }}
-            >
-              {locale === "fr" ? "LES PLUS ÉCOUTÉS" : locale === "es" ? "LOS MÁS ESCUCHADOS" : "MOST PLAYED"}
-            </div>
-            <div style={{ display: "flex", marginTop: 14, fontSize: 64, lineHeight: 1, fontWeight: 800 }}>
-              {copy.first}
-            </div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-start",
-                gap: 10,
-                marginTop: 10,
-                fontSize: 46,
-                lineHeight: 1.05,
-                fontWeight: 800,
-              }}
-            >
-              <span>{copy.prefix}</span>
-              <span style={{ color: "#1ED760" }}>{title}</span>
-              <span>?</span>
-            </div>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", width: "100%", marginTop: 34 }}>
-            {favoriteCards(0, 3)}
-            {favoriteCards(3, tracks.length, tracks.length - 3 < 3)}
-          </div>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "flex-end",
-              flexGrow: 1,
-              gap: 10,
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 32, fontWeight: 800 }}>
-              <img src={logo} width={58} height={40} alt="" />
-              <div style={{ display: "flex" }}>
-                P<span style={{ color: "#1ED760" }}>é</span>pite
-              </div>
-            </div>
-            <div style={{ display: "flex", fontSize: 20, color: "#B3B3B3" }}>{footer}</div>
-          </div>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={display(100)}>{copy.first}</div>
+          <div style={{ ...display(titleSize(copy.second, 960, [100, 72, 72])), color: OG.green }}>{copy.second}</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          {row(0, 3)}
+          {row(3, cards.length)}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <OgBrand size={46} />
+          <div style={{ fontSize: 28, color: OG.soft }}>{copy.footer}</div>
         </div>
       </div>,
+      { ...SIZE, height: 1350, headers: { "Cache-Control": "private, max-age=86400" } },
       {
-        ...SIZE,
-        ...(fonts.length ? { fonts } : {}),
-        width: 1080,
-        height: 1350,
-        headers: { "Cache-Control": "private, max-age=86400" },
+        display: `${copy.first}${copy.second}0123456789${cards.map((c) => c.title).join("")}`,
+        body: `${copy.footer}${cards.map((c) => c.artist).join("")}`,
       },
     );
   }
@@ -363,47 +251,6 @@ export async function GET(request: Request) {
 
   const requestedKind = q.get("k");
   const kind = requestedKind === "titre" || requestedKind === "artiste" ? requestedKind : "album";
-  // Tout en même temps : vérifier qu'on est admin, lire le logo, chercher l'album chez Deezer.
-  const [logo, item] = await Promise.all([
-    logoDataUri(),
-    slide === "item" ? lookup(kind, Number(q.get("id"))) : Promise.resolve(null),
-  ]);
-
-  const brand = (
-    <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 40, fontWeight: 800 }}>
-      <img src={logo} width={84} height={58} alt="" />
-      Pépite
-    </div>
-  );
-  // Le moteur d'images ne comprend pas les <>…</> : il les met en ligne au lieu de les
-  // empiler. On sort donc leur contenu pour le poser directement dans la colonne.
-  const frame = (content: ReactNode, justify = "space-between") => {
-    const children =
-      isValidElement(content) && content.type === Fragment
-        ? (content as ReactElement<{ children: ReactNode }>).props.children
-        : content;
-    return (
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: justify,
-        // Zone sûre de TikTok : en haut la barre de recherche, en bas le texte de la
-        // publication, à droite les boutons (j'aime, commentaires…). On n'y met rien.
-        padding: "250px 190px 500px 70px",
-        backgroundImage: BG,
-        color: "#FFFFFF",
-        fontFamily: "Inter",
-        fontWeight: 500,
-      }}
-    >
-      {children}
-    </div>
-    );
-  };
 
   if (slide === "intro") {
     const ids = (q.get("c") ?? "")
@@ -413,101 +260,84 @@ export async function GET(request: Request) {
       .slice(0, 4);
     const found = (await Promise.all(ids.map((id) => lookup(kind, id)))).filter((x) => x && x.cover);
     const heading = cut(q.get("h") ?? "", 90);
-    return new ImageResponse(
-      frame(
-        <>
-          {brand}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 20, width: 680, justifyContent: "center" }}>
-            {found.map((f, i) => (
-              <img key={i} src={big(f!.cover, 500)} width={330} height={330} style={{ borderRadius: 20 }} alt="" />
-            ))}
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 24 }}>
-            <div style={{ fontSize: 66, fontWeight: 800, textAlign: "center", lineHeight: 1.1 }}>{heading}</div>
-            <div style={{ fontSize: 36, color: "#D8F3E6" }}>Fais défiler →</div>
-          </div>
-        </>,
-      ),
-      await options(`Pépite${heading}Fais défiler →`),
+    return ogImage(
+      <Frame>
+        <OgBrand size={62} />
+        <div style={{ display: "flex", flexWrap: "wrap", width: 700 }}>
+          {found.map((f, i) => (
+            <img key={i} src={big(f!.cover, 500)} width={350} height={350} style={{ objectFit: "cover" }} alt="" />
+          ))}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <div style={display(titleSize(heading, 820, [140, 104, 76]))}>{heading}</div>
+          <div style={{ fontSize: 38, color: OG.green }}>Fais défiler</div>
+        </div>
+      </Frame>,
+      SIZE,
+      { display: heading, body: "Fais défiler" },
     );
   }
 
   if (slide === "fin") {
-    return new ImageResponse(
-      frame(
-        <>
-          {brand}
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 40 }}>
-            <div style={{ fontSize: 74, fontWeight: 800, textAlign: "center", lineHeight: 1.1 }}>
-              Et toi, tu leur mets combien d&apos;étoiles ?
-            </div>
-            <div style={{ fontSize: 40, color: "#D8F3E6", textAlign: "center", lineHeight: 1.3 }}>
-              Note tes albums, donne ton avis et découvre ce que la communauté écoute.
-            </div>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
-            <div
-              style={{
-                display: "flex",
-                fontSize: 54,
-                fontWeight: 800,
-                background: "#FFFFFF",
-                color: "#123326",
-                borderRadius: 999,
-                padding: "22px 52px",
-              }}
-            >
-              Lien en bio ↑
-            </div>
-            <div style={{ fontSize: 32, color: "#D8F3E6" }}>{siteLabel}</div>
-          </div>
-        </>,
-      ),
-      await options(
-        `Pépite Et toi, tu leur mets combien d'étoiles ? Note tes albums, donne ton avis et découvre ce que la communauté écoute. Lien en bio ↑${siteLabel}`,
-      ),
+    const title = "Et toi, tu leur mets combien d’étoiles ?";
+    const body = "Note tes albums, donne ton avis et découvre ce que la communauté écoute.";
+    const link = "Lien en bio";
+    return ogImage(
+      <Frame green>
+        <div style={display(90)}>Pépite</div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
+          <div style={display(148)}>{title}</div>
+          <EmptyStars size={104} color={OG.ink} />
+          <div style={{ fontSize: 42, lineHeight: 1.3 }}>{body}</div>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
+          <div style={{ display: "flex", padding: "24px 44px", background: OG.black, color: "#FFFFFF", ...display(64) }}>{link}</div>
+          <div style={{ fontSize: 34 }}>{siteLabel}</div>
+        </div>
+      </Frame>,
+      SIZE,
+      { display: `${title}${link}`, body: `${body}${siteLabel}` },
     );
   }
 
+  const item = slide === "item" ? await lookup(kind, Number(q.get("id"))) : null;
   if (!item) return new Response("Introuvable", { status: 404 });
   const rank = Number(q.get("n")) || 0;
   const title = cut(item.title, 60);
-  const sub = cut(item.sub ? `${item.artist} · ${item.sub}` : item.artist, 70);
-  return new ImageResponse(
-    frame(
-      <>
-        {brand}
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 30 }}>
-          <div style={{ display: "flex", position: "relative" }}>
-            <img src={big(item.cover)} width={700} height={700} style={{ borderRadius: 26, boxShadow: "0 30px 80px rgba(0,0,0,.5)" }} alt="" />
-            {rank > 0 && (
-              <div
-                style={{
-                  position: "absolute",
-                  top: -36,
-                  left: -36,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: 140,
-                  height: 140,
-                  borderRadius: 999,
-                  background: "#FFFFFF",
-                  color: "#123326",
-                  fontSize: 66,
-                  fontWeight: 800,
-                }}
-              >
-                {`#${rank}`}
-              </div>
-            )}
-          </div>
-          <div style={{ fontSize: 62, fontWeight: 800, textAlign: "center", lineHeight: 1.1 }}>{title}</div>
-          <div style={{ fontSize: 40, color: "#D8F3E6", textAlign: "center" }}>{sub}</div>
+  const sub = cut(kind === "artiste" ? "" : item.sub ? `${item.artist} · ${item.sub}` : item.artist, 70);
+  const note = "Note-le sur Pépite · lien en bio";
+  return ogImage(
+    <Frame>
+      <OgBrand size={62} />
+      <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+        <div style={{ display: "flex", position: "relative", width: 720, height: 720 }}>
+          <img src={big(item.cover)} width={720} height={720} style={{ objectFit: "cover" }} alt="" />
+          {rank > 0 ? (
+            <div
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 150,
+                height: 150,
+                background: OG.green,
+                color: OG.ink,
+                ...display(112),
+              }}
+            >
+              {`${rank}`}
+            </div>
+          ) : null}
         </div>
-        <div style={{ fontSize: 34, color: "#D8F3E6" }}>Note-le sur Pépite · lien en bio</div>
-      </>,
-    ),
-    await options(`Pépite#${rank}${title}${sub}Note-le sur Pépite · lien en bio`),
+        <div style={display(titleSize(title, 820, [124, 88, 66]))}>{title}</div>
+        {sub ? <div style={{ fontSize: 40, lineHeight: 1.2, color: OG.soft }}>{sub}</div> : null}
+      </div>
+      <div style={{ fontSize: 34, color: OG.green }}>{note}</div>
+    </Frame>,
+    SIZE,
+    { display: `${title}0123456789`, body: `${sub}${note}` },
   );
 }
