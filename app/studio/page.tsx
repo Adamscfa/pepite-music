@@ -257,7 +257,7 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
       ) : (
         <p className="small">
           Choisis un thème, puis enregistre les images et poste-les ensemble en <b>carrousel photo</b> sur TikTok,
-          avec le texte ci-dessous. Mets le lien de Pépite dans ta bio : les liens ne sont pas cliquables dans les
+          avec le texte ci-dessous. Mets le lien de Pépite Music dans ta bio : les liens ne sont pas cliquables dans les
           publications.
         </p>
       )}

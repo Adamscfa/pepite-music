@@ -32,6 +32,10 @@ export const menuReview = (r: Review): MenuReview => ({
   profile: r.profile,
 });
 
+// Au-delà, l'avis est coupé à 3 lignes avec « Voir plus » ; en dessous, il s'affiche en entier.
+const LONG_REVIEW = 180;
+const isLong = (body: string) => body.length > LONG_REVIEW || body.split("\n").length > 3;
+
 // Carte éditoriale du fil : auteur, pochette, contexte musical, avis et actions.
 export default async function ReviewCard({
   review,
@@ -94,11 +98,14 @@ export default async function ReviewCard({
             locale={locale}
             title={review.track_title ?? review.album_title}
           />
-          {review.body && (
-            <details className="post-caption">
-              <summary>{review.body}</summary>
-            </details>
-          )}
+          {review.body &&
+            (isLong(review.body) ? (
+              <details className="post-caption">
+                <summary>{review.body}</summary>
+              </details>
+            ) : (
+              <p className="post-caption-short">{review.body}</p>
+            ))}
         </div>
       </div>
 

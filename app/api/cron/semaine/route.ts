@@ -32,7 +32,7 @@ export async function GET(request: Request) {
           url: `/album/${winner.album_id}`,
         }
       : {
-          title: "💎 Nouvelle semaine sur Pépite",
+          title: "💎 Nouvelle semaine sur Pépite Music",
           body: "Le vote pour la Pépite de la semaine est ouvert : choisis ton album depuis sa page.",
           url: "/",
         };

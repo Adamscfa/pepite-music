@@ -2,10 +2,10 @@ import { OG, OgBrand, ogImage, ogSize, siteLabel } from "@/lib/og";
 
 export const size = ogSize;
 export const contentType = "image/png";
-export const alt = "Pépite : note et critique les albums que tu écoutes";
+export const alt = "Pépite Music : la musique ivoirienne, notée par ceux qui l’écoutent";
 
-const TITLE = "T’écoutes quoi en ce moment ?";
-const TEXT = "Note tes albums et tes titres, et lis ce que les autres en pensent.";
+const TITLE = "La musique ivoirienne, notée par ceux qui l’écoutent";
+const TEXT = "Coupé-décalé, zouglou, rap ivoire : donne ta note et lis celles des autres.";
 
 export default async function Image() {
   return ogImage(
@@ -15,7 +15,7 @@ export default async function Image() {
         <div style={{ fontSize: 28, color: OG.soft }}>{siteLabel}</div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flex: 1, gap: 26, padding: "0 64px" }}>
-        <div style={{ fontFamily: "Display", fontWeight: 800, fontSize: 142, lineHeight: 0.95, maxWidth: 900 }}>{TITLE}</div>
+        <div style={{ fontFamily: "Display", fontWeight: 800, fontSize: 106, lineHeight: 0.95, maxWidth: 1072 }}>{TITLE}</div>
         <div style={{ fontSize: 34 }}>{TEXT}</div>
       </div>
     </div>,

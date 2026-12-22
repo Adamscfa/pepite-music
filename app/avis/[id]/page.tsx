@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/avis/[id]">): Pro
   const review = await loadReview(params);
   const name = review.track_title ?? review.album_title;
   const title = `${review.profile.display_name} a noté ${name} ${"★".repeat(review.rating)}`;
-  const description = review.body ? review.body.slice(0, 160) : `${name} de ${review.artist_name}, noté sur Pépite.`;
+  const description = review.body ? review.body.slice(0, 160) : `${name} de ${review.artist_name}, noté sur Pépite Music.`;
   return {
     title,
     description,
@@ -67,7 +67,7 @@ export default async function ReviewPage({ params }: PageProps<"/avis/[id]">) {
                         .join(" · ")}
                     </small>
                     <span className="more-stats">
-                      <span title="Avis sur Pépite">★ {more.counts.get(a.id) ?? 0} avis</span>
+                      <span title="Avis sur Pépite Music">★ {more.counts.get(a.id) ?? 0} avis</span>
                     </span>
                   </span>
                 </Link>

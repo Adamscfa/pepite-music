@@ -21,8 +21,17 @@ import { sharpImage } from "@/lib/images";
 import { getLocale } from "@/lib/server-locale";
 import { t, type Locale } from "@/lib/i18n";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+export async function generateMetadata({ searchParams }: PageProps<"/explorer">): Promise<Metadata> {
+  const [{ scene: rawScene }, locale] = await Promise.all([searchParams, getLocale()]);
+  // Chaque scène d'ici (coupé-décalé, zouglou…) a son propre titre dans Google.
+  const scene = LOCAL_SCENES.find((s) => s.slug === rawScene);
+  if (scene) {
+    return {
+      title: scene.name,
+      description: t(locale, "sceneSeoDescription").replace("{scene}", scene.name),
+      alternates: { canonical: `/explorer?scene=${scene.slug}` },
+    };
+  }
   return {
     title: t(locale, "explore"),
     description: t(locale, "exploreDescription"),

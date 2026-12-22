@@ -3,13 +3,13 @@ import { cut, OgCard, OgHeart, ogCardSize, ogImage, OgStars } from "@/lib/og";
 
 export const size = ogCardSize;
 export const contentType = "image/png";
-export const alt = "Un avis sur Pépite";
+export const alt = "Un avis sur Pépite Music";
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const review = await getReview(Number((await params).id));
   if (!review) {
     const title = "Avis introuvable";
-    const subtitle = "Note et critique tes albums sur Pépite";
+    const subtitle = "Note et critique tes albums sur Pépite Music";
     return ogImage(<OgCard title={title} subtitle={subtitle} />, size, { display: title, body: subtitle });
   }
 

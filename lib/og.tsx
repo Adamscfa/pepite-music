@@ -55,7 +55,7 @@ export async function ogImage(
   { display, body }: { display: string; body: string },
 ) {
   const [title, text] = await Promise.all([
-    loadFont("Sofia Sans Condensed", 800, `${display}Pépite`),
+    loadFont("Sofia Sans Condensed", 800, `${display}Pépite Music`),
     body ? loadFont("Sofia Sans", 500, body) : null,
   ]);
   const fonts = [
@@ -95,7 +95,7 @@ export function OgBrand({ size = 44 }: { size?: number }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: Math.round(size / 3), fontFamily: "Display", fontWeight: 800, fontSize: size, lineHeight: 1, color: "#FFFFFF" }}>
       <img src={logoMarkDataUri} width={Math.round(size * 1.45)} height={size} alt="" />
-      Pépite
+      Pépite Music
     </div>
   );
 }
@@ -162,7 +162,7 @@ export async function ratedOgImage({
   const title = cut(fullTitle, 70);
   const subtitle = cut(fullSubtitle, 70);
   const { average, label, count } = ratings;
-  const note = count ? `${count} avis sur Pépite` : "Sois le premier à le noter sur Pépite";
+  const note = count ? `${count} avis sur Pépite Music` : "Sois le premier à le noter sur Pépite Music";
   return ogImage(
     <OgCard cover={cover} title={title} subtitle={subtitle}>
       {count > 0 ? (

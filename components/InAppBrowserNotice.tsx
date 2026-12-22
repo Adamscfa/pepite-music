@@ -7,19 +7,19 @@ type BrowserNotice = { platform: "android" | "ios"; openUrl: string };
 
 const COPY: Record<Locale, { android: string; ios: string; open: string; close: string }> = {
   fr: {
-    android: "Pour te connecter plus facilement, ouvre Pépite dans Chrome.",
+    android: "Pour te connecter plus facilement, ouvre Pépite Music dans Chrome.",
     ios: "Pour une meilleure expérience et te connecter facilement, appuie sur ••• en haut à droite, puis sur « Ouvrir dans le navigateur ».",
     open: "Ouvrir dans Chrome",
     close: "Fermer le message",
   },
   en: {
-    android: "For an easier sign-in, open Pépite in Chrome.",
+    android: "For an easier sign-in, open Pépite Music in Chrome.",
     ios: "For a better experience and easier sign-in, tap ••• in the top right, then “Open in browser”.",
     open: "Open in Chrome",
     close: "Dismiss message",
   },
   es: {
-    android: "Para iniciar sesión más fácilmente, abre Pépite en Chrome.",
+    android: "Para iniciar sesión más fácilmente, abre Pépite Music en Chrome.",
     ios: "Para disfrutar de una mejor experiencia e iniciar sesión fácilmente, toca ••• arriba a la derecha y luego «Abrir en el navegador».",
     open: "Abrir en Chrome",
     close: "Cerrar mensaje",

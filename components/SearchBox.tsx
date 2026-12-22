@@ -73,8 +73,15 @@ export default function SearchBox({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div className="search" ref={box}>
+    <div className={open ? "search open" : "search"} ref={box}>
+      {/* Téléphone : la recherche occupe tout l'écran, cette flèche la referme. */}
+      <button type="button" className="search-back" aria-label={t(locale, "closeSearch")} onClick={close}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M19 12H5m6-6-6 6 6 6" />
+        </svg>
+      </button>
       <svg
+        className="search-icon"
         width="16"
         height="16"
         viewBox="0 0 24 24"
@@ -100,6 +107,7 @@ export default function SearchBox({ locale }: { locale: Locale }) {
           setOpen(true);
         }}
         onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
         onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
       />
       {query.length > 0 && (

@@ -5,7 +5,7 @@ import { ogCardSize, ratedOgImage } from "@/lib/og";
 
 export const size = ogCardSize;
 export const contentType = "image/png";
-export const alt = "Un titre sur Pépite";
+export const alt = "Un titre sur Pépite Music";
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const id = Number((await params).id);

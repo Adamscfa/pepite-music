@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Conditions d'utilisation",
-  description: "Les règles de Pépite, simplement.",
+  description: "Les règles de Pépite Music, simplement.",
 };
 
 const UPDATED = "1er novembre 2026";
@@ -15,7 +15,7 @@ export default function TermsPage() {
       <div className="eyebrow">Mise à jour le {UPDATED}</div>
       <h1>Conditions d&apos;utilisation</h1>
       <p className="legal-lead">
-        Pépite sert à noter, critiquer et partager la musique que tu écoutes. En créant un compte, tu acceptes ces
+        Pépite Music sert à noter, critiquer et partager la musique que tu écoutes. En créant un compte, tu acceptes ces
         règles.
       </p>
 
@@ -28,7 +28,7 @@ export default function TermsPage() {
 
       <h2>Ce que tu publies</h2>
       <p>
-        Tes avis, commentaires et listes restent à toi. En les publiant, tu autorises Pépite à les afficher sur le site
+        Tes avis, commentaires et listes restent à toi. En les publiant, tu autorises Pépite Music à les afficher sur le site
         et dans les images de partage, tant qu&apos;ils sont en ligne. Tu peux les supprimer quand tu veux.
       </p>
 
@@ -41,18 +41,18 @@ export default function TermsPage() {
       </ul>
       <p>
         Chacun peut signaler un avis ou bloquer un membre. Un avis signalé plusieurs fois est masqué en attendant
-        d&apos;être vérifié. Pépite peut retirer un contenu ou suspendre un compte qui ne respecte pas ces règles.
+        d&apos;être vérifié. Pépite Music peut retirer un contenu ou suspendre un compte qui ne respecte pas ces règles.
       </p>
 
       <h2>La musique</h2>
       <p>
-        Les pochettes, titres et extraits viennent de Deezer et appartiennent à leurs ayants droit. Pépite ne diffuse
+        Les pochettes, titres et extraits viennent de Deezer et appartiennent à leurs ayants droit. Pépite Music ne diffuse
         que des extraits de 30 secondes, et renvoie vers Deezer, Spotify ou YouTube pour écouter en entier.
       </p>
 
       <h2>Le service</h2>
       <p>
-        Pépite est gratuit et fourni tel quel : on fait de notre mieux pour qu&apos;il marche, sans pouvoir garantir
+        Pépite Music est gratuit et fourni tel quel : on fait de notre mieux pour qu&apos;il marche, sans pouvoir garantir
         qu&apos;il n&apos;y aura jamais de panne. Ces conditions peuvent évoluer ; la date de mise à jour est indiquée
         en haut de la page.
       </p>

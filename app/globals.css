@@ -1435,7 +1435,6 @@ body:has(.auth) .top-word {
   color: var(--ink);
   font-size: 22px;
 }
-body:has(.auth) .auth-brand-suffix { display: inline; }
 body:has(.auth) .top .search,
 body:has(.auth) .top-actions {
   display: none !important;
@@ -2683,4 +2682,49 @@ a:hover > .cover, .tile:hover .cover, a:hover > .tile-cover .cover { box-shadow:
   .post-dialog-in { padding-bottom: max(22px, env(safe-area-inset-bottom)); }
   .post-dialog-actions .btn { flex: 1; }
   .post-toast { bottom: calc(82px + env(safe-area-inset-bottom)); }
+}
+
+/* =====================================================================
+   Bandeau d'accueil : le texte et les pochettes se partagent la largeur du
+   bandeau lui-même (et non de l'écran), donc le titre ne passe jamais dessus.
+   ===================================================================== */
+.hero { container-type: inline-size; }
+@media (min-width: 761px) {
+  .hero { min-height: 340px; }
+  .hero-text, .hero:not(:has(.hero-art img)) .hero-text { max-width: 56cqi; }
+  .hero-art { width: 38cqi; }
+  .hero h1 { font-size: clamp(34px, 7.4cqi, 58px) !important; line-height: .98; }
+}
+@media (max-width: 760px) {
+  .hero h1 { font-size: clamp(34px, 10.5vw, 44px) !important; }
+}
+
+/* Avis court : affiché en entier, sans « Voir plus » */
+.post-text .post-caption-short { max-width: 62ch; margin-top: 3px; font-size: 17px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; color: color-mix(in srgb, var(--ink) 88%, var(--muted)); }
+
+/* Nom complet dans la barre latérale */
+.side-logo { gap: 12px; }
+.side-logo span { font-size: 30px; white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 1000px) {
+  .side-logo { gap: 9px; }
+  .side-logo img { width: 46px; height: auto; }
+  .side-logo span { font-size: 25px; }
+}
+
+/* Recherche sur téléphone : une icône, qui s'ouvre en plein écran */
+.search-back { display: none; }
+@media (max-width: 760px) {
+  /* Membre connecté : le thème est déjà dans le menu du compte. */
+  .top:not(.guest) .mobile-theme { display: none; }
+  .top .search:not(.open) { flex: 0 0 44px; margin-left: auto; }
+  .top .search:not(.open) input { width: 44px; padding: 0; border-radius: 50%; color: transparent; caret-color: transparent; cursor: pointer; }
+  .top .search:not(.open) input::placeholder { color: transparent; }
+  .top .search:not(.open) .search-clear { display: none; }
+  .top .search.open { position: fixed; inset: 0; z-index: 60; padding: 10px 12px; background: var(--bg); }
+  .top .search.open input { padding: 8px 44px 8px 52px; }
+  .top .search.open .search-icon { display: none; }
+  .top .search.open .search-back { position: absolute; top: 10px; left: 12px; z-index: 1; display: grid; place-items: center; width: 48px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); }
+  .top .search.open .search-clear { top: 32px; right: 18px; }
+  .top .search.open .search-categories { top: 66px; left: 12px; right: 12px; width: auto; }
+  .top .search.open .results { top: 122px; bottom: 0; left: 0; right: 0; width: auto; max-height: none; padding: 0 12px calc(96px + env(safe-area-inset-bottom)); border: 0; border-radius: 0; box-shadow: none; background: var(--bg); }
 }

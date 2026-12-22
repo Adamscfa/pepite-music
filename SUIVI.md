@@ -650,6 +650,21 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
 
+131. Accueil léger et finitions (22 décembre 2026, branche
+    `fix/accueil-leger-et-finitions`, aucun SQL) :
+    - l'affiche de partage n'est chargée qu'à l'ouverture de « Partager »
+      (avant : 15 affiches, environ 24 Mo, à chaque visite de l'accueil) ;
+    - bandeau d'accueil : le titre ne passe plus sur les pochettes, et nouvelle
+      promesse « La musique ivoirienne, notée par ceux qui l'écoutent » ;
+    - le site s'appelle « Pépite Music » partout (sauf « Pépite de la semaine »,
+      l'appli Android et les modèles d'e-mails, pas encore changés) ;
+    - Google : titre et description de l'accueil, titres des scènes d'Explorer,
+      albums et artistes des classements dans le plan du site ; une panne de
+      Deezer n'affiche plus une fausse page « introuvable » (`findOrFail`) ;
+    - téléphone : la recherche est une icône qui s'ouvre en plein écran ;
+    - « Voir plus » seulement sur les avis longs, cases de favoris vides masquées
+      sur le profil des autres, photo d'artiste même quand Deezer est saturé.
+
 ## Base de données Supabase
 
 Les fichiers du dossier `supabase/` se collent un par un dans
@@ -937,6 +952,10 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] Deezer : demander un accord (conditions du 27 octobre 2026 : accès sur approbation, usage
   non commercial). Mis de côté pour l'instant.
 - [ ] Passer aussi les couleurs de lancement de l'appli Android au noir et vert.
+
+- [ ] Après la mise en ligne de `fix/accueil-leger-et-finitions` : essayer le partage d'une affiche
+  et la recherche sur un vrai téléphone, puis renvoyer `sitemap.xml` dans Google Search Console
+- [ ] Passer l'appli Android et les modèles d'e-mails Supabase au nom « Pépite Music »
 
 ## Idées mises de côté
 

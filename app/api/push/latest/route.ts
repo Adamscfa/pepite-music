@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 // renvoie le texte de la dernière nouveauté non lue (notification ou message).
 export async function GET() {
   const me = await getCurrentProfile();
-  const fallback = { title: "Pépite", body: "Du nouveau t'attend sur Pépite.", url: "/" };
+  const fallback = { title: "Pépite Music", body: "Du nouveau t'attend sur Pépite Music.", url: "/" };
   if (!me) return Response.json(fallback);
 
   const supabase = await createClient();
@@ -48,7 +48,7 @@ export async function GET() {
   }
   if (notif) {
     const { text, href } = describe(notif);
-    return Response.json({ title: "Pépite", body: `${notif.actor.display_name} ${text}`, url: href, tag: `notif-${notif.id}` });
+    return Response.json({ title: "Pépite Music", body: `${notif.actor.display_name} ${text}`, url: href, tag: `notif-${notif.id}` });
   }
   return Response.json(fallback);
 }

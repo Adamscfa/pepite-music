@@ -305,7 +305,7 @@ export async function GET(request: Request) {
   const rank = Number(q.get("n")) || 0;
   const title = cut(item.title, 60);
   const sub = cut(kind === "artiste" ? "" : item.sub ? `${item.artist} · ${item.sub}` : item.artist, 70);
-  const note = "Note-le sur Pépite · lien en bio";
+  const note = "Note-le sur Pépite Music · lien en bio";
   return ogImage(
     <Frame>
       <OgBrand size={62} />

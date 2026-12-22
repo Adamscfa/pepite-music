@@ -16,7 +16,7 @@ async function loadInviter(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const inviter = await loadInviter(params);
-  const title = `${inviter.display_name} t'invite sur Pépite`;
+  const title = `${inviter.display_name} t'invite sur Pépite Music`;
   const description = "Note et partage la musique que tu écoutes, et découvre ce que tes amis écoutent.";
   return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description } };
 }
@@ -34,7 +34,7 @@ export default async function InvitePage({ params }: Props) {
       <div className="eyebrow">Invitation</div>
       <h1>{inviter.display_name} t&apos;invite sur Pépite</h1>
       <p>
-        Pépite, c&apos;est ton carnet de musique : note les albums et les titres que tu écoutes, écris ce que tu en
+        Pépite Music, c&apos;est ton carnet de musique : note les albums et les titres que tu écoutes, écris ce que tu en
         penses, et découvre ce que tes amis écoutent. Gratuit, sans pub.
       </p>
       {covers.length > 0 && (

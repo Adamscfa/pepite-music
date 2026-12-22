@@ -11,13 +11,13 @@ import Icon from "./Icon";
 export default function InviteCard({ username, displayName, invited }: { username: string; displayName: string; invited: Author[] }) {
   const [copied, setCopied] = useState(false);
   const link = () => new URL(`/invite/${username}`, window.location.origin).href;
-  const text = `Rejoins-moi sur Pépite 🎧 On y note et partage les albums qu'on écoute. Voici mon invitation :`;
+  const text = `Rejoins-moi sur Pépite Music 🎧 On y note et partage les albums qu'on écoute. Voici mon invitation :`;
 
   return (
     <section className="box invite-card" id="inviter">
       <h2 className="section-title">Invite tes amis</h2>
       <p className="small">
-        Avec ton lien, tes amis arrivent directement sur une page « {displayName} t&apos;invite sur Pépite », et vous
+        Avec ton lien, tes amis arrivent directement sur une page « {displayName} t&apos;invite sur Pépite Music », et vous
         êtes abonnés l&apos;un à l&apos;autre dès leur inscription.
       </p>
       <div className="invite-link">
@@ -39,7 +39,7 @@ export default function InviteCard({ username, displayName, invited }: { usernam
           onClick={async () => {
             const url = link();
             if (navigator.share) {
-              await navigator.share({ title: "Pépite", text, url }).catch(() => {});
+              await navigator.share({ title: "Pépite Music", text, url }).catch(() => {});
             } else {
               window.open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`, "_blank", "noopener");
             }
@@ -50,8 +50,8 @@ export default function InviteCard({ username, displayName, invited }: { usernam
       </div>
       <p className="invite-count">
         {invited.length === 0
-          ? "Personne n'a encore rejoint Pépite grâce à toi. À toi de jouer !"
-          : `${invited.length} personne${invited.length > 1 ? "s ont" : " a"} rejoint Pépite grâce à toi 🎉`}
+          ? "Personne n'a encore rejoint Pépite Music grâce à toi. À toi de jouer !"
+          : `${invited.length} personne${invited.length > 1 ? "s ont" : " a"} rejoint Pépite Music grâce à toi 🎉`}
       </p>
       {invited.length > 0 && (
         <div className="invite-people">
