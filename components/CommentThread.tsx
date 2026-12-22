@@ -144,78 +144,84 @@ function CommentItem({ comment: c, depth, ctx }: { comment: Comment; depth: numb
         <Avatar user={c.profile} />
       </Link>
       <div className="comment-main">
-        <div className="comment-head">
-          <Link href={`/profil/${c.profile.username}`} className="link-under">
-            <b>{c.profile.display_name}</b>
-          </Link>
-          <DemoBadge show={c.profile.is_demo} />
-          {c.user_id === ctx.authorId && <span className="comment-author-badge">{t(ctx.locale, "reviewAuthor")}</span>}
-          <span>{timeAgo(c.created_at, ctx.locale)}</span>
-          {ctx.meId === c.user_id && (
-            <details className="comment-more">
-              <summary aria-label={t(ctx.locale, "moreActions")}>
-                <Icon name="dots" size={18} />
-              </summary>
-              <form action={deleteComment} className="comment-pop">
-                <input type="hidden" name="comment_id" value={c.id} />
-                <button type="submit">{t(ctx.locale, "deleteComment")}</button>
-              </form>
-            </details>
-          )}
-        </div>
-        <p className="comment-body">
-          <MentionText text={c.body} />
-        </p>
-        <div className="comment-actions">
-          <CommentLike comment={c} canLike={Boolean(ctx.me)} locale={ctx.locale} />
-          {ctx.me && (
-            <button
-              type="button"
-              className="text-btn"
-              aria-expanded={ctx.replying === c.id}
-              onClick={() => ctx.setReplying(ctx.replying === c.id ? null : c.id)}
-            >
-              {t(ctx.locale, "replyLabel")}
-            </button>
-          )}
-        </div>
+        <div className="comment-content-row">
+          <div className="comment-copy">
+            <div className="comment-head">
+              <Link href={`/profil/${c.profile.username}`} className="link-under">
+                <b>{c.profile.display_name}</b>
+              </Link>
+              <DemoBadge show={c.profile.is_demo} />
+              {c.user_id === ctx.authorId && <span className="comment-author-badge">{t(ctx.locale, "reviewAuthor")}</span>}
+              <span>{timeAgo(c.created_at, ctx.locale)}</span>
+              {ctx.meId === c.user_id && (
+                <details className="comment-more">
+                  <summary aria-label={t(ctx.locale, "moreActions")}>
+                    <Icon name="dots" size={18} />
+                  </summary>
+                  <form action={deleteComment} className="comment-pop">
+                    <input type="hidden" name="comment_id" value={c.id} />
+                    <button type="submit">{t(ctx.locale, "deleteComment")}</button>
+                  </form>
+                </details>
+              )}
+            </div>
+            <p className="comment-body">
+              <MentionText text={c.body} />
+            </p>
+            <div className="comment-actions">
+              {ctx.me && (
+                <button
+                  type="button"
+                  className="text-btn"
+                  aria-expanded={ctx.replying === c.id}
+                  onClick={() => ctx.setReplying(ctx.replying === c.id ? null : c.id)}
+                >
+                  {t(ctx.locale, "replyLabel")}
+                </button>
+              )}
+            </div>
 
-        {ctx.replying === c.id && (
-          <div className="reply-form">
-            <CommentForm
-              reviewId={ctx.reviewId}
-              parentId={c.id}
-              me={ctx.me}
-              placeholder={t(ctx.locale, "replyPlaceholder").replace("{name}", c.profile.display_name)}
-              autoFocus
-              onDone={() => {
-                ctx.setReplying(null);
-                setOpen(true);
-              }}
-            />
-          </div>
-        )}
-
-        {replies.length > 0 && (
-          <>
-            <button type="button" className="toggle-replies" aria-expanded={open} onClick={() => setOpen(!open)}>
-              <Icon name="chevron" size={16} />
-              {open
-                ? t(ctx.locale, "hideReplies")
-                : (total === 1 ? t(ctx.locale, "showOneReply") : t(ctx.locale, "showManyReplies")).replace(
-                    "{count}",
-                    String(total),
-                  )}
-            </button>
-            {open && (
-              <ul className={depth + 1 < MAX_INDENT ? "comments replies" : "comments replies flat"}>
-                {replies.map((r) => (
-                  <CommentItem key={r.id} comment={r} depth={depth + 1} ctx={ctx} />
-                ))}
-              </ul>
+            {ctx.replying === c.id && (
+              <div className="reply-form">
+                <CommentForm
+                  reviewId={ctx.reviewId}
+                  parentId={c.id}
+                  me={ctx.me}
+                  placeholder={t(ctx.locale, "replyPlaceholder").replace("{name}", c.profile.display_name)}
+                  autoFocus
+                  onDone={() => {
+                    ctx.setReplying(null);
+                    setOpen(true);
+                  }}
+                />
+              </div>
             )}
-          </>
-        )}
+
+            {replies.length > 0 && (
+              <>
+                <button type="button" className="toggle-replies" aria-expanded={open} onClick={() => setOpen(!open)}>
+                  <Icon name="chevron" size={16} />
+                  {open
+                    ? t(ctx.locale, "hideReplies")
+                    : (total === 1 ? t(ctx.locale, "showOneReply") : t(ctx.locale, "showManyReplies")).replace(
+                        "{count}",
+                        String(total),
+                      )}
+                </button>
+                {open && (
+                  <ul className={depth + 1 < MAX_INDENT ? "comments replies" : "comments replies flat"}>
+                    {replies.map((r) => (
+                      <CommentItem key={r.id} comment={r} depth={depth + 1} ctx={ctx} />
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
+          </div>
+          <div className="comment-like-slot">
+            <CommentLike comment={c} canLike={Boolean(ctx.me)} locale={ctx.locale} />
+          </div>
+        </div>
       </div>
     </li>
   );
