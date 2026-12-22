@@ -583,6 +583,9 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 120. Cadre des photos du fil resserré (22 décembre 2026) : supprimer le cadre
      vertical autour des pochettes carrées sur téléphone et réduire l'espace avant
      l'image; l'affiche remplit désormais sa largeur sans vide intérieur. Aucun SQL.
+121. Barre de commentaire remontée sur téléphone (22 décembre 2026) : réserver
+     une zone inférieure suffisante sous le champ et le bouton d'envoi pour qu'ils
+     restent visibles au-dessus de la barre système. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -632,6 +635,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (visuel) | Neutraliser le fond dégradé du cadre vertical des pochettes dans le fil | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Afficher les images des publications de bord à bord | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Réduire l'espace autour des images carrées du fil et supprimer leur cadre vertical | Aucun SQL à exécuter |
+| Aucun (interface mobile) | Garder le champ et l'envoi du commentaire au-dessus de la barre système | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Conversation façon WhatsApp : en-tête, fil défilant et saisie au-dessus du clavier | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Espacement de défilement pour éviter que la saisie masque la fin du fil | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Caler la conversation sur le clavier uniquement quand il est ouvert | Aucun SQL à exécuter |
@@ -762,6 +766,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Neutraliser le fond vert visible autour des pochettes du fil (aucun SQL)
 - [x] Afficher les pochettes des publications sur toute la largeur de l'écran mobile (aucun SQL)
 - [x] Réduire l'espace autour des images du fil sur téléphone (aucun SQL)
+- [x] Garder la barre de saisie des commentaires visible au-dessus de la barre système (aucun SQL)
 - [x] Afficher correctement les options de partage sur téléphone (aucun SQL)
 - [x] Intégrer l'affiche d'un avis dans « Partager » et retirer le bouton story séparé (aucun SQL)
 - [x] Garder le pouce « J’aime », présenter les actions d'avis façon Facebook et retirer l'icône de repartage (aucun SQL)
