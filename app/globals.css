@@ -673,6 +673,7 @@ main { grid-column: 2; width: 100%; max-width: 1240px; margin: 0 auto; padding: 
 .publication-menu-error { grid-column: 1 / -1; margin: 4px 6px; }
 .post-body { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: start; }
 .post-cover .cover { border-radius: 10px; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.post-body .post-cover { background: var(--surface); }
 .post-text { display: grid; gap: 6px; justify-items: start; min-width: 0; padding-top: 4px; }
 .kind { background: var(--gold-soft); color: var(--gold); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
 .post-text h3 { font-size: 26px; }
