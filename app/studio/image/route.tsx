@@ -167,38 +167,82 @@ export async function GET(request: Request) {
       ...(bold ? [{ name: "Inter", data: bold, weight: 800 as const, style: "normal" as const }] : []),
       ...(medium ? [{ name: "Inter", data: medium, weight: 500 as const, style: "normal" as const }] : []),
     ];
-    const column = (from: number, to: number) => (
-      <div style={{ display: "flex", flexDirection: "column", width: 462, gap: 22 }}>
+    const favoriteCards = (from: number, to: number, centered = false) => (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: centered ? "center" : "space-between",
+          width: "100%",
+          gap: 20,
+          marginTop: from ? 18 : 0,
+        }}
+      >
         {tracks.slice(from, to).map((track, offset) => {
           const index = from + offset;
           return (
-            <div key={track.id} style={{ display: "flex", alignItems: "center", height: 158 }}>
+            <div
+              key={track.id}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                width: 300,
+                height: 414,
+                padding: 16,
+                backgroundColor: "#181818",
+                borderRadius: 16,
+              }}
+            >
+              <div style={{ position: "relative", display: "flex", width: 268, height: 268 }}>
+                <img
+                  src={big(track.cover, 500)}
+                  width={268}
+                  height={268}
+                  style={{ objectFit: "cover", borderRadius: 10 }}
+                  alt=""
+                />
+                <div
+                  style={{
+                    position: "absolute",
+                    top: 12,
+                    left: 12,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: 42,
+                    height: 42,
+                    borderRadius: 24,
+                    backgroundColor: "#1ED760",
+                    color: "#101010",
+                    fontSize: 23,
+                    fontWeight: 800,
+                  }}
+                >
+                  {index + 1}
+                </div>
+              </div>
               <div
                 style={{
                   display: "flex",
-                  alignSelf: "flex-start",
-                  width: 52,
-                  fontSize: 34,
+                  marginTop: 16,
+                  fontSize: 27,
+                  lineHeight: 1.16,
+                  height: 64,
                   fontWeight: 800,
-                  lineHeight: 1,
+                  overflow: "hidden",
                 }}
               >
-                {index + 1}.
+                {cut(track.title, 38)}
               </div>
-              <img
-                src={big(track.cover, 500)}
-                width={158}
-                height={158}
-                style={{ objectFit: "cover", borderRadius: 6, boxShadow: "0 10px 24px rgba(0,0,0,.3)" }}
-                alt=""
-              />
-              <div style={{ display: "flex", flexDirection: "column", width: 234, marginLeft: 18, gap: 6 }}>
-                <div style={{ display: "flex", fontSize: 27, fontWeight: 800, lineHeight: 1.15 }}>
-                  {cut(track.title, 28)}
-                </div>
-                <div style={{ display: "flex", fontSize: 20, color: "rgba(255,255,255,.82)", lineHeight: 1.2 }}>
-                  {cut(track.artist, 30)}
-                </div>
+              <div
+                style={{
+                  display: "flex",
+                  marginTop: 4,
+                  color: "#B3B3B3",
+                  fontSize: 20,
+                  lineHeight: 1.2,
+                }}
+              >
+                {cut(track.artist, 34)}
               </div>
             </div>
           );
@@ -214,37 +258,49 @@ export async function GET(request: Request) {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: "58px 60px 40px",
-          backgroundImage: "linear-gradient(160deg, #E96A19 0%, #D9590B 58%, #B64707 100%)",
+          padding: "48px 50px 38px",
+          backgroundColor: "#121212",
           color: "#FFFFFF",
           fontFamily: "Inter",
           fontWeight: 500,
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", width: 960, height: 1252 }}>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%" }}>
-            <div style={{ display: "flex", fontSize: 72, lineHeight: 1, fontWeight: 800, textAlign: "center" }}>
+        <div style={{ display: "flex", flexDirection: "column", width: 980, height: 1264 }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", width: "100%" }}>
+            <div
+              style={{
+                display: "flex",
+                color: "#1ED760",
+                fontSize: 22,
+                lineHeight: 1,
+                fontWeight: 800,
+                letterSpacing: 3,
+              }}
+            >
+              {locale === "fr" ? "LES PLUS ÉCOUTÉS" : locale === "es" ? "LOS MÁS ESCUCHADOS" : "MOST PLAYED"}
+            </div>
+            <div style={{ display: "flex", marginTop: 14, fontSize: 64, lineHeight: 1, fontWeight: 800 }}>
               {copy.first}
             </div>
             <div
               style={{
                 display: "flex",
-                justifyContent: "center",
-                gap: 12,
-                marginTop: 12,
-                fontSize: 52,
+                justifyContent: "flex-start",
+                gap: 10,
+                marginTop: 10,
+                fontSize: 46,
                 lineHeight: 1.05,
                 fontWeight: 800,
               }}
             >
               <span>{copy.prefix}</span>
-              <span>{title}</span>
+              <span style={{ color: "#1ED760" }}>{title}</span>
               <span>?</span>
             </div>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 54 }}>
-            {column(0, Math.ceil(tracks.length / 2))}
-            {column(Math.ceil(tracks.length / 2), tracks.length)}
+          <div style={{ display: "flex", flexDirection: "column", width: "100%", marginTop: 34 }}>
+            {favoriteCards(0, 3)}
+            {favoriteCards(3, tracks.length, tracks.length - 3 < 3)}
           </div>
           <div
             style={{
@@ -253,14 +309,16 @@ export async function GET(request: Request) {
               alignItems: "center",
               justifyContent: "flex-end",
               flexGrow: 1,
-              gap: 8,
+              gap: 10,
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 36, fontWeight: 800 }}>
-              <img src={logo} width={64} height={44} alt="" />
-              <div style={{ display: "flex" }}>Pépite</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 32, fontWeight: 800 }}>
+              <img src={logo} width={58} height={40} alt="" />
+              <div style={{ display: "flex" }}>
+                P<span style={{ color: "#1ED760" }}>é</span>pite
+              </div>
             </div>
-            <div style={{ display: "flex", fontSize: 22, color: "rgba(255,255,255,.85)" }}>{footer}</div>
+            <div style={{ display: "flex", fontSize: 20, color: "#B3B3B3" }}>{footer}</div>
           </div>
         </div>
       </div>,
