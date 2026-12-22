@@ -46,6 +46,7 @@ export default async function ReviewPage({ params }: PageProps<"/avis/[id]">) {
           comments={comments}
           me={me ? { username: me.username, display_name: me.display_name, avatar_url: me.avatar_url } : null}
           meId={me?.id ?? null}
+          closed={Boolean(review.comments_off)}
         />
       </div>
 

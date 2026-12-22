@@ -5,12 +5,11 @@ import { getLocale } from "@/lib/server-locale";
 import { t, type Locale } from "@/lib/i18n";
 import Avatar from "./Avatar";
 import Cover from "./Cover";
-import DeleteReviewButton from "./DeleteReviewButton";
 import DemoBadge from "./DemoBadge";
 import Icon from "./Icon";
 import LikeButton from "./LikeButton";
 import ReviewPreviewButton from "./ReviewPreviewButton";
-import ReportButton from "./ReportButton";
+import PostMenu, { type MenuReview } from "./PostMenu";
 import SaveReviewButton from "./SaveReviewButton";
 import ShareButton from "./ShareButton";
 import Stars from "./Stars";
@@ -19,6 +18,19 @@ import {
   ReviewCommentsPanel,
   ReviewCommentsToggle,
 } from "./ReviewCommentsDisclosure";
+
+// Ce que le menu « ⋯ » a besoin de savoir sur la publication.
+export const menuReview = (r: Review): MenuReview => ({
+  id: r.id,
+  user_id: r.user_id,
+  title: r.track_title ?? r.album_title,
+  rating: r.rating,
+  heart: r.heart,
+  body: r.body,
+  commentsOff: Boolean(r.comments_off),
+  following: r.following,
+  profile: r.profile,
+});
 
 // Carte éditoriale du fil : auteur, pochette, contexte musical, avis et actions.
 export default async function ReviewCard({
@@ -50,11 +62,7 @@ export default async function ReviewCard({
             </small>
           </span>
         </Link>
-        {me?.id === review.user_id ? (
-          <DeleteReviewButton reviewId={review.id} locale={locale} />
-        ) : me ? (
-          <ReportButton reviewId={review.id} locale={locale} />
-        ) : null}
+        <PostMenu review={menuReview(review)} meId={me?.id ?? null} locale={locale} />
       </header>
 
       <div className="post-body">
@@ -104,6 +112,7 @@ export default async function ReviewCard({
             authorId={review.user_id}
             me={me ? { username: me.username, display_name: me.display_name, avatar_url: me.avatar_url } : null}
             meId={me?.id ?? null}
+            closed={Boolean(review.comments_off)}
           />
         </ReviewCommentsDisclosure>
       ) : (

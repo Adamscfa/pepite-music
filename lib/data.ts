@@ -41,6 +41,10 @@ export type Review = {
   likes: number;
   liked: boolean;
   saved: boolean;
+  // Le membre connecté suit l'auteur.
+  following: boolean;
+  // Commentaires fermés par le propriétaire (fichier 20).
+  comments_off?: boolean;
   comments: number;
   reactions: Reaction[];
   // Les deux derniers commentaires, affichés sous l'avis dans le fil.
@@ -83,7 +87,7 @@ export type List = {
 // "*" plutôt qu'une liste de colonnes : la page marche même si une colonne manque encore.
 const REVIEW_FIELDS = "*, profile:profiles!reviews_user_id_fkey!inner(*)";
 
-type RawReview = Omit<Review, "likes" | "liked" | "saved" | "comments" | "reactions" | "profile" | "preview"> & {
+type RawReview = Omit<Review, "likes" | "liked" | "saved" | "following" | "comments" | "reactions" | "profile" | "preview"> & {
   profile: Profile;
   hidden?: boolean;
 };
@@ -169,7 +173,13 @@ async function withSocial(raw: RawReview[] | null): Promise<Review[]> {
     const { data } = await supabase.from("saved_reviews").select("review_id").eq("user_id", me.id).in("review_id", ids);
     return data ?? [];
   });
-  const [normalized, me, likes, comments, reactions, saved] = await Promise.all([
+  const followingPromise = mePromise.then(async (me) => {
+    if (!me) return [];
+    const authors = [...new Set(reviews.map((r) => r.user_id))];
+    const { data } = await supabase.from("follows").select("following_id").eq("follower_id", me.id).in("following_id", authors);
+    return data ?? [];
+  });
+  const [normalized, me, likes, comments, reactions, saved, following] = await Promise.all([
     normalizeSingleReviews(reviews),
     mePromise,
     supabase.from("review_likes").select("review_id, user_id").in("review_id", ids),
@@ -181,7 +191,9 @@ async function withSocial(raw: RawReview[] | null): Promise<Review[]> {
       .returns<RawComment[]>(),
     supabase.from("review_reactions").select("review_id, user_id, emoji").in("review_id", ids),
     savedPromise,
+    followingPromise,
   ]);
+  const followingIds = new Set(following.map((f) => f.following_id as string));
   const savedIds = new Set(saved.map((item) => item.review_id as number));
   const likesByReview = new Map<number, { review_id: number; user_id: string }[]>();
   for (const like of likes.data ?? []) {
@@ -229,6 +241,7 @@ async function withSocial(raw: RawReview[] | null): Promise<Review[]> {
       likes: reviewLikes.length,
       liked: Boolean(me && reviewLikes.some((l) => l.user_id === me.id)),
       saved: savedIds.has(r.id),
+      following: followingIds.has(r.user_id),
       comments: reviewComments.length,
       preview: preview.reverse().map((c) => toComment(c, [], me?.id)),
       reactions: EMOJIS.map((emoji) => {
