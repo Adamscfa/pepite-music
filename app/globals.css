@@ -1353,11 +1353,13 @@ main:has(.chat) { padding-top: 0; }
    ===================================================================== */
 @media (max-width: 760px) {
   /* Fil : la pochette en grand, en haut de l'avis, puis le texte dessous */
-  .post { padding: 14px 0 4px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-  .post-head, .post-text, .post-actions { margin-inline: 12px; }
-  .post-body { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .post-cover { display: block; width: calc(100% + 24px); max-width: none; margin-left: -12px; justify-self: start; border-radius: 0; background: transparent; }
-  .post-cover .cover.l { width: 100%; height: auto; border-radius: 0; aspect-ratio: 1; object-fit: cover; }
+  .feed .post { padding: 10px 0 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .feed .post-head { margin: 0 12px 8px; }
+  .feed .post-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .feed .post-body > .post-cover { display: block; width: calc(100% + 24px); max-width: none; height: auto; aspect-ratio: auto; margin-left: -12px; justify-self: start; border-radius: 0; background: transparent; }
+  .feed .post-body > .post-cover > .cover.l { display: block; width: 100%; height: auto; max-height: none; border-radius: 0; aspect-ratio: 1; object-fit: cover; }
+  .feed .post-text { gap: 3px; margin: 0 12px; padding: 8px 0 0; }
+  .feed .post-actions { margin: 10px 12px 0; }
   .post-text h3 { font-size: 21px; }
   .post-text .artist { font-size: 14px; }
   .post-text .stars { font-size: 18px; }
