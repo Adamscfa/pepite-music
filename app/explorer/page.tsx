@@ -106,6 +106,39 @@ async function Overview({ genres, locale }: { genres: Awaited<ReturnType<typeof 
         </Carousel>
       )}
 
+      {fresh.length > 0 && (
+        <section className="carousel discovery-artists">
+          <div className="eyebrow">{tx("newArtistsEyebrow")}</div>
+          <h2 className="section-title">{tx("newArtists")}</h2>
+          <p className="discovery-artists-intro">
+            {locale === "fr"
+              ? "Explore des artistes qui méritent une place dans tes prochaines écoutes."
+              : "Explore artists who deserve a place in your next listening sessions."}
+          </p>
+          <div className="carousel-track artists-row">
+            {fresh.map((a) => (
+              <Link key={a.id} href={`/artiste/${a.id}`} className="artist-tile">
+                <img {...sharpImage(a.picture, "120px")} alt="" className="cover round" loading="lazy" />
+                <span className="album-name">{a.name}</span>
+                <small className="small">{a.album}</small>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {trending.albums.length > 0 && (
+        <Carousel
+          eyebrow={`Deezer ${tx("chartLabel")} ${trending.label}`}
+          title={tx("trendingAlbums")}
+          more={{ href: "/classements", label: tx("chartsArrow") }}
+        >
+          {trending.albums.map((a, i) => (
+            <AlbumTile key={a.id} id={a.id} title={a.title} subtitle={a.artist} cover={a.cover} badge={`#${i + 1}`} />
+          ))}
+        </Carousel>
+      )}
+
       {local && local.tracks.length > 0 && (
         <section className="carousel local-box">
           <div className="feed-head">
@@ -127,34 +160,6 @@ async function Overview({ genres, locale }: { genres: Awaited<ReturnType<typeof 
             ))}
           </div>
           <ChartTracks tracks={local.tracks.slice(0, 8)} />
-        </section>
-      )}
-
-      {trending.albums.length > 0 && (
-        <Carousel
-          eyebrow={`Deezer ${tx("chartLabel")} ${trending.label}`}
-          title={tx("trendingAlbums")}
-          more={{ href: "/classements", label: tx("chartsArrow") }}
-        >
-          {trending.albums.map((a, i) => (
-            <AlbumTile key={a.id} id={a.id} title={a.title} subtitle={a.artist} cover={a.cover} badge={`#${i + 1}`} />
-          ))}
-        </Carousel>
-      )}
-
-      {fresh.length > 0 && (
-        <section className="carousel">
-          <div className="eyebrow">{tx("newArtistsEyebrow")}</div>
-          <h2 className="section-title">{tx("newArtists")}</h2>
-          <div className="carousel-track artists-row">
-            {fresh.map((a) => (
-              <Link key={a.id} href={`/artiste/${a.id}`} className="artist-tile">
-                <img {...sharpImage(a.picture, "120px")} alt="" className="cover round" loading="lazy" />
-                <span className="album-name">{a.name}</span>
-                <small className="small">{a.album}</small>
-              </Link>
-            ))}
-          </div>
         </section>
       )}
 

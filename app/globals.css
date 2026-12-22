@@ -2787,3 +2787,56 @@ a:hover > .cover { filter: saturate(1.04); }
     transition: none;
   }
 }
+
+
+/* --- Mise en avant de la découverte d'artistes --- */
+.discovery-artists {
+  padding: 20px;
+  border: 1px solid color-mix(in srgb, var(--gold) 24%, var(--line));
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--gold-soft) 42%, var(--surface)));
+}
+.discovery-artists .eyebrow { color: var(--gold); font-weight: 700; }
+.discovery-artists-intro {
+  max-width: 58ch;
+  margin: 7px 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.discovery-artists .artist-tile {
+  flex: 0 0 124px;
+  padding: 10px 8px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  text-align: center;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.discovery-artists .artist-tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--line);
+  background: var(--surface);
+}
+.discovery-artists .artist-tile .cover {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 9px;
+  border-radius: 50%;
+}
+.discovery-artists .artist-tile .album-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.discovery-artists .artist-tile small {
+  max-width: 100%;
+}
+@media (max-width: 760px) {
+  .discovery-artists { padding: 16px 12px; }
+  .discovery-artists .artist-tile { flex-basis: 112px; }
+  .discovery-artists .artist-tile .cover { width: 84px; height: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .discovery-artists .artist-tile { transition: none; }
+  .discovery-artists .artist-tile:hover { transform: none; }
+}
