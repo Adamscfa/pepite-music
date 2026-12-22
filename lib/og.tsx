@@ -4,7 +4,7 @@ import { deezerAt } from "./images";
 import { logoMarkDataUri } from "./logo-mark-data";
 import { siteLabel } from "./site";
 
-// Éléments communs aux images de partage : aperçus de liens et « story » d'un avis.
+// Éléments communs aux images de partage (aperçus de liens, « story » d'un avis) et au Studio.
 // Mêmes couleurs et mêmes polices que le site (voir :root dans app/globals.css).
 export const ogSize = { width: 1200, height: 630 };
 // Aperçus avec une pochette : même format, mais plus petits. Une photo en PNG à 1200 × 630
@@ -19,11 +19,6 @@ export const OG = {
   soft: "#A3A8A5",
   heart: "#FF5C8A",
 };
-
-// Logo vert, utilisé aussi par le Studio.
-export async function logoDataUri() {
-  return logoMarkDataUri;
-}
 
 export const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
@@ -56,7 +51,7 @@ async function loadFont(family: string, weight: number, text: string): Promise<A
 // `body` : tout le reste.
 export async function ogImage(
   element: ReactElement,
-  size: { width: number; height: number },
+  size: { width: number; height: number; headers?: Record<string, string> },
   { display, body }: { display: string; body: string },
 ) {
   const [title, text] = await Promise.all([

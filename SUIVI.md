@@ -614,6 +614,13 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
      et les images de partage. Le site est noir par défaut (`lib/theme.ts`) ; le
      mode clair et le mode automatique restent disponibles avec le bouton du
      thème. Couleurs dans `:root` (`app/globals.css`) et dans `OG` (`lib/og.tsx`).
+     En ligne depuis la PR #166. Aucun SQL.
+127. Studio au noir et vert (22 décembre 2026, branche
+     `design/studio-noir-et-vert`) : carrousels, affiches, questions et vidéos avec
+     les couleurs et les polices du site, pochettes carrées, sans dégradé ni halo.
+     L'affiche Top 10 est noire par défaut ; « Selon le pays » et les autres
+     couleurs restent au choix. Après un changement de style, augmenter
+     `STUDIO_IMAGE_VERSION` (`lib/studio.ts`) pour écarter les images en cache.
      Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
@@ -709,6 +716,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (visuel) | Nouvelle identité visuelle : vert du logo, jaune « pépite », titres condensés | Aucun SQL à exécuter |
 | Aucun (visuel) | Images de partage (aperçus de liens et story d'un avis) au nouveau style | Aucun SQL à exécuter |
 | Aucun (visuel) | Couleurs noir et vert du logo, site noir par défaut | Aucun SQL à exécuter |
+| Aucun (Studio) | Affiches, carrousels et vidéos au noir et vert | Aucun SQL à exécuter |
 | Aucun (partage d'avis) | Intégrer le partage de l'affiche verticale au bouton « Partager » et garder le lien à part | Aucun SQL à exécuter |
 | Aucun (interface) | Présenter les actions des avis façon Facebook, sans action de repartage | Aucun SQL à exécuter |
 | Aucun (commentaires) | Mentionner l'auteur, aligner les « J'aime » et ajouter des émojis rapides | Aucun SQL à exécuter |
@@ -888,9 +896,11 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] (idées à ajouter ici)
 - [ ] Images de partage : après la mise en ligne, envoyer un lien d'avis et un lien d'album sur
   WhatsApp pour vérifier l'aperçu.
-- [ ] Couleurs noir et vert : vérifier profil, messages et notifications avec un compte connecté,
+- [x] Couleurs noir et vert : vérifier profil, messages et notifications avec un compte connecté,
   puis fusionner `design/noir-et-vert` (aucun SQL).
-- [ ] Passer aussi le Studio et l'appli Android au nouveau style.
+- [ ] Studio noir et vert : essayer un carrousel, une affiche et une vidéo avec le compte admin,
+  puis fusionner `design/studio-noir-et-vert` (aucun SQL).
+- [ ] Passer aussi les couleurs de lancement de l'appli Android au noir et vert.
 
 ## Idées mises de côté
 

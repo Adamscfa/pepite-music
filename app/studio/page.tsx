@@ -10,6 +10,7 @@ import {
   getStudioVideoHook,
   isStudioCaptionLocale,
   POSTER_COLORS,
+  STUDIO_IMAGE_VERSION,
   STUDIO_LOCALES,
   THEMES,
   type StudioKind,
@@ -83,7 +84,7 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
     (format === "affiche" || isVideo || isRatingQuestion || isArtistFavorites) && requestedLocale
       ? requestedLocale
       : undefined;
-  const color = Object.hasOwn(POSTER_COLORS, one(p.couleur)) ? one(p.couleur) : "";
+  const color = Object.hasOwn(POSTER_COLORS, one(p.couleur)) ? one(p.couleur) : one(p.couleur) === "pays" ? "pays" : "noir";
   const count = format === "affiche" ? 10 : [5, 10].includes(Number(one(p.nombre))) ? Number(one(p.nombre)) : 10;
   const seed = Number(one(p.graine)) || 1;
   const requestedCountryId = p.pays === undefined ? undefined : Number(one(p.pays)) || -1;
@@ -164,7 +165,7 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
   });
   const posterSlides = [
     {
-      src: `/studio/image?${posterQuery}`,
+      src: `/studio/image?${posterQuery}&v=${STUDIO_IMAGE_VERSION}`,
       name: `affiche-${poster.title}-${poster.place}`.replace(/[^\p{L}\p{N} -]/gu, "").slice(0, 60),
       label: `${poster.title} · ${poster.place}`,
     },
@@ -172,7 +173,7 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
   const ratingSlides = ratingItem
     ? [
         {
-          src: `/studio/image?s=rating&v=1&k=${ratingItem.kind}&id=${ratingItem.id}&langue=${ratingLocale}`,
+          src: `/studio/image?s=rating&v=${STUDIO_IMAGE_VERSION}&k=${ratingItem.kind}&id=${ratingItem.id}&langue=${ratingLocale}`,
           name: `note-${ratingItem.title}`.replace(/[^\p{L}\p{N} -]/gu, "").slice(0, 60),
           label: `${ratingItem.title} · ${ratingItem.artist}`,
         },
@@ -182,7 +183,7 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
     favoriteArtist && artistFavoriteItems.length
       ? [
           {
-            src: `/studio/image?s=artist-favorites&v=1&id=${favoriteArtist.id}&count=${favoriteCount}&langue=${ratingLocale}`,
+            src: `/studio/image?s=artist-favorites&v=${STUDIO_IMAGE_VERSION}&id=${favoriteArtist.id}&count=${favoriteCount}&langue=${ratingLocale}`,
             name: `favori-${favoriteArtist.name}`.replace(/[^\p{L}\p{N} -]/gu, "").slice(0, 60),
             label: `Ton titre préféré de ${favoriteArtist.name} ?`,
           },
@@ -190,7 +191,7 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
       : [];
   const carouselSlides = [
     {
-      src: `/studio/image?s=intro&k=${k}&h=${enc(heading)}&c=${items
+      src: `/studio/image?s=intro&v=${STUDIO_IMAGE_VERSION}&k=${k}&h=${enc(heading)}&c=${items
         .slice(0, 4)
         .map((i) => i.id)
         .join(",")}`,
@@ -198,11 +199,11 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
       label: "Couverture",
     },
     ...items.map((item, i) => ({
-      src: `/studio/image?s=item&k=${k}&id=${item.id}&n=${theme === "sorties" || theme === "hasard" ? 0 : i + 1}`,
+      src: `/studio/image?s=item&v=${STUDIO_IMAGE_VERSION}&k=${k}&id=${item.id}&n=${theme === "sorties" || theme === "hasard" ? 0 : i + 1}`,
       name: `${String(i + 1).padStart(2, "0")}-${item.title}`.replace(/[^\p{L}\p{N} -]/gu, "").slice(0, 40),
       label: `${i + 1}. ${item.title} · ${item.artist}`,
     })),
-    { src: "/studio/image?s=fin", name: `${String(items.length + 1).padStart(2, "0")}-fin`, label: "Fin · lien en bio" },
+    { src: `/studio/image?s=fin&v=${STUDIO_IMAGE_VERSION}`, name: `${String(items.length + 1).padStart(2, "0")}-fin`, label: "Fin · lien en bio" },
   ];
   const slides =
     format === "affiche"
@@ -334,7 +335,7 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
             <label>
               Couleur {"(affiche)"}
               <select name="couleur" defaultValue={color} className="select">
-                <option value="">Selon le pays</option>
+                <option value="pays">Selon le pays</option>
                 {Object.keys(POSTER_COLORS).map((c) => (
                   <option key={c} value={c}>
                     {c[0].toUpperCase() + c.slice(1)}

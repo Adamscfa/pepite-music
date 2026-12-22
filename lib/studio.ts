@@ -35,6 +35,9 @@ export type StudioItem = { kind: "album" | "titre" | "artiste"; id: number; titl
 // (« CÔTE D'IVOIRE · CETTE SEMAINE »), plus la couleur de fond choisie d'après le pays.
 export type StudioPoster = { title: string; place: string; footer: string; color: PosterColor };
 
+// Dans l'adresse de chaque image : la changer oblige les navigateurs à redemander les images.
+export const STUDIO_IMAGE_VERSION = 2;
+
 export const POSTER_COLORS = {
   vert: "#0B6B45",
   orange: "#D9590B",
@@ -42,7 +45,7 @@ export const POSTER_COLORS = {
   bleu: "#1730A6",
   violet: "#4A23A0",
   rose: "#B0175E",
-  noir: "#15181C",
+  noir: "#151515",
 } as const;
 export type PosterColor = keyof typeof POSTER_COLORS;
 

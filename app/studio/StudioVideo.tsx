@@ -20,12 +20,13 @@ const MAX_VIDEO_ITEMS = 4;
 const W = 1080;
 const H = 1920;
 const FPS = 30;
-const GREEN = "#35D68A";
-const YELLOW = "#FFC531";
-const GREY = "rgba(255,255,255,.62)";
+// Mêmes couleurs que le site et les images de partage (lib/og.tsx).
+const BLACK = "#151515";
+const GREEN = "#3AAE7B";
+const INK = "#0E1A14";
+const GREY = "#A3A8A5";
 
-type RGB = [number, number, number];
-type Loaded = VideoItem & { img: HTMLImageElement | null; color: RGB };
+type Loaded = VideoItem & { img: HTMLImageElement | null };
 type Ctx = CanvasRenderingContext2D;
 type Segment = { dur: number; draw: (ctx: Ctx, t: number, dur: number) => void };
 
@@ -36,17 +37,13 @@ const step = (t: number, start: number, dur: number) => ease((t - start) / dur);
 
 // ---------- Dessin ----------
 
+// Titres (graisse 800) dans la police condensée du site, le reste dans la police normale.
 let FONT = "system-ui, sans-serif";
-const font = (weight: number, size: number) => `${weight} ${size}px ${FONT}`;
+let DISPLAY = FONT;
+const font = (weight: number, size: number) => `${weight} ${size}px ${weight >= 800 ? DISPLAY : FONT}`;
 
-function background(ctx: Ctx, color: RGB) {
-  ctx.fillStyle = "#0A0D0C";
-  ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W / 2, 620, 40, W / 2, 620, 1150);
-  glow.addColorStop(0, `rgba(${color.join(",")},.62)`);
-  glow.addColorStop(0.55, `rgba(${color.join(",")},.16)`);
-  glow.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = glow;
+function background(ctx: Ctx, color = BLACK) {
+  ctx.fillStyle = color;
   ctx.fillRect(0, 0, W, H);
 }
 
@@ -84,7 +81,7 @@ function text(
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   const rows = lines(ctx, value, o.maxWidth ?? 940, o.maxLines ?? 3);
-  const lh = o.size * (o.lineHeight ?? 1.18);
+  const lh = o.size * (o.lineHeight ?? ((o.weight ?? 800) >= 800 ? 1.02 : 1.2));
   rows.forEach((row, i) => ctx.fillText(row, x, y + i * lh));
   return y + (rows.length - 1) * lh;
 }
@@ -112,7 +109,7 @@ function stars(ctx: Ctx, cy: number, size: number, value: number) {
     if (fill > 0) {
       ctx.save();
       starPath(ctx, cx, cy, (size / 2) * (0.7 + 0.3 * fill));
-      ctx.fillStyle = YELLOW;
+      ctx.fillStyle = GREEN;
       ctx.globalAlpha *= fill;
       ctx.fill();
       ctx.restore();
@@ -121,40 +118,26 @@ function stars(ctx: Ctx, cy: number, size: number, value: number) {
 }
 
 function cover(ctx: Ctx, img: HTMLImageElement | null, x: number, y: number, size: number) {
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,.55)";
-  ctx.shadowBlur = 50;
-  ctx.shadowOffsetY = 24;
-  ctx.beginPath();
-  ctx.roundRect(x, y, size, size, 22);
-  ctx.fillStyle = "#1C2220";
-  ctx.fill();
-  ctx.restore();
-  if (!img) return;
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(x, y, size, size, 22);
-  ctx.clip();
-  ctx.drawImage(img, x, y, size, size);
-  ctx.restore();
+  ctx.fillStyle = "#242726";
+  ctx.fillRect(x, y, size, size);
+  if (img) ctx.drawImage(img, x, y, size, size);
 }
 
 function header(ctx: Ctx, locale: VideoLocale) {
   const tagline = { fr: "Écoute · Note · Partage", en: "Listen · Rate · Share", es: "Escucha · Puntúa · Comparte" }[locale];
-  text(ctx, "PÉPITE", W / 2, 135, { size: 54, color: GREEN });
+  text(ctx, "Pépite", W / 2, 135, { size: 74, color: GREEN });
   text(ctx, tagline, W / 2, 185, { size: 28, weight: 600, color: GREY });
 }
 
-function circle(ctx: Ctx, cx: number, cy: number, r: number, fill: string, label: string, color: string, size: number) {
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+// Carré plein avec un texte au milieu (numéro d'une pochette, « VS »).
+function badge(ctx: Ctx, cx: number, cy: number, side: number, fill: string, label: string, color: string, size: number) {
   ctx.fillStyle = fill;
-  ctx.fill();
+  ctx.fillRect(cx - side / 2, cy - side / 2, side, side);
   ctx.font = font(800, size);
   ctx.fillStyle = color;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(label, cx, cy + size * 0.04);
+  ctx.fillText(label, cx, cy + size * 0.06);
   ctx.textBaseline = "alphabetic";
 }
 
@@ -172,33 +155,28 @@ function pop(ctx: Ctx, cx: number, cy: number, p: number, draw: () => void) {
 
 // ---------- Scènes ----------
 
-const PEPITE_GREEN: RGB = [24, 120, 74];
-
 function outro(site: string, tags: string, line1: string, line2: string, locale: VideoLocale): Segment {
   return {
     dur: 3.6,
     draw(ctx, t) {
-      background(ctx, PEPITE_GREEN);
-      pop(ctx, W / 2, 660, step(t, 0, 0.5), () => text(ctx, "PÉPITE", W / 2, 700, { size: 170, color: GREEN }));
+      background(ctx, GREEN);
+      pop(ctx, W / 2, 660, step(t, 0, 0.5), () => text(ctx, "Pépite", W / 2, 700, { size: 260, color: INK }));
       ctx.save();
       ctx.globalAlpha *= step(t, 0.3, 0.5);
-      let y = text(ctx, line1, W / 2, 820, { size: 50, weight: 700, maxWidth: 740 });
-      text(ctx, line2, W / 2, y + 85, { size: 40, weight: 500, color: GREY, maxWidth: 620 });
+      let y = text(ctx, line1, W / 2, 820, { size: 72, color: INK, maxWidth: 800 });
+      text(ctx, line2, W / 2, y + 80, { size: 40, weight: 500, color: INK, maxWidth: 620 });
       ctx.restore();
       pop(ctx, W / 2, 1255, step(t, 0.8, 0.45), () => {
-        ctx.beginPath();
-        ctx.roundRect(W / 2 - 380, 1180, 760, 150, 75);
-        ctx.fillStyle = GREEN;
-        ctx.fill();
-        text(ctx, { fr: "Crée ton compte", en: "Create your account", es: "Crea tu cuenta" }[locale], W / 2, 1275, {
-          size: 58,
-          color: "#0A2A1B",
+        ctx.fillStyle = BLACK;
+        ctx.fillRect(W / 2 - 330, 1180, 660, 150);
+        text(ctx, { fr: "Crée ton compte", en: "Create your account", es: "Crea tu cuenta" }[locale], W / 2, 1282, {
+          size: 80,
         });
       });
       ctx.save();
       ctx.globalAlpha *= step(t, 1.1, 0.5);
-      y = text(ctx, site, W / 2, 1430, { size: 40, weight: 700 });
-      if (tags) text(ctx, tags, W / 2, y + 66, { size: 34, weight: 500, color: GREY });
+      y = text(ctx, site, W / 2, 1430, { size: 40, weight: 700, color: INK });
+      if (tags) text(ctx, tags, W / 2, y + 66, { size: 34, weight: 500, color: INK });
       ctx.restore();
     },
   };
@@ -215,16 +193,16 @@ function noteTimeline(
   const intro: Segment = {
     dur: 3,
     draw(ctx, t) {
-      background(ctx, PEPITE_GREEN);
+      background(ctx);
       header(ctx, locale);
       ctx.save();
       ctx.globalAlpha *= step(t, 0, 0.4);
-      const y = text(ctx, hook, W / 2, 830, { size: 80, maxWidth: 900 });
+      const y = text(ctx, hook, W / 2, 760, { size: 124, maxWidth: 940 });
       ctx.restore();
       pop(ctx, W / 2, y + 140, step(t, 0.5, 0.45), () =>
-        text(ctx, { fr: "5 ÉTOILES ?", en: "5 STARS?", es: "5 ESTRELLAS?" }[locale], W / 2, y + 175, {
-          size: 118,
-          color: YELLOW,
+        text(ctx, { fr: "5 étoiles ?", en: "5 stars?", es: "¿5 estrellas?" }[locale], W / 2, y + 190, {
+          size: 176,
+          color: GREEN,
         }),
       );
       stars(ctx, y + 380, 104, 5 * clamp((t - 1) / 1.2));
@@ -233,23 +211,23 @@ function noteTimeline(
   const album = (it: Loaded): Segment => ({
     dur: 2.8,
     draw(ctx, t) {
-      background(ctx, it.color);
+      background(ctx);
       header(ctx, locale);
       const p = step(t, 0, 0.45);
       const size = 640 * (0.9 + 0.1 * p);
       ctx.save();
       ctx.globalAlpha *= p;
       cover(ctx, it.img, (W - size) / 2, 370 + (640 - size) / 2, size);
-      let y = text(ctx, it.title, W / 2, 1125, { size: 70, maxWidth: 940, maxLines: 2 });
+      let y = text(ctx, it.title, W / 2, 1125, { size: 104, maxWidth: 940, maxLines: 2 });
       if (kind !== "artistes") y = text(ctx, it.artist, W / 2, y + 66, { size: 44, weight: 600, color: GREY, maxLines: 1 });
       ctx.restore();
       ctx.save();
       ctx.globalAlpha *= step(t, 0.35, 0.3);
-      text(ctx, { fr: "Ta note ?", en: "Your rating?", es: "¿Tu nota?" }[locale], W / 2, y + 110, {
-        size: 46,
+      text(ctx, { fr: "Ta note ?", en: "Your rating?", es: "¿Tu nota?" }[locale], W / 2, y + 125, {
+        size: 68,
         color: GREEN,
       });
-      stars(ctx, y + 215, 100, 5 * clamp((t - 0.6) / 1.2));
+      stars(ctx, y + 225, 100, 5 * clamp((t - 0.6) / 1.2));
       ctx.restore();
     },
   });
@@ -279,11 +257,11 @@ function duelTimeline(
   const intro: Segment = {
     dur: 2.4,
     draw(ctx, t) {
-      background(ctx, PEPITE_GREEN);
-      pop(ctx, W / 2, 800, step(t, 0, 0.45), () => text(ctx, "DUEL", W / 2, 870, { size: 200, color: YELLOW }));
+      background(ctx);
+      pop(ctx, W / 2, 800, step(t, 0, 0.45), () => text(ctx, "Duel", W / 2, 870, { size: 330, color: GREEN }));
       ctx.save();
       ctx.globalAlpha *= step(t, 0.3, 0.4);
-      text(ctx, category, W / 2, 1020, { size: 112 });
+      text(ctx, category, W / 2, 1030, { size: 150 });
       ctx.restore();
       ctx.save();
       ctx.globalAlpha *= step(t, 0.7, 0.4);
@@ -294,14 +272,13 @@ function duelTimeline(
   const round = (a: Loaded, b: Loaded, n: number): Segment => ({
     dur: 4.2,
     draw(ctx, t) {
-      // Lueur : moyenne des couleurs des deux pochettes.
-      background(ctx, a.color.map((c, i) => Math.round((c + b.color[i]) / 2)) as RGB);
+      background(ctx);
       header(ctx, locale);
       ctx.save();
       ctx.globalAlpha *= step(t, 0, 0.3);
-      text(ctx, locale === "fr" ? `MANCHE ${n}` : locale === "es" ? `RONDA ${n}` : `ROUND ${n}`, W / 2, 330, {
-        size: 64,
-        color: YELLOW,
+      text(ctx, locale === "fr" ? `Manche ${n}` : locale === "es" ? `Ronda ${n}` : `Round ${n}`, W / 2, 330, {
+        size: 100,
+        color: GREEN,
       });
       ctx.restore();
       const size = 470;
@@ -309,21 +286,17 @@ function duelTimeline(
       const slide = step(t, 0.15, 0.45);
       const sides: [Loaded, number, string, string][] = [
         [a, 50 - (1 - slide) * 600, GREEN, "1"],
-        [b, 560 + (1 - slide) * 600, YELLOW, "2"],
+        [b, 560 + (1 - slide) * 600, "#FFFFFF", "2"],
       ];
-      for (const [it, x, badge, label] of sides) {
+      for (const [it, x, fill, label] of sides) {
         cover(ctx, it.img, x, top, size);
-        circle(ctx, x + 34, top + 34, 46, badge, label, "#0A0D0C", 54);
-        const y = text(ctx, it.title, x + size / 2, top + size + 70, { size: 42, maxWidth: 450, maxLines: 2 });
+        badge(ctx, x + 48, top + 48, 96, fill, label, INK, 76);
+        const y = text(ctx, it.title, x + size / 2, top + size + 70, { size: 60, maxWidth: 450, maxLines: 2 });
         if (kind !== "artistes")
           text(ctx, it.artist, x + size / 2, y + 48, { size: 32, weight: 600, color: GREY, maxWidth: 450, maxLines: 1 });
       }
       pop(ctx, W / 2, top + size / 2, step(t, 0.55, 0.35), () => {
-        ctx.beginPath();
-        ctx.arc(W / 2, top + size / 2, 82, 0, Math.PI * 2);
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fill();
-        circle(ctx, W / 2, top + size / 2, 74, "#0A0D0C", "VS", "#FFFFFF", 62);
+        badge(ctx, W / 2, top + size / 2, 150, BLACK, "VS", "#FFFFFF", 96);
       });
       // « Qui gagne ? » bat doucement comme un cœur pour attirer l'œil.
       const beat = 1 + 0.04 * Math.sin(Math.max(0, t - 1.4) * 6);
@@ -333,13 +306,13 @@ function duelTimeline(
         ctx.scale(beat, beat);
         ctx.translate(-W / 2, -1320);
         text(ctx, { fr: "Qui gagne ?", en: "Who wins?", es: "¿Quién gana?" }[locale], W / 2, 1350, {
-          size: 116,
+          size: 160,
         });
         ctx.restore();
       });
       ctx.save();
       ctx.globalAlpha *= step(t, 1.3, 0.4);
-      text(ctx, votePrompt, W / 2, 1480, { size: 60, color: GREEN });
+      text(ctx, votePrompt, W / 2, 1480, { size: 84, color: GREEN });
       ctx.restore();
     },
   });
@@ -383,24 +356,13 @@ function frame(ctx: Ctx, segments: Segment[], t: number) {
 // ---------- Chargement des pochettes ----------
 
 async function load(item: VideoItem): Promise<Loaded> {
-  const fallback: Loaded = { ...item, img: null, color: PEPITE_GREEN };
+  const fallback: Loaded = { ...item, img: null };
   if (!item.cover) return fallback;
   try {
     const img = new Image();
     img.src = `/studio/cover?u=${encodeURIComponent(deezerAt(item.cover, 1000))}`;
     await img.decode();
-    // Couleur moyenne de la pochette, un peu ravivée, pour la lueur du fond.
-    const c = document.createElement("canvas");
-    c.width = c.height = 12;
-    const cx = c.getContext("2d")!;
-    cx.drawImage(img, 0, 0, 12, 12);
-    const d = cx.getImageData(0, 0, 12, 12).data;
-    const sum = [0, 0, 0];
-    for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += d[i + k];
-    const avg = sum.map((v) => v / (d.length / 4));
-    const max = Math.max(...avg, 1);
-    const color = avg.map((v) => Math.round(Math.min(255, (v / max) * 170))) as RGB;
-    return { ...item, img, color };
+    return { ...item, img };
   } catch {
     return fallback;
   }
@@ -504,11 +466,12 @@ export default function StudioVideo({
     };
   }, [kind, searchQuery]);
 
-  // Police du site (Plus Jakarta Sans), pochettes, puis première image.
+  // Polices du site, pochettes, puis première image.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       FONT = getComputedStyle(document.body).fontFamily || FONT;
+      DISPLAY = getComputedStyle(document.documentElement).getPropertyValue("--font-display") || FONT;
       await Promise.all([500, 600, 700, 800].map((w) => document.fonts.load(font(w, 60), "ÉéÀàç?"))).catch(() => {});
       const list = await Promise.all(videoItems.map(load));
       if (cancelled) return;
