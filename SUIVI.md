@@ -586,6 +586,14 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 121. Barre de commentaire remontée sur téléphone (22 décembre 2026) : réserver
      une zone inférieure suffisante sous le champ et le bouton d'envoi pour qu'ils
      restent visibles au-dessus de la barre système. Aucun SQL.
+122. Diagnostic de la barre de commentaires mobile (22 décembre 2026) : le CSS
+     livré contient bien la marge basse de 56 px, mais une règle mobile héritée
+     la remplace ensuite par 12 px. Le build du commit fusionné dans `main`
+     réussit; aucune action Supabase. Correctif ajouté pour empêcher ce conflit.
+123. Barre de commentaire mobile corrigée (22 décembre 2026) : un sélecteur plus
+     précis conserve les 56 px de marge même si l'ancienne règle mobile est
+     présente. Vérifié dans le navigateur à 656 px de large, y compris avec
+     l'ancienne règle injectée après le style. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -624,7 +632,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (performance) | Afficher le fil sans attendre le chargement Deezer du bandeau d’accueil | Aucun SQL à exécuter |
 | Aucun (interface) | Empêcher le débordement horizontal du cadre et de la barre latérale | Aucun SQL à exécuter |
 | Aucun (configuration locale) | Connexion Supabase via `.env.local` | Aucun SQL à exécuter |
-| Aucun (diagnostic Cloudflare) | Comparer le symptôme côté propriétaire aux réponses du domaine public et au journal du build | Aucun SQL à exécuter |
+| Aucun (diagnostic mobile) | Une ancienne règle mobile ramenait le bas de la barre Comments de 56 à 12 px; sélecteur plus précis ajouté | Aucun SQL à exécuter |
 | Aucun (performance Classements) | Ne pas précharger les classements de genre non demandés | Aucun SQL à exécuter |
 | Aucun (interface authentification) | Refonte responsive de connexion, inscription et récupération | Aucun SQL à exécuter |
 | Aucun (interface commentaires) | Fenêtre compacte, réponses reliées et saisie adaptée au clavier mobile | Aucun SQL à exécuter |
@@ -635,7 +643,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (visuel) | Neutraliser le fond dégradé du cadre vertical des pochettes dans le fil | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Afficher les images des publications de bord à bord | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Réduire l'espace autour des images carrées du fil et supprimer leur cadre vertical | Aucun SQL à exécuter |
-| Aucun (interface mobile) | Garder le champ et l'envoi du commentaire au-dessus de la barre système | Aucun SQL à exécuter |
+| Aucun (interface mobile) | Garder le champ et l'envoi du commentaire au-dessus de la barre système, malgré les règles mobiles héritées | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Conversation façon WhatsApp : en-tête, fil défilant et saisie au-dessus du clavier | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Espacement de défilement pour éviter que la saisie masque la fin du fil | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Caler la conversation sur le clavier uniquement quand il est ouvert | Aucun SQL à exécuter |
@@ -808,6 +816,9 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
       Après réussite, vérifier `/studio/image`. Renseigner les variables
       `NEXT_PUBLIC_…` dans les paramètres de build et les secrets dans les
       paramètres du Worker.
+- [ ] Après fusion et déploiement du correctif CSS, vérifier sur téléphone que
+      la barre de commentaire reste entièrement visible au-dessus des commandes
+      du navigateur et du téléphone.
 - [ ] Cloudflare : l'erreur 1102 persistante est `Worker exceeded CPU time
       limit`. Le compte est sur Workers Free (10 ms CPU/requête); passer à
       Workers Paid (minimum 5 USD/mois, 30 s CPU par défaut), puis vérifier
