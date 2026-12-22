@@ -2400,3 +2400,158 @@ section.dash-box + section.dash-box { margin-top: 0; }
   .thread-box-sheet .comments.replies { gap: 6px; margin-top: 5px; }
   .thread-box-sheet .comments.replies > .comment { padding-block: 5px; }
 }
+
+
+/* --- Pépite social feed: finition éditoriale desktop + mobile --- */
+:root[data-theme="dark"] {
+  --bg: #0B100D;
+  --surface: #121A16;
+  --ink: #EAF3ED;
+  --muted: #9AA9A0;
+  --line: rgb(156 170 162 / .16);
+  --gold: #20D99A;
+  --gold-soft: rgb(32 217 154 / .12);
+  --side: #080E0A;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B100D;
+    --surface: #121A16;
+    --ink: #EAF3ED;
+    --muted: #9AA9A0;
+    --line: rgb(156 170 162 / .16);
+    --gold: #20D99A;
+    --gold-soft: rgb(32 217 154 / .12);
+    --side: #080E0A;
+  }
+}
+.post {
+  --post-radius: 16px;
+  --post-media-radius: 14px;
+  --post-space: 16px;
+  overflow: hidden;
+  padding: 18px 20px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--post-radius);
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgb(0 0 0 / .10);
+}
+.post-head { margin-bottom: 16px; }
+.post-author { gap: 11px; }
+.post-author .avatar { width: 42px; height: 42px; }
+.post-author b { color: var(--ink); font-size: 15px; font-weight: 750; letter-spacing: -.01em; }
+.post-author small { margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.post-body {
+  grid-template-columns: minmax(220px,  min(34%, 300px)) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.post-cover {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  place-items: center;
+  border-radius: var(--post-media-radius);
+  background: linear-gradient(145deg, #1B2921, #0D1510);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07);
+}
+.post-cover .cover,
+.post-cover .cover.l {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  aspect-ratio: auto;
+  border-radius: inherit;
+  object-fit: contain;
+  box-shadow: none;
+}
+.post-text { gap: 9px; padding: 4px 2px 8px 0; }
+.post-text .kind {
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  background: rgb(255 255 255 / .035);
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.post-text h3 { color: var(--ink); font-size: clamp(21px, 2vw, 28px); line-height: 1.12; letter-spacing: -.035em; }
+.post-text .artist { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.post-text .stars { margin-top: 2px; }
+.post-caption { max-width: 62ch; margin-top: 3px; color: color-mix(in srgb, var(--ink) 88%, var(--muted)); }
+.post-caption summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.post-caption summary::marker { content: ""; }
+.post-caption summary::after {
+  content: " Voir plus";
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.post-caption[open] summary {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+.post-caption[open] summary::after { content: " Voir moins"; }
+.post-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 9px 2px 7px;
+  border-top: 1px solid var(--line);
+}
+.post-actions > * { flex: 1 1 0; min-width: 0; }
+.post-actions > .action {
+  min-height: 40px;
+  gap: 6px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.post-actions > .action .icon { width: 19px; height: 19px; }
+.post-actions .action-count { font-size: 12px; font-variant-numeric: tabular-nums; }
+.post-actions .save-review-action.is-saved { color: var(--gold); }
+.post-actions .action[aria-pressed="true"] { color: var(--gold); }
+.post-actions > *:focus-visible { outline-offset: 2px; }
+@media (min-width: 761px) {
+  .post { padding-inline: 22px; }
+  .post-cover { max-height: 380px; }
+}
+@media (max-width: 760px) {
+  .post { padding: 14px 14px 5px; border-radius: 15px; }
+  .post-head { margin-bottom: 13px; }
+  .post-body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .post-cover {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 4 / 5;
+    border-radius: 13px;
+  }
+  .post-cover .cover,
+  .post-cover .cover.l { width: 100%; height: 100%; object-fit: contain; }
+  .post-text { gap: 8px; padding: 0 1px 3px; }
+  .post-text h3 { font-size: 22px; }
+  .post-text .artist { font-size: 13px; }
+  .post-caption summary { font-size: 14px; line-height: 1.55; }
+  .post-actions { gap: 4px; margin-top: 12px; padding-top: 7px; }
+  .post-actions > .action { min-height: 42px; gap: 5px; padding-inline: 2px; font-size: 12px; }
+  .post-actions > .action .icon { width: 18px; height: 18px; }
+}
+@media (max-width: 380px) {
+  .post { padding-inline: 11px; }
+  .post-actions { gap: 1px; }
+  .post-actions > .action { font-size: 11px; }
+}
