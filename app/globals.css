@@ -712,7 +712,7 @@ main { grid-column: 2; width: 100%; max-width: 1240px; margin: 0 auto; padding: 
 .thread-box-sheet > .comments { order: 1; flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: none; align-content: start; gap: 12px; padding: 4px 16px 12px; }
 .thread-box-sheet > .comments::-webkit-scrollbar { display: none; }
 .thread-box-sheet .thread-empty { order: 1; flex: 1 1 auto; display: grid; align-content: center; }
-.thread-box-sheet .thread-new { order: 2; flex: none; padding: 10px 14px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); border-bottom: 0; background: var(--surface); }
+.thread-box-sheet .thread-new { position: sticky; bottom: 0; z-index: 2; order: 2; flex: 0 0 auto; min-height: 60px; padding: 10px 14px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); border-bottom: 0; background: var(--surface); }
 .thread-box-sheet .thread-new .comment-form { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 9px; align-items: center; }
 .thread-box-sheet .thread-new .comment-form > .avatar { display: block; width: 32px; height: 32px; font-size: 13px; }
 .thread-box-sheet .comment-field { min-width: 0; gap: 5px; padding: 4px 5px 4px 10px; border: 1px solid transparent; border-radius: 999px; background: var(--comment-field); }
