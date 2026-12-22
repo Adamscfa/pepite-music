@@ -92,20 +92,16 @@ export default async function ChartsPage({ searchParams }: PageProps<"/classemen
       )}
 
       {chart.artists.length > 0 && (
-        <section className="carousel">
-          <div className="eyebrow">{tx("mostListened")}</div>
-          <h2 className="section-title">{tx("topArtists")}</h2>
-          <div className="carousel-track artists-row">
-            {chart.artists.map((a, i) => (
-              <Link key={a.id} href={`/artiste/${a.id}`} className="artist-tile">
-                <img {...sharpImage(a.picture, "120px")} alt="" className="cover round" loading="lazy" />
-                <span className="album-name">
-                  {i + 1}. {a.name}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
+        <Carousel eyebrow={tx("mostListened")} title={tx("topArtists")} trackClassName="artists-row">
+          {chart.artists.map((a, i) => (
+            <Link key={a.id} href={`/artiste/${a.id}`} className="artist-tile">
+              <img {...sharpImage(a.picture, "120px")} alt="" className="cover round" loading="lazy" />
+              <span className="album-name">
+                {i + 1}. {a.name}
+              </span>
+            </Link>
+          ))}
+        </Carousel>
       )}
 
       <section>
