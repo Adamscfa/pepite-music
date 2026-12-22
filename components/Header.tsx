@@ -19,11 +19,11 @@ const Badge = ({ n }: { n: number }) => (n > 0 ? <i className="dot">{n > 99 ? "9
 
 // Raccourcis vers la musique d'ici et des genres de la page Explorer.
 const TRENDS = [
-  { tag: "CoupéDécalé", href: "/explorer?scene=coupe-decale" },
+  { tag: "Coupé-décalé", href: "/explorer?scene=coupe-decale" },
   { tag: "Zouglou", href: "/explorer?scene=zouglou" },
-  { tag: "RapIvoirien", href: "/explorer?scene=rap-ivoirien" },
+  { tag: "Rap ivoirien", href: "/explorer?scene=rap-ivoirien" },
   { tag: "Afrobeats", href: "/explorer?scene=afro" },
-  { tag: "TopCI", href: "/explorer?scene=cote-divoire" },
+  { tag: "Top Côte d’Ivoire", href: "/explorer?scene=cote-divoire" },
 ];
 
 function Item({ href, match, icon, label, count = 0 }: { href: string; match: string; icon: IconName; label: string; count?: number }) {
@@ -81,7 +81,7 @@ export default async function Header() {
           <h2>{tx("trends")}</h2>
           {TRENDS.map((t) => (
             <Link key={t.tag} href={t.href}>
-              # {t.tag}
+              {t.tag}
             </Link>
           ))}
         </div>

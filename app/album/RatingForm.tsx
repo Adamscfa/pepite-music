@@ -75,7 +75,7 @@ export default function RatingForm({
         {state.error && <p className="error">{state.error}</p>}
         {state.saved && !pending && !deleted && (
           <p className="success pop" key={state.at}>
-            ✨ Avis publié dans le fil.
+            Avis publié dans le fil.
           </p>
         )}
       </form>

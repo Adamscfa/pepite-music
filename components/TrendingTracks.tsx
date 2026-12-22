@@ -4,7 +4,6 @@ import Link from "next/link";
 import type { ChartTrack } from "@/lib/deezer";
 import { t as translate } from "@/lib/i18n";
 import Cover from "./Cover";
-import Icon from "./Icon";
 import { useLocale } from "./LocaleProvider";
 import PlayIcon from "./PlayIcon";
 import { usePlayer } from "./Player";
@@ -80,7 +79,6 @@ export default function TrendingTracks({
           <small>{t.artist}</small>
           {(counts[t.id] ?? 0) > 0 && (
             <small className="strip-stat">
-              <Icon name="flame" size={13} filled />{" "}
               {translate(locale, "reviewsCount").replace("{count}", String(counts[t.id]))}
             </small>
           )}

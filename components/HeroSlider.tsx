@@ -30,7 +30,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
     >
       <div className="hero-art" aria-hidden="true" key={`art-${index}`}>
         {slide.covers.slice(0, 5).map((src, i) => (
-          <img key={src} {...sharpImage(src, "140px")} alt="" style={{ "--i": i } as React.CSSProperties} />
+          <img key={src} {...sharpImage(src, i === 0 ? "290px" : "145px")} alt="" style={{ "--i": i } as React.CSSProperties} />
         ))}
       </div>
       <div className="hero-text" key={`text-${index}`}>

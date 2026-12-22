@@ -594,6 +594,14 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
      précis conserve les 56 px de marge même si l'ancienne règle mobile est
      présente. Vérifié dans le navigateur à 656 px de large, y compris avec
      l'ancienne règle injectée après le style. Aucun SQL.
+124. Nouvelle identité visuelle (22 décembre 2026, branche
+     `design/identite-pepite`) : vert du logo en aplats et jaune « pépite » pour
+     les étoiles (mode sombre), le bandeau et le bouton Publier ; titres condensés
+     (Sofia Sans Condensed) ; pochettes carrées ; avis séparés par des filets au
+     lieu de cartes. Suppression des dégradés, halos, flammes, couronnes et
+     hashtags, et textes d'accueil réécrits. Les couleurs et l'arrondi se règlent
+     dans `:root`, en haut de `app/globals.css`. Les images de partage, le Studio
+     et l'appli Android gardent l'ancien style. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -685,6 +693,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (recherche) | Renforcer le contraste et l'état sélectionné des filtres | Aucun SQL à exécuter |
 | Aucun (domaine) | Remplacer l'ancien domaine Vercel sur les affiches, SEO, notifications et configuration Android | Aucun SQL à exécuter |
 | Aucun (partage mobile) | Afficher les choix de partage dans un panneau adapté à l'écran du téléphone | Aucun SQL à exécuter |
+| Aucun (visuel) | Nouvelle identité visuelle : vert du logo, jaune « pépite », titres condensés | Aucun SQL à exécuter |
 | Aucun (partage d'avis) | Intégrer le partage de l'affiche verticale au bouton « Partager » et garder le lien à part | Aucun SQL à exécuter |
 | Aucun (interface) | Présenter les actions des avis façon Facebook, sans action de repartage | Aucun SQL à exécuter |
 | Aucun (commentaires) | Mentionner l'auteur, aligner les « J'aime » et ajouter des émojis rapides | Aucun SQL à exécuter |
@@ -859,6 +868,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] Google Search Console : la balise de vérification est sur le site
       (`verification` dans `app/layout.tsx`, 12 novembre 2026). Reste à cliquer
       sur **Valider**, puis envoyer `sitemap.xml` dans **Sitemaps**
+- [ ] Nouvelle identité visuelle : vérifier le profil, les messages, les notifications et les
+      commentaires avec un compte connecté, puis fusionner `design/identite-pepite` (aucun SQL)
 - [ ] (idées à ajouter ici)
 
 ## Idées mises de côté
