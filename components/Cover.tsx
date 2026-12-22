@@ -7,7 +7,7 @@ const SIZES = {
   l: "(max-width: 760px) 100vw, 340px",
 };
 
-// Pochette d'album. Sans image, on affiche un dégradé aux couleurs de Pépite.
+// Pochette d'album. Sans image, le fond neutre évite d'ajouter une couleur à la place.
 export default function Cover({
   src,
   size,
