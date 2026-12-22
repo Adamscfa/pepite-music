@@ -38,6 +38,12 @@ const PATHS = {
       <path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6" />
     </>
   ),
+  lock: (
+    <>
+      <rect x="4" y="10" width="16" height="11" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+    </>
+  ),
   trophy: (
     <>
       <path d="M8 4h8v5a4 4 0 0 1-8 0z" />

@@ -549,6 +549,15 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
 110. Défilement horizontal sans barre (22 décembre 2026) : masquer les barres
      visibles des carrousels et filtres, garder le geste horizontal et afficher
      une flèche de progression sur les rangées de classements. Aucun SQL.
+111. Classements plus fiables : ne pas précharger automatiquement les six
+     autres classements de genre depuis chaque page. Les requêtes `_rsc` observées
+     en production déclenchaient des chargements non demandés; un clic ouvre
+     toujours le classement choisi. Aucun SQL.
+112. Refonte des pages d'authentification : en-tête compact avec le logo
+     officiel et le thème, formulaire connexion/inscription modernisé,
+     affichage du mot de passe, états de chargement et erreurs accessibles.
+     Les actions Supabase, Google OAuth, la récupération du mot de passe et les
+     champs attendus sont conservés. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -588,6 +597,8 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (interface) | Empêcher le débordement horizontal du cadre et de la barre latérale | Aucun SQL à exécuter |
 | Aucun (configuration locale) | Connexion Supabase via `.env.local` | Aucun SQL à exécuter |
 | Aucun (diagnostic Cloudflare) | Comparer le symptôme côté propriétaire aux réponses du domaine public et au journal du build | Aucun SQL à exécuter |
+| Aucun (performance Classements) | Ne pas précharger les classements de genre non demandés | Aucun SQL à exécuter |
+| Aucun (interface authentification) | Refonte responsive de connexion, inscription et récupération | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Conversation façon WhatsApp : en-tête, fil défilant et saisie au-dessus du clavier | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Espacement de défilement pour éviter que la saisie masque la fin du fil | Aucun SQL à exécuter |
 | Aucun (interface mobile) | Caler la conversation sur le clavier uniquement quand il est ouvert | Aucun SQL à exécuter |
@@ -708,6 +719,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Corriger le chevauchement des filtres avec la liste de résultats (aucun SQL)
 - [x] Renforcer la visibilité des filtres et de leur état sélectionné (aucun SQL)
 - [x] Mettre à jour le domaine Pépite vers `https://pepite-music.com` dans les affiches, liens du site et configuration Android
+- [x] Éviter le préchargement automatique des six autres classements de genre, qui entraînait des chargements Deezer inutiles (aucun SQL)
+- [x] Refaire les formulaires et l'en-tête des pages d'authentification sans toucher aux actions Supabase (aucun SQL)
 - [x] Afficher correctement les options de partage sur téléphone (aucun SQL)
 - [x] Intégrer l'affiche d'un avis dans « Partager » et retirer le bouton story séparé (aucun SQL)
 - [x] Garder le pouce « J’aime », présenter les actions d'avis façon Facebook et retirer l'icône de repartage (aucun SQL)

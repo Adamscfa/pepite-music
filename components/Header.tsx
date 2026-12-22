@@ -109,7 +109,9 @@ export default async function Header() {
       <header className={me ? "top" : "top guest"}>
         <Link href="/" className="top-logo" aria-label="Pépite, accueil">
           <img src="/logo-mark.png" alt="" width={38} height={26} className="logo-mark" />
-          <span className="top-word">Pépite</span>
+          <span className="top-word">
+            Pépite<span className="auth-brand-suffix"> Music</span>
+          </span>
         </Link>
         <SearchBox locale={locale} />
         <span className="mobile-theme">

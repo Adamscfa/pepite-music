@@ -69,6 +69,7 @@ export default async function ChartsPage({ searchParams }: PageProps<"/classemen
             key={g.id}
             href={`/classements?genre=${g.id}`}
             className="chip"
+            prefetch={false}
             aria-current={!onlyTracks && !france && g.id === genre.id ? "page" : undefined}
           >
             {g.name}
