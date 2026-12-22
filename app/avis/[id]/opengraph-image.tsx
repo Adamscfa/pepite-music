@@ -1,41 +1,32 @@
-import { ImageResponse } from "next/og";
 import { getReview } from "@/lib/data";
-import { logoDataUri, OgBrand, ogSize, OgStars } from "@/lib/og";
+import { cut, OgCard, OgHeart, ogCardSize, ogImage, OgStars } from "@/lib/og";
 
-export const size = ogSize;
+export const size = ogCardSize;
 export const contentType = "image/png";
 export const alt = "Un avis sur Pépite";
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
-  const [review, logo] = await Promise.all([getReview(Number((await params).id)), logoDataUri()]);
-  const cover = review?.cover_url?.replace("250x250", "500x500");
-  const body = review?.body ? (review.body.length > 140 ? `${review.body.slice(0, 140)}…` : review.body) : "";
+  const review = await getReview(Number((await params).id));
+  if (!review) {
+    const title = "Avis introuvable";
+    const subtitle = "Note et critique tes albums sur Pépite";
+    return ogImage(<OgCard title={title} subtitle={subtitle} />, size, { display: title, body: subtitle });
+  }
 
-  return new ImageResponse(
-    (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#F3F2F7", padding: 60, gap: 56 }}>
-        {cover ? (
-          <img src={cover} width={420} height={420} style={{ borderRadius: 16, alignSelf: "center" }} alt="" />
-        ) : (
-          <div style={{ width: 420, height: 420, borderRadius: 16, background: "#2E9E6B", alignSelf: "center", display: "flex" }} />
-        )}
-        <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "space-between" }}>
-          <OgBrand logo={logo} />
-          {review ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <div style={{ fontSize: 28, color: "#625D78" }}>{`${review.profile.display_name} a noté`}</div>
-              <div style={{ fontSize: 54, fontWeight: 800, color: "#1B1830", lineHeight: 1.1 }}>{review.track_title ?? review.album_title}</div>
-              <div style={{ fontSize: 30, color: "#625D78" }}>{review.track_title ? `${review.artist_name} · ${review.album_title}` : review.artist_name}</div>
-              <OgStars value={review.rating} />
-              {body && <div style={{ fontSize: 28, color: "#1B1830", lineHeight: 1.35 }}>{`« ${body} »`}</div>}
-            </div>
-          ) : (
-            <div style={{ fontSize: 48, fontWeight: 800 }}>Avis introuvable</div>
-          )}
-          <div style={{ fontSize: 24, color: "#625D78" }}>Note et critique tes albums sur Pépite</div>
-        </div>
+  const title = cut(review.track_title ?? review.album_title, 60);
+  const subtitle = cut(review.track_title ? `${review.artist_name} · ${review.album_title}` : review.artist_name, 60);
+  const author = `${cut(review.profile.display_name, 28)} a noté`;
+  const body = review.body ? `« ${cut(review.body, 130)} »` : "";
+
+  return ogImage(
+    <OgCard cover={review.cover_url} kicker={author} title={title} subtitle={subtitle} compact={Boolean(body)}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <OgStars value={review.rating} size={30} />
+        {review.heart ? <OgHeart size={30} /> : null}
       </div>
-    ),
+      {body ? <div style={{ fontSize: 17, lineHeight: 1.35 }}>{body}</div> : null}
+    </OgCard>,
     size,
+    { display: title, body: `${subtitle}${body}${author}` },
   );
 }

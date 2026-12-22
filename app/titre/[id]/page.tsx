@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/titre/[id]">): Pr
   const description = count
     ? `${track.title} de ${track.artist} (album ${track.albumTitle}) : noté ${ratingText(average, count)} sur Pépite. Lis les avis et donne ta note.`
     : `${track.title} de ${track.artist} (album ${track.albumTitle}) : écoute l'extrait, donne ta note et ton avis sur Pépite.`;
-  return { title, description, alternates: { canonical: `/titre/${track.id}` }, openGraph: { title, description, images: [track.cover] } };
+  return { title, description, alternates: { canonical: `/titre/${track.id}` }, openGraph: { title, description } };
 }
 
 export default async function TrackPage({ params }: PageProps<"/titre/[id]">) {
