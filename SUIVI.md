@@ -626,7 +626,15 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
      ordinateur, la liste reste à gauche et la conversation s'ouvre à droite ;
      sur téléphone, la liste puis la conversation en plein écran. La liste est
      dans `app/messages/layout.tsx` et `InboxList.tsx`. Une longue conversation
-     s'ouvre maintenant tout en bas. Aucun SQL.
+     s'ouvre maintenant tout en bas. En ligne depuis la PR #168. Aucun SQL.
+129. Menu « ⋯ » des publications (22 décembre 2026, branche
+     `feat/menu-publication`, `components/PostMenu.tsx`). Lecteur : signaler, ne
+     plus suivre (si on suit l'auteur), à propos de ce compte, copier le lien,
+     masquer, accéder à la publication. Propriétaire : modifier (note, coup de
+     cœur, texte et hashtags), désactiver ou activer les commentaires, supprimer
+     avec une fenêtre de confirmation. Modifier ne remonte pas la publication dans
+     le fil. Commentaires désactivés : les anciens restent visibles et seul le
+     propriétaire peut encore écrire. SQL : `20-fermer-commentaires.sql`.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -693,6 +701,8 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | `16-retirer-videos.sql` | Supprimer les anciennes fonctions et tables vidéo (après avoir vidé le bucket dans Storage) | à exécuter |
 | `17-messages-abonnement-mutuel.sql` | Réserver la lecture et l'envoi des messages aux membres qui se suivent mutuellement | à exécuter |
 | `18-enregistrer-avis.sql` | Enregistrer des avis et les retrouver dans le menu « Enregistrés » | à exécuter |
+| `19-masquer-publications.sql` | « Masquer cette publication » | table présente (vérifié le 22 décembre 2026) |
+| `20-fermer-commentaires.sql` | Désactiver ou activer les commentaires d'une publication | à exécuter |
 | Aucun (hébergement Cloudflare) | Adaptateur OpenNext et configuration du Worker | Aucun SQL à exécuter |
 | Aucun (hébergement Cloudflare) | Activer le réglage requis pour la commande Preview Wrangler | Aucun SQL à exécuter |
 | Aucun (profil) | Consulter les listes d'abonnés et d'abonnements | Aucun SQL à exécuter |
@@ -841,7 +851,9 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Corriger le décalage en bas de la conversation mobile quand le clavier est fermé (aucun SQL)
 - [x] Empêcher la barre de saisie de remonter par-dessus les derniers messages sur téléphone (aucun SQL)
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
-- [ ] Exécuter `19-masquer-publications.sql` dans **Supabase > SQL Editor > Run** pour activer « Ça ne m'intéresse pas » sur les publications
+- [x] `19-masquer-publications.sql` : la table existe dans Supabase (vérifié le 22 décembre 2026)
+- [ ] Exécuter `20-fermer-commentaires.sql` dans **Supabase > SQL Editor > Run** pour activer « Désactiver les commentaires »
+- [ ] Après la mise en ligne, essayer le menu « ⋯ » avec un compte : modifier, désactiver les commentaires, masquer, ne plus suivre, signaler, supprimer un avis d'essai
 - [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
 - [x] E-mails envoyés par Brevo, modèles en français (vérifié le 1er novembre 2026)

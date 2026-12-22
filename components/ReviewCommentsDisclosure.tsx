@@ -57,6 +57,7 @@ export function ReviewCommentsPanel({
   authorId,
   me,
   meId,
+  closed = false,
 }: {
   id: string;
   reviewId: number;
@@ -64,6 +65,7 @@ export function ReviewCommentsPanel({
   authorId: string;
   me: Author | null;
   meId: string | null;
+  closed?: boolean;
 }) {
   const disclosure = useContext(CommentsDisclosureContext);
   if (!disclosure) throw new Error("ReviewCommentsPanel must be inside ReviewCommentsDisclosure");
@@ -155,6 +157,7 @@ export function ReviewCommentsPanel({
         comments={comments ?? []}
         me={me}
         meId={meId}
+        closed={closed}
         sheet
         loading={!comments && !error}
         loadError={error || undefined}

@@ -24,6 +24,7 @@ type Ctx = {
   me: Author | null;
   meId: string | null;
   childrenOf: Map<number, Comment[]>;
+  canWrite: boolean;
   replying: number | null;
   setReplying: (id: number | null) => void;
   locale: Locale;
@@ -36,6 +37,7 @@ export default function CommentThread({
   comments,
   me,
   meId,
+  closed = false,
   sheet = false,
   loading = false,
   loadError,
@@ -46,6 +48,8 @@ export default function CommentThread({
   comments: Comment[];
   me: Author | null;
   meId: string | null;
+  // Commentaires fermés : seul le propriétaire de la publication peut encore écrire.
+  closed?: boolean;
   sheet?: boolean;
   loading?: boolean;
   loadError?: string;
@@ -86,7 +90,8 @@ export default function CommentThread({
     );
   }, [roots, sort, childrenOf]);
 
-  const ctx: Ctx = { reviewId, authorId, me, meId, childrenOf, replying, setReplying, locale };
+  const locked = closed && meId !== authorId;
+  const ctx: Ctx = { reviewId, authorId, me, meId, canWrite: Boolean(me) && !locked, childrenOf, replying, setReplying, locale };
 
   return (
     <section className={`thread-box${sheet ? " thread-box-sheet" : ""}`} id={sheet ? undefined : "commentaires"}>
@@ -95,7 +100,9 @@ export default function CommentThread({
       </h2>
 
       <div className="thread-new">
-        {me ? (
+        {locked ? (
+          <p className="small thread-closed">{t(locale, "commentsClosed")}</p>
+        ) : me ? (
           <CommentForm
             reviewId={reviewId}
             me={me}
@@ -131,7 +138,7 @@ export default function CommentThread({
         <p className="thread-empty" role={loadError ? "alert" : loading ? "status" : undefined}>
           {loadError ?? (loading
             ? t(locale, "loadingComments")
-            : `${t(locale, "noCommentsYet")} ${t(locale, "startDiscussion")}`)}
+            : `${t(locale, "noCommentsYet")}${locked ? "" : ` ${t(locale, "startDiscussion")}`}`)}
         </p>
       )}
     </section>
@@ -175,7 +182,7 @@ function CommentItem({ comment: c, depth, ctx }: { comment: Comment; depth: numb
               <MentionText text={c.body} />
             </p>
             <div className="comment-actions">
-              {ctx.me && (
+              {ctx.canWrite && (
                 <button
                   type="button"
                   className="text-btn"

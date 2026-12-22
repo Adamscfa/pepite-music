@@ -5,8 +5,8 @@ import { formatScore, timeAgo } from "@/lib/format";
 import { getLocale } from "@/lib/server-locale";
 import { hasSupabaseConfig } from "@/lib/supabase/config";
 import AuthorLink from "./AuthorLink";
-import ReportButton from "./ReportButton";
-import { ReviewMeta } from "./ReviewCard";
+import PostMenu from "./PostMenu";
+import { menuReview, ReviewMeta } from "./ReviewCard";
 import Stars from "./Stars";
 
 // Morceaux communs aux pages album et chanson.
@@ -96,11 +96,9 @@ export async function MemberReviews({ reviews, canLike }: { reviews: Review[]; c
               <div className="who">
                 <AuthorLink user={r.profile} />
                 <Stars value={r.rating} heart={r.heart} /> · {timeAgo(r.updated_at)}
-                {me && me.id !== r.user_id && (
-                  <span style={{ marginLeft: "auto" }}>
-                    <ReportButton reviewId={r.id} locale={locale} />
-                  </span>
-                )}
+                <span style={{ marginLeft: "auto" }}>
+                  <PostMenu review={menuReview(r)} meId={me?.id ?? null} locale={locale} />
+                </span>
               </div>
               {r.body && <p>{r.body}</p>}
               <ReviewMeta review={r} canLike={canLike} canSave={Boolean(me)} locale={locale} />

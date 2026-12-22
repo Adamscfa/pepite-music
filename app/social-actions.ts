@@ -120,29 +120,30 @@ export async function toggleReaction(reviewId: number, emoji: string, on: boolea
 
 const REASONS = ["spam", "mechant", "hors-sujet", "autre"];
 
-export async function reportReview(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function reportReview(reviewId: number, reason: string): Promise<FormState> {
   const me = await getCurrentProfile();
   if (!me) return { error: LOGIN };
-  const reason = String(formData.get("reason"));
   if (!REASONS.includes(reason)) return { error: "Choisis une raison." };
-  const reviewId = Number(formData.get("review_id"));
-  if (!Number.isSafeInteger(reviewId) || reviewId <= 0) return { error: FAILED };
+  if (!validId(reviewId)) return { error: FAILED };
   const supabase = await createClient();
   const { error } = await supabase
     .from("reports")
     .insert({ review_id: reviewId, user_id: me.id, reason });
   // 23505 : déjà signalé par ce membre, on le remercie quand même.
   if (error && error.code !== "23505") return { error: FAILED };
-  revalidatePath("/", "layout");
   return { done: true };
 }
 
-// Cette publication ne sera plus proposée dans les fils de ce membre.
-export async function hideReview(_prev: FormState, formData: FormData): Promise<FormState> {
+// ---- Menu « ⋯ » d'une publication ----
+
+const validId = (id: number) => Number.isSafeInteger(id) && id > 0;
+
+// Cette publication ne sera plus proposée dans les fils de ce membre. « leave » : on était
+// sur la page de la publication, qui n'est plus visible pour lui, donc retour à l'accueil.
+export async function hideReview(reviewId: number, leave = false): Promise<{ error?: string }> {
   const me = await getCurrentProfile();
   if (!me) return { error: LOGIN };
-  const reviewId = Number(formData.get("review_id"));
-  if (!Number.isSafeInteger(reviewId) || reviewId <= 0) return { error: FAILED };
+  if (!validId(reviewId)) return { error: FAILED };
   const supabase = await createClient();
   const { error } = await supabase
     .from("hidden_reviews")
@@ -155,7 +156,83 @@ export async function hideReview(_prev: FormState, formData: FormData): Promise<
     return { error: FAILED };
   }
   revalidatePath("/", "layout");
-  return { done: true };
+  if (leave) redirect("/");
+  return {};
+}
+
+export async function unfollowAuthor(userId: string): Promise<{ error?: string }> {
+  const me = await getCurrentProfile();
+  if (!me) return { error: LOGIN };
+  const supabase = await createClient();
+  const { error } = await supabase.from("follows").delete().eq("follower_id", me.id).eq("following_id", userId);
+  if (error) return { error: FAILED };
+  revalidatePath("/", "layout");
+  return {};
+}
+
+export type AccountInfo = { bio: string; createdAt: string; reviews: number; followers: number };
+
+// « À propos de ce compte » : seulement des informations déjà publiques sur le profil.
+export async function getAccountInfo(userId: string): Promise<AccountInfo | null> {
+  const supabase = await createClient();
+  const [profile, reviews, followers] = await Promise.all([
+    supabase.from("profiles").select("bio, created_at").eq("id", userId).maybeSingle(),
+    supabase.from("reviews").select("id", { count: "exact", head: true }).eq("user_id", userId),
+    supabase.from("follows").select("follower_id", { count: "exact", head: true }).eq("following_id", userId),
+  ]);
+  if (!profile.data || reviews.error || followers.error) return null;
+  return {
+    bio: profile.data.bio ?? "",
+    createdAt: profile.data.created_at,
+    reviews: reviews.count ?? 0,
+    followers: followers.count ?? 0,
+  };
+}
+
+// Modifie la note, le coup de cœur et le texte. La date ne change pas : corriger une faute
+// ne remonte pas la publication en haut du fil.
+export async function updateReviewFromCard(
+  reviewId: number,
+  { rating, heart, body }: { rating: number; heart: boolean; body: string },
+): Promise<{ error?: string }> {
+  const [me, locale] = await Promise.all([getCurrentProfile(), getLocale()]);
+  if (!me) return { error: t(locale, "loginRequired") };
+  const text = String(body).trim();
+  if (!validId(reviewId) || !Number.isInteger(rating) || rating < 1 || rating > 5 || text.length > 2000) {
+    return { error: t(locale, "updatePublicationFailed") };
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("reviews")
+    .update({ rating, heart: Boolean(heart), body: text })
+    .eq("id", reviewId)
+    .eq("user_id", me.id)
+    .select("id")
+    .maybeSingle();
+  if (error || !data) return { error: t(locale, "updatePublicationFailed") };
+  revalidatePath("/", "layout");
+  return {};
+}
+
+// Ferme ou rouvre les commentaires (fichier 20). La base refuse elle-même les commentaires fermés.
+export async function setCommentsOff(reviewId: number, off: boolean): Promise<{ error?: string }> {
+  const [me, locale] = await Promise.all([getCurrentProfile(), getLocale()]);
+  if (!me) return { error: t(locale, "loginRequired") };
+  if (!validId(reviewId)) return { error: t(locale, "updatePublicationFailed") };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("reviews")
+    .update({ comments_off: Boolean(off) })
+    .eq("id", reviewId)
+    .eq("user_id", me.id)
+    .select("id")
+    .maybeSingle();
+  if (error?.code === "42703" || error?.code === "PGRST204") {
+    return { error: "Il manque une mise à jour de la base (fichier 20 à exécuter dans Supabase)." };
+  }
+  if (error || !data) return { error: t(locale, "updatePublicationFailed") };
+  revalidatePath("/", "layout");
+  return {};
 }
 
 // ---- Commentaires ----
@@ -175,6 +252,8 @@ export async function addComment(_prev: FormState, formData: FormData): Promise<
     .insert({ review_id: reviewId, user_id: me.id, body, ...(parentId ? { parent_id: parentId } : {}) });
   if (error) {
     if (tooFast(error)) return { error: t(locale, "commentTooFast") };
+    // 42501 : refusé par les règles de la base, donc commentaires fermés.
+    if (error.code === "42501") return { error: t(locale, "commentsClosed") };
     if (parentId) return { error: t(locale, "commentRepliesDisabled") };
     return { error: t(locale, "commentFailed") };
   }
@@ -214,7 +293,7 @@ export async function deleteComment(formData: FormData) {
   revalidatePath("/", "layout");
 }
 
-export async function deleteReviewFromCard(reviewId: number): Promise<{ error?: string }> {
+export async function deleteReviewFromCard(reviewId: number, leave = false): Promise<{ error?: string }> {
   const [me, locale] = await Promise.all([getCurrentProfile(), getLocale()]);
   if (!me) return { error: t(locale, "loginRequired") };
   if (!Number.isSafeInteger(reviewId) || reviewId <= 0) {
@@ -233,6 +312,7 @@ export async function deleteReviewFromCard(reviewId: number): Promise<{ error?: 
 
   revalidatePath("/", "layout");
   revalidatePath(`/avis/${reviewId}`);
+  if (leave) redirect("/");
   return {};
 }
 
