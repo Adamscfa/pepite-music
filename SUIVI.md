@@ -621,7 +621,12 @@ Tout a été construit le 25 octobre 2026 (pull requests n°1 à n°8).
      L'affiche Top 10 est noire par défaut ; « Selon le pays » et les autres
      couleurs restent au choix. Après un changement de style, augmenter
      `STUDIO_IMAGE_VERSION` (`lib/studio.ts`) pour écarter les images en cache.
-     Aucun SQL.
+     En ligne depuis la PR #167. Aucun SQL.
+128. Nouvelle messagerie (22 décembre 2026, branche `design/messagerie`) : sur
+     ordinateur, la liste reste à gauche et la conversation s'ouvre à droite ;
+     sur téléphone, la liste puis la conversation en plein écran. La liste est
+     dans `app/messages/layout.tsx` et `InboxList.tsx`. Une longue conversation
+     s'ouvre maintenant tout en bas. Aucun SQL.
 
 Aussi en place : connexion par e-mail et avec Google, thème clair/sombre,
 images de partage (aperçus de liens et « story » d'un avis), page artiste.
@@ -717,6 +722,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (visuel) | Images de partage (aperçus de liens et story d'un avis) au nouveau style | Aucun SQL à exécuter |
 | Aucun (visuel) | Couleurs noir et vert du logo, site noir par défaut | Aucun SQL à exécuter |
 | Aucun (Studio) | Affiches, carrousels et vidéos au noir et vert | Aucun SQL à exécuter |
+| Aucun (messagerie) | Messagerie en deux colonnes, version simple sur téléphone | Aucun SQL à exécuter |
 | Aucun (partage d'avis) | Intégrer le partage de l'affiche verticale au bouton « Partager » et garder le lien à part | Aucun SQL à exécuter |
 | Aucun (interface) | Présenter les actions des avis façon Facebook, sans action de repartage | Aucun SQL à exécuter |
 | Aucun (commentaires) | Mentionner l'auteur, aligner les « J'aime » et ajouter des émojis rapides | Aucun SQL à exécuter |
@@ -898,8 +904,12 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
   WhatsApp pour vérifier l'aperçu.
 - [x] Couleurs noir et vert : vérifier profil, messages et notifications avec un compte connecté,
   puis fusionner `design/noir-et-vert` (aucun SQL).
-- [ ] Studio noir et vert : essayer un carrousel, une affiche et une vidéo avec le compte admin,
-  puis fusionner `design/studio-noir-et-vert` (aucun SQL).
+- [ ] Studio noir et vert : essayer un carrousel, une affiche et une vidéo avec le compte admin
+  (en ligne depuis la PR #167).
+- [ ] Messagerie : essayer l'envoi, la recommandation d'album et la suppression avec un compte
+  connecté, sur ordinateur et téléphone (`design/messagerie`, aucun SQL).
+- [ ] Deezer : demander un accord (conditions du 27 octobre 2026 : accès sur approbation, usage
+  non commercial). Mis de côté pour l'instant.
 - [ ] Passer aussi les couleurs de lancement de l'appli Android au noir et vert.
 
 ## Idées mises de côté

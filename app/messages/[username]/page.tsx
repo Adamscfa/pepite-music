@@ -42,7 +42,7 @@ export default async function ThreadPage({ params }: PageProps<"/messages/[usern
         count={messages.length}
         lastFromFriend={messages.at(-1)?.sender_id === friend.id}
       />
-      <div className="chat">
+      <div className="chat" key={friend.id}>
         <ThreadView
           messages={messages}
           meId={me.id}
