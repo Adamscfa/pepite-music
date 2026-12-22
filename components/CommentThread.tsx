@@ -134,8 +134,8 @@ export default function CommentThread({
 
 function CommentItem({ comment: c, depth, ctx }: { comment: Comment; depth: number; ctx: Ctx }) {
   const replies = ctx.childrenOf.get(c.id) ?? [];
-  // Peu de réponses : on les montre ; beaucoup : on les replie.
-  const [open, setOpen] = useState(replies.length <= 2);
+  // Les réponses sont repliées par défaut, quel que soit leur nombre.
+  const [open, setOpen] = useState(false);
   const total = countAll(c.id, ctx.childrenOf);
 
   return (
