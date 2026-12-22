@@ -24,3 +24,9 @@ export async function createClient() {
     },
   });
 }
+
+// Vrai si personne n'est connecté (visiteur ou robot) : aucun cookie de session Supabase.
+export async function isVisitor(): Promise<boolean> {
+  const cookieStore = await cookies();
+  return !cookieStore.getAll().some(({ name }) => name.startsWith("sb-") && name.includes("auth-token"));
+}

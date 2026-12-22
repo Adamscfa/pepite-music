@@ -1,8 +1,8 @@
 import "server-only";
 import { createClient as createAnonClient } from "@supabase/supabase-js";
-import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { tally, weekStart, type Contributor, type Profile, type WeeklyAlbum } from "./data";
+import { countReviews, getReviewedMusic, tally, weekStart, type Contributor, type Profile, type WeeklyAlbum } from "./data";
+import { shared } from "./shared-cache";
 import { hasSupabaseConfig, supabaseKey, supabaseUrl } from "./supabase/config";
 import { getTrends, type Trends } from "./trends";
 
@@ -18,9 +18,9 @@ const anon = () => createAnonClient(supabaseUrl, supabaseKey, { auth: { persistS
 const REVIEW_AUTHORS =
   "user_id, hidden, profile:profiles!reviews_user_id_fkey!inner(username, display_name, avatar_url, is_demo)";
 
-const topContributors = unstable_cache(
-  async (): Promise<Contributor[]> => {
-    if (!hasSupabaseConfig) return [];
+const topContributors = () =>
+  shared("accueil-contributeurs", KEEP, async (): Promise<Contributor[] | null> => {
+    if (!hasSupabaseConfig) return null;
     const { data } = await anon()
       .from("reviews")
       .select(REVIEW_AUTHORS)
@@ -31,8 +31,9 @@ const topContributors = unstable_cache(
         hidden?: boolean;
         profile: Pick<Profile, "username" | "display_name" | "avatar_url" | "is_demo">;
       }[]>();
+    if (!data) return null;
     const byUser = new Map<string, Contributor>();
-    for (const r of data ?? []) {
+    for (const r of data) {
       if (r.hidden || !r.profile) continue;
       const c = byUser.get(r.user_id) ?? {
         username: r.profile.username,
@@ -45,37 +46,21 @@ const topContributors = unstable_cache(
       byUser.set(r.user_id, c);
     }
     return [...byUser.values()].sort((a, b) => b.count - a.count).slice(0, 10);
-  },
-  ["accueil-contributeurs"],
-  { revalidate: KEEP },
-);
+  });
 
-const weekly = unstable_cache(
-  async (week: string, lastWeek: string): Promise<{ current: WeeklyAlbum[]; lastWinner: WeeklyAlbum | null }> => {
-    if (!hasSupabaseConfig) return { current: [], lastWinner: null };
+type Weekly = { current: WeeklyAlbum[]; lastWinner: WeeklyAlbum | null };
+
+const weekly = (week: string, lastWeek: string) =>
+  shared(`accueil-pepite-${week}`, KEEP, async (): Promise<Weekly | null> => {
+    if (!hasSupabaseConfig) return null;
     const db = anon();
     const [thisWeek, previous] = await Promise.all([
       db.from("weekly_votes").select("*").eq("week", week),
       db.from("weekly_votes").select("*").eq("week", lastWeek),
     ]);
-    return { current: tally(thisWeek.data ?? []), lastWinner: tally(previous.data ?? [])[0] ?? null };
-  },
-  ["accueil-pepite-semaine"],
-  { revalidate: KEEP },
-);
-
-// Nombre d'avis par album ou par titre (en liste de paires : une Map ne se garde pas).
-const counts = unstable_cache(
-  async (column: "album_id" | "track_id", ids: number[]): Promise<[number, number][]> => {
-    if (!hasSupabaseConfig || !ids.length) return [];
-    const { data } = await anon().from("reviews").select(column).in(column, ids);
-    const out = new Map<number, number>();
-    for (const r of (data ?? []) as Record<string, number>[]) out.set(r[column], (out.get(r[column]) ?? 0) + 1);
-    return [...out.entries()];
-  },
-  ["accueil-compteurs"],
-  { revalidate: KEEP },
-);
+    if (!thisWeek.data || !previous.data) return null;
+    return { current: tally(thisWeek.data), lastWinner: tally(previous.data)[0] ?? null };
+  });
 
 // Les tendances du visiteur (selon son pays) : partagées par le bandeau du haut,
 // la colonne de droite et les bandeaux du téléphone.
@@ -92,26 +77,17 @@ export type HomeExtras = {
 // cache() : si la colonne de droite et les bandeaux du téléphone le demandent tous les
 // deux pendant la même visite, le travail n'est fait qu'une fois.
 export const getHomeExtras = cache(async (): Promise<HomeExtras> => {
-  const [trends, contributors, week] = await Promise.all([
+  const [trends, contributors, week, reviewed] = await Promise.all([
     getHomeTrends(),
     topContributors(),
     weekly(weekStart(), weekStart(1)),
-  ]);
-  const [albumCounts, trackCounts] = await Promise.all([
-    counts(
-      "album_id",
-      trends.albums.map((a) => a.id),
-    ),
-    counts(
-      "track_id",
-      trends.tracks.map((t) => t.id),
-    ),
+    hasSupabaseConfig ? getReviewedMusic() : null,
   ]);
   return {
     trends,
-    contributors,
-    weekly: week,
-    albumCounts: new Map(albumCounts),
-    trackCounts: new Map(trackCounts),
+    contributors: contributors ?? [],
+    weekly: week ?? { current: [], lastWinner: null },
+    albumCounts: countReviews(reviewed ?? [], 0, trends.albums.map((a) => a.id)),
+    trackCounts: countReviews(reviewed ?? [], 1, trends.tracks.map((t) => t.id)),
   };
 });
