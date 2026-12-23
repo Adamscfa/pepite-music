@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import LanguageSelector from "@/components/LanguageSelector";
+import SoundToggle from "@/components/SoundToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import { readTheme } from "@/lib/theme";
 import { t } from "@/lib/i18n";
@@ -34,6 +35,13 @@ export default async function SettingsPage() {
           <p className="small">{t(locale, "themeDescription")}</p>
         </div>
         <ThemeToggle initial={theme} withLabel locale={locale} />
+      </section>
+      <section className="box account-setting">
+        <div>
+          <h2>{t(locale, "sounds")}</h2>
+          <p className="small">{t(locale, "soundsDescription")}</p>
+        </div>
+        <SoundToggle locale={locale} />
       </section>
       <Link href="/reglages/bloques" className="link-under">
         {t(locale, "blockedMembers")}

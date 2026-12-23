@@ -15,12 +15,15 @@ self.addEventListener("push", (event) => {
       } catch {
         // Pas de réseau : on garde le message par défaut.
       }
+      // Pépite est déjà à l'écran : la page joue son propre son, inutile de sonner deux fois.
+      const pages = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       await self.registration.showNotification(news.title, {
         body: news.body,
         icon: "/icons/icon-192.png",
         badge: "/icons/badge-96.png",
         tag: news.tag,
         renotify: Boolean(news.tag),
+        silent: pages.some((page) => page.visibilityState === "visible"),
         data: { url: news.url || "/" },
       });
     })(),

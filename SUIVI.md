@@ -705,6 +705,16 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     supprimer « seulement pour moi » affichent « Pas encore disponible » ; le
     reste marche. La fenêtre de `PostMenu.tsx` est devenue `PostDialog.tsx`,
     partagée. Le SQL n'a pas pu être essayé avant (pas de base d'essai).
+    En ligne depuis la PR #175.
+
+136. Sons des messages et notifications (23 décembre 2026, branche
+    `feat/sons-notifications`, aucun SQL) : un petit son, choisi par le
+    propriétaire, quand Pépite est ouvert (`lib/sounds.ts`, fichier
+    `public/sons/nouveaute.mp3`, le même pour les deux). Réglage « Sons » dans Paramètres, gardé sur l'appareil,
+    activé par défaut. Pas de son pour une conversation coupée ou un membre
+    bloqué, et un seul son si plusieurs nouveautés arrivent ensemble. Le
+    navigateur exige un premier toucher sur la page avant tout son. Appli
+    fermée, c'est le son du téléphone qui sert : un site ne peut pas le choisir.
 
 ## Base de données Supabase
 
@@ -770,7 +780,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | `18-enregistrer-avis.sql` | Enregistrer des avis et les retrouver dans le menu « Enregistrés » | à exécuter |
 | `19-masquer-publications.sql` | « Masquer cette publication » | table présente (vérifié le 22 décembre 2026) |
 | `20-fermer-commentaires.sql` | Désactiver ou activer les commentaires d'une publication | exécuté (vérifié le 22 décembre 2026) |
-| `21-options-conversation.sql` | Couper les notifications d'une conversation, la supprimer seulement pour soi | à exécuter |
+| `21-options-conversation.sql` | Couper les notifications d'une conversation, la supprimer seulement pour soi | exécuté (table et droits vérifiés le 23 décembre 2026) |
 | Aucun (hébergement Cloudflare) | Adaptateur OpenNext et configuration du Worker | Aucun SQL à exécuter |
 | Aucun (hébergement Cloudflare) | Activer le réglage requis pour la commande Preview Wrangler | Aucun SQL à exécuter |
 | Aucun (profil) | Consulter les listes d'abonnés et d'abonnements | Aucun SQL à exécuter |
@@ -922,7 +932,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] `19-masquer-publications.sql` : la table existe dans Supabase (vérifié le 22 décembre 2026)
 - [x] Exécuter `20-fermer-commentaires.sql` (vérifié le 22 décembre 2026)
 - [x] Messages : le message envoyé reste au-dessus de la barre (confirmé par le propriétaire le 23 décembre 2026)
-- [ ] Exécuter `21-options-conversation.sql` dans **Supabase > SQL Editor > Run**, puis vérifier aussitôt que les conversations s'ouvrent toujours
+- [x] Exécuter `21-options-conversation.sql` (vérifié le 23 décembre 2026)
+- [ ] Sons : essayer avec deux comptes, sur ordinateur, Android et iPhone
 - [ ] Menu « ••• » des conversations : essayer avec deux comptes (couper les notifications, supprimer pour moi, supprimer pour nous deux, bloquer)
 - [ ] Messages : vérifier sur un vrai téléphone que le clavier reste ouvert après l'envoi
 - [ ] Commentaires façon TikTok / Instagram (en ligne depuis la PR #172) : essayer avec un compte (écrire, répondre, supprimer, aimer) sur téléphone
