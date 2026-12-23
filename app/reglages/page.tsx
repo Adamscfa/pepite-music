@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import LanguageSelector from "@/components/LanguageSelector";
+import PushSettings from "@/components/PushSettings";
 import SoundToggle from "@/components/SoundToggle";
 import ThemeToggle from "@/components/ThemeToggle";
+import { getCurrentProfile } from "@/lib/data";
 import { readTheme } from "@/lib/theme";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/server-locale";
@@ -14,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SettingsPage() {
-  const [locale, cookieStore] = await Promise.all([getLocale(), cookies()]);
+  const [locale, cookieStore, me] = await Promise.all([getLocale(), cookies(), getCurrentProfile()]);
   const theme = readTheme(cookieStore.get("theme")?.value);
 
   return (
@@ -36,6 +38,15 @@ export default async function SettingsPage() {
         </div>
         <ThemeToggle initial={theme} withLabel locale={locale} />
       </section>
+      {me && (
+        <section className="box account-setting">
+          <div>
+            <h2>{t(locale, "notificationsSettings")}</h2>
+            <p className="small">{t(locale, "notificationsSettingsDescription")}</p>
+          </div>
+          <PushSettings locale={locale} />
+        </section>
+      )}
       <section className="box account-setting">
         <div>
           <h2>{t(locale, "sounds")}</h2>

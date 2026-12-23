@@ -68,13 +68,20 @@ export default function BrowserInstallPrompt({ locale }: { locale: Locale }) {
       event.preventDefault();
       setInstall(event as InstallEvent);
     };
-    const timer = window.setTimeout(() => {
+    let timer: number;
+    const show = () => {
+      // Un seul encadré à la fois : on attend que celui des notifications soit fermé.
+      if (document.querySelector(".browser-install-prompt")) {
+        timer = window.setTimeout(show, 5000);
+        return;
+      }
       const installed =
         window.matchMedia("(display-mode: standalone)").matches ||
         (navigator as Navigator & { standalone?: boolean }).standalone === true;
       markPromptSeen();
       if (!installed) setVisible(true);
-    }, 12000);
+    };
+    timer = window.setTimeout(show, 12000);
     const onInstalled = () => {
       markPromptSeen();
       window.clearTimeout(timer);

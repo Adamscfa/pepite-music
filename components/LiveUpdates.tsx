@@ -71,6 +71,18 @@ export default function LiveUpdates({ userId }: { userId: string }) {
     const gestures = ["click", "touchend", "keydown"] as const;
     gestures.forEach((name) => document.addEventListener(name, onGesture, { passive: true }));
 
+    // Sur ordinateur, la notification du système reste muette si cette page joue le son de Pépite
+    // à sa place (voir public/sw.js). Sons coupés dans Paramètres : silence aussi.
+    const onWorker = (event: MessageEvent) => {
+      if (event.data !== "pepite-son" || !event.ports[0]) return;
+      const quiet = !soundsOn();
+      const ready = soundsReady();
+      if (!quiet && ready) playSound();
+      event.ports[0].postMessage(quiet || ready);
+    };
+    navigator.serviceWorker?.addEventListener("message", onWorker);
+    navigator.serviceWorker?.startMessages();
+
     const onVisible = () => {
       if (document.visibilityState === "visible") refresh();
     };
@@ -123,6 +135,7 @@ export default function LiveUpdates({ userId }: { userId: string }) {
       cancelled = true;
       clearTimeout(pending);
       document.removeEventListener("visibilitychange", onVisible);
+      navigator.serviceWorker?.removeEventListener("message", onWorker);
       gestures.forEach((name) => document.removeEventListener(name, onGesture));
       if (supabase && channel) supabase.removeChannel(channel);
     };
