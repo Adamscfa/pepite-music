@@ -1,5 +1,4 @@
 import "server-only";
-import { createPrivateKey, sign, type KeyObject } from "node:crypto";
 import { siteUrl } from "./site";
 import type { createClient } from "./supabase/server";
 
@@ -8,7 +7,7 @@ import type { createClient } from "./supabase/server";
 // au site ce qu'il y a de neuf (/api/push/latest). Rien de privé ne transite donc
 // par les serveurs de Google, Apple ou Mozilla.
 //
-// Clés à mettre dans Vercel > Settings > Environment Variables (voir le README) :
+// Clés à mettre dans Cloudflare (voir le README) :
 // NEXT_PUBLIC_VAPID_PUBLIC_KEY et VAPID_PRIVATE_KEY.
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 const PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY ?? "";
@@ -18,25 +17,29 @@ export const hasPush = Boolean(PUBLIC_KEY && PRIVATE_KEY);
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-let key: KeyObject | null = null;
-function privateKey(): KeyObject {
+// « crypto.subtle » et non « node:crypto » : le sign() de Cloudflare refuse une clé déjà préparée.
+let key: CryptoKey | null = null;
+async function privateKey(): Promise<CryptoKey> {
   if (key) return key;
   const pub = Buffer.from(PUBLIC_KEY, "base64url"); // 65 octets : 0x04, puis x et y
-  key = createPrivateKey({
-    key: {
+  key = await crypto.subtle.importKey(
+    "jwk",
+    {
       kty: "EC",
       crv: "P-256",
       d: PRIVATE_KEY,
       x: pub.subarray(1, 33).toString("base64url"),
       y: pub.subarray(33, 65).toString("base64url"),
     },
-    format: "jwk",
-  });
+    { name: "ECDSA", namedCurve: "P-256" },
+    false,
+    ["sign"],
+  );
   return key;
 }
 
 // Signature « VAPID » : prouve au service de notifications que c'est bien Pépite qui envoie.
-function authorization(endpoint: string): string {
+async function authorization(endpoint: string): Promise<string> {
   const part = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
   const head = part({ typ: "JWT", alg: "ES256" });
   const body = part({
@@ -44,11 +47,12 @@ function authorization(endpoint: string): string {
     exp: Math.floor(Date.now() / 1000) + 12 * 3600,
     sub: SUBJECT,
   });
-  const signature = sign("sha256", Buffer.from(`${head}.${body}`), {
-    key: privateKey(),
-    dsaEncoding: "ieee-p1363",
-  }).toString("base64url");
-  return `vapid t=${head}.${body}.${signature}, k=${PUBLIC_KEY}`;
+  const signature = await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" },
+    await privateKey(),
+    new TextEncoder().encode(`${head}.${body}`),
+  );
+  return `vapid t=${head}.${body}.${Buffer.from(signature).toString("base64url")}, k=${PUBLIC_KEY}`;
 }
 
 // Envoie un « réveil » à ces appareils. Ceux qui n'existent plus sont signalés à forget().
@@ -63,7 +67,7 @@ export async function wakeUp(endpoints: string[], forget: (endpoint: string) => 
         try {
           const res = await fetch(endpoint, {
             method: "POST",
-            headers: { TTL: "86400", Urgency: "high", Authorization: authorization(endpoint), "Content-Length": "0" },
+            headers: { TTL: "86400", Urgency: "high", Authorization: await authorization(endpoint), "Content-Length": "0" },
           });
           // 404 / 410 : l'appareil s'est désabonné, on l'oublie.
           if (res.status === 404 || res.status === 410) {

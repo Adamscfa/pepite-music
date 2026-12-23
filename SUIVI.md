@@ -715,6 +715,15 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     bloqué, et un seul son si plusieurs nouveautés arrivent ensemble. Le
     navigateur exige un premier toucher sur la page avant tout son. Appli
     fermée, c'est le son du téléphone qui sert : un site ne peut pas le choisir.
+    En ligne depuis la PR #176.
+
+137. Notifications du téléphone (23 décembre 2026, branche
+    `fix/notifications-telephone`, aucun SQL) : elles ne s'affichaient jamais,
+    pour deux raisons. Le site en ligne n'a pas de clé publique VAPID, donc le
+    bouton « Activer les notifications » est caché. Et l'envoi aurait échoué
+    même avec les clés : Cloudflare refusait la façon de signer (`lib/push.ts`,
+    corrigé et essayé dans le moteur Cloudflare avec des clés jetables).
+    Les clés restent à créer et à ajouter par le propriétaire.
 
 ## Base de données Supabase
 
@@ -851,7 +860,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Nouvelle interface en ligne (pull request n°11)
 - [ ] Confirmer que `06-comptes-demo.sql` a bien marché (membres « Démo » sur l'accueil)
 - [ ] Exécuter `07-temps-reel.sql` (si ce n'est pas fait), puis `08-grande-mise-a-jour.sql` (nécessaire pour enregistrer les changements de profil)
-- [ ] Ajouter les clés `NEXT_PUBLIC_VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` dans Vercel, puis redéployer
+- [ ] Ajouter dans **Cloudflare** les clés `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (variable de build) et `VAPID_PRIVATE_KEY` (secret), relancer un build, puis activer les notifications sur un téléphone (voir le README)
 - [ ] Se mettre administrateur (`is_admin` dans la table `profiles`)
 - [ ] Exécuter `10-lancement.sql`, puis `11-invitations.sql`
 - [ ] Exécuter `12-pseudos-modifiables.sql` après le fichier 11 (nécessaire pour changer de pseudo et garder les anciens liens)
