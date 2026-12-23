@@ -30,6 +30,15 @@ final class Notifications {
         memoire(contexte).edit().putBoolean("abonne", oui).apply();
     }
 
+    /** Heure du dernier message déjà annoncé, pour ne pas réafficher ce que le membre a balayé. */
+    static long dernierMessage(Context contexte) {
+        return memoire(contexte).getLong("dernierMessage", 0);
+    }
+
+    static void retenirMessage(Context contexte, long heure) {
+        memoire(contexte).edit().putLong("dernierMessage", heure).apply();
+    }
+
     /** « granted », « denied » ou « default », comme dans un navigateur. */
     static String permission(Activity activite) {
         if (activite.getSystemService(NotificationManager.class).areNotificationsEnabled()) return "granted";

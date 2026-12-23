@@ -787,6 +787,12 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     qui commence par `https://fcm.googleapis.com/pepite-app/`. Testé sur un
     téléphone virtuel avec de faux réveils ; l'envoi réel reste à essayer.
 
+144. Notifications de l'application : tous les messages non lus (23 décembre 2026,
+    branche `fix/messages-non-lus`, aucun SQL). Une notification par personne, avec
+    ses 7 derniers messages non lus, au lieu du dernier seulement.
+    `/api/push/latest` renvoie en plus `conversations` ; les navigateurs l'ignorent.
+    Une notification balayée ne revient pas. Demande l'application 1.3.0.
+
 ## Base de données Supabase
 
 Les fichiers du dossier `supabase/` se collent un par un dans

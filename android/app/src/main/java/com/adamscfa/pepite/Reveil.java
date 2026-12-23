@@ -8,10 +8,12 @@ import android.webkit.CookieManager;
 
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.app.Person;
 
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -43,11 +45,52 @@ public final class Reveil extends FirebaseMessagingService {
             texte = nouveaute.optString("body", texte);
             chemin = nouveaute.optString("url", chemin);
             etiquette = nouveaute.optString("tag", etiquette);
+            if (afficherConversations(nouveaute.optJSONArray("conversations"), etiquette)) return;
         } catch (IOException | JSONException e) {
             // Pas de réseau : on garde le message par défaut.
             Log.w("Pepite", "Nouveauté illisible", e);
         }
-        afficher(titre, texte, chemin, etiquette);
+        afficher(etiquette, preparer(chemin)
+                .setContentTitle(titre)
+                .setContentText(texte)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(texte)));
+    }
+
+    /**
+     * Une notification par personne, avec tous ses messages non lus. Renvoie vrai si la nouveauté
+     * du moment est l'un de ces messages, et n'a donc plus besoin de sa propre notification.
+     */
+    private boolean afficherConversations(JSONArray conversations, String nouveaute) throws JSONException {
+        if (conversations == null) return false;
+        boolean comprise = false;
+        long dejaVu = Notifications.dernierMessage(this);
+        long dernier = dejaVu;
+        // De la plus ancienne à la plus récente : la dernière affichée se place en haut.
+        for (int i = conversations.length() - 1; i >= 0; i--) {
+            JSONObject conversation = conversations.getJSONObject(i);
+            JSONArray messages = conversation.getJSONArray("messages");
+            String etiquette = conversation.getString("tag");
+            long heure = messages.getJSONObject(messages.length() - 1).getLong("at");
+            boolean duMoment = etiquette.equals(nouveaute);
+            comprise |= duMoment;
+            if (heure <= dejaVu && !duMoment) continue;
+            dernier = Math.max(dernier, heure);
+
+            Person personne = new Person.Builder().setName(conversation.getString("title")).build();
+            NotificationCompat.MessagingStyle fil =
+                    new NotificationCompat.MessagingStyle(new Person.Builder().setName(getString(R.string.moi)).build());
+            for (int m = 0; m < messages.length(); m++) {
+                JSONObject message = messages.getJSONObject(m);
+                fil.addMessage(message.getString("text"), message.getLong("at"), personne);
+            }
+            afficher(etiquette, preparer(conversation.getString("url"))
+                    .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                    .setWhen(heure)
+                    .setNumber(messages.length())
+                    .setStyle(fil));
+        }
+        Notifications.retenirMessage(this, dernier);
+        return comprise;
     }
 
     private String demander() throws IOException {
@@ -78,7 +121,7 @@ public final class Reveil extends FirebaseMessagingService {
         }
     }
 
-    private void afficher(String titre, String texte, String chemin, String etiquette) {
+    private NotificationCompat.Builder preparer(String chemin) {
         // Seulement une page de Pépite.
         boolean interne = chemin.startsWith("/") && !chemin.startsWith("//");
         Intent ouvrir = new Intent(Intent.ACTION_VIEW,
@@ -86,22 +129,21 @@ public final class Reveil extends FirebaseMessagingService {
         PendingIntent toucher = PendingIntent.getActivity(this, 0, ouvrir,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        Notifications.creerCanal(this);
-        NotificationManagerCompat gestionnaire = NotificationManagerCompat.from(this);
-        if (!gestionnaire.areNotificationsEnabled()) return;
-        gestionnaire.notify(etiquette, 0, new NotificationCompat.Builder(this, Notifications.CANAL)
+        return new NotificationCompat.Builder(this, Notifications.CANAL)
                 .setSmallIcon(R.drawable.logo_notification)
                 .setColor(getColor(R.color.vert))
-                .setContentTitle(titre)
-                .setContentText(texte)
-                .setStyle(new NotificationCompat.BigTextStyle().bigText(texte))
                 .setContentIntent(toucher)
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setSound(Notifications.son(this)) // Avant Android 8 ; ensuite, c'est le canal qui décide.
                 .setDefaults(NotificationCompat.DEFAULT_VIBRATE)
                 // Pépite est à l'écran : la page joue déjà le son.
-                .setSilent(MainActivity.aLEcran)
-                .build());
+                .setSilent(MainActivity.aLEcran);
+    }
+
+    private void afficher(String etiquette, NotificationCompat.Builder notification) {
+        Notifications.creerCanal(this);
+        NotificationManagerCompat gestionnaire = NotificationManagerCompat.from(this);
+        if (gestionnaire.areNotificationsEnabled()) gestionnaire.notify(etiquette, 0, notification.build());
     }
 }
