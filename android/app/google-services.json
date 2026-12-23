@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "133777899652",
+    "project_id": "pepite-music",
+    "storage_bucket": "pepite-music.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:133777899652:android:b11b7b8e171c691e55c2d1",
+        "android_client_info": {
+          "package_name": "com.adamscfa.pepite"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCTmt5BM7cd4tYHIRaeAaKbeuo9upvkRpQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

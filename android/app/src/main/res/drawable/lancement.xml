@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Même logo, même taille et même place que l'écran de lancement d'Android 12 et plus. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/noir" />
+    <item
+        android:width="288dp"
+        android:height="288dp"
+        android:drawable="@drawable/logo_lancement"
+        android:gravity="center" />
+</layer-list>

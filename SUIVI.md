@@ -768,6 +768,25 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     fermé sur l'ordinateur, c'est le son de l'appareil ; seule une vraie
     application Android pourrait changer cela.
 
+142. Application Android sans Chrome (23 décembre 2026, branche
+    `feat/appli-android`, aucun SQL) : le projet lié à Chrome (n°36) est remplacé
+    par une vraie application (`android/app`) qui affiche le site dans sa propre
+    fenêtre. Partage, enregistrement d'images, copie, choix de photo, liens
+    externes, bouton retour et écran « Pas de connexion ». Logo de lancement et
+    icône redessinés en vectoriel (l'image du site, 437 pixels, était floue en
+    grand). `node android/construire.mjs` fabrique l'APK d'essai, la clé, puis
+    l'APK et l'AAB à publier (voir `android/LISEZ-MOI.md`). Testée sur un
+    téléphone virtuel, sans compte connecté.
+
+143. Notifications de l'application Android (23 décembre 2026, même branche, aucun
+    SQL) : par Firebase, avec le son de Pépite même quand l'application est fermée.
+    Les réglages du site (Paramètres, encadré, bouton d'essai) servent aussi dans
+    l'application. Côté site : `lib/push-app.ts`, avec la clé secrète
+    `FIREBASE_SERVICE_ACCOUNT` à mettre dans Cloudflare. Les appareils de
+    l'application sont dans la même table `push_subscriptions`, avec une adresse
+    qui commence par `https://fcm.googleapis.com/pepite-app/`. Testé sur un
+    téléphone virtuel avec de faux réveils ; l'envoi réel reste à essayer.
+
 ## Base de données Supabase
 
 Les fichiers du dossier `supabase/` se collent un par un dans
@@ -995,7 +1014,12 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] Cloudflare : bloquer les robots d'IA (**Security > Bots**), sans bloquer Google
 - [ ] Le bloc « Tendances » manque parfois sur l'accueil en ligne quand Deezer ne répond pas : à étudier
 - [ ] Après la mise en ligne, essayer le menu « ⋯ » avec un compte : modifier, désactiver les commentaires, masquer, ne plus suivre, signaler, supprimer un avis d'essai
-- [ ] Pour l'application Android : renseigner `ANDROID_APP_SHA256_CERT_FINGERPRINTS` dans Vercel et reconstruire l'application avec le nouveau domaine
+- [x] Application Android : adresse `com.adamscfa.pepite://auth/callback` ajoutée dans Supabase (vérifié le 23 décembre 2026)
+- [x] Application Android : connexion Google essayée sur un vrai téléphone
+- [ ] Application Android : essayer `pepite-essai.apk` sur un vrai téléphone avec un compte (avis, messages, photo de profil, partage, Studio)
+- [x] Application Android : projet Firebase `pepite-music` créé
+- [ ] Application Android : mettre `FIREBASE_SERVICE_ACCOUNT` dans Cloudflare, mettre le site en ligne, puis essayer une notification dans **Paramètres**
+- [ ] Application Android : créer la clé (`node android/construire.mjs --creer-cle`), construire la version à publier, créer les comptes (Uptodown, Google Play…) et l'envoyer
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
 - [x] E-mails envoyés par Brevo, modèles en français (vérifié le 1er novembre 2026)
 - [ ] Ajouter `CRON_SECRET` et `SUPABASE_SERVICE_ROLE_KEY` dans Vercel (README)
@@ -1063,11 +1087,11 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
   connecté, sur ordinateur et téléphone (`design/messagerie`, aucun SQL).
 - [ ] Deezer : demander un accord (conditions du 27 octobre 2026 : accès sur approbation, usage
   non commercial). Mis de côté pour l'instant.
-- [ ] Passer aussi les couleurs de lancement de l'appli Android au noir et vert.
+- [x] Passer aussi les couleurs de lancement de l'appli Android au noir et vert.
 
 - [ ] Après la mise en ligne de `fix/accueil-leger-et-finitions` : essayer le partage d'une affiche
   et la recherche sur un vrai téléphone, puis renvoyer `sitemap.xml` dans Google Search Console
-- [ ] Passer l'appli Android et les modèles d'e-mails Supabase au nom « Pépite Music »
+- [ ] Passer les modèles d'e-mails Supabase au nom « Pépite Music » (fait pour l'appli Android)
 
 ## Idées mises de côté
 

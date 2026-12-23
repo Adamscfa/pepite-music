@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Pepite" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/vert</item>
+        <item name="android:windowBackground">@drawable/lancement</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/noir</item>
+    </style>
+</resources>

@@ -1,7 +1,8 @@
 "use server";
 
 import { getCurrentProfile } from "@/lib/data";
-import { hasPush, keysMatch, wakeUp } from "@/lib/push";
+import { canWake, keysMatch, wakeUp } from "@/lib/push";
+import { isAppEndpoint } from "@/lib/push-app";
 import { createClient } from "@/lib/supabase/server";
 
 type Subscription = { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
@@ -25,8 +26,9 @@ export async function savePushSubscription(sub: Subscription): Promise<{ ok: boo
 export async function testPush(endpoint: string): Promise<{ problem?: string }> {
   const me = await getCurrentProfile();
   if (!me) return { problem: "compte" };
-  if (!hasPush) return { problem: "cle-secrete-absente" };
-  if (!(await keysMatch())) return { problem: "cles-differentes" };
+  const app = isAppEndpoint(String(endpoint));
+  if (!canWake(String(endpoint))) return { problem: app ? "cle-firebase-absente" : "cle-secrete-absente" };
+  if (!app && !(await keysMatch())) return { problem: "cles-differentes" };
   const supabase = await createClient();
   const { data } = await supabase
     .from("push_subscriptions")

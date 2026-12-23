@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hors_ligne_titre">Sin conexión</string>
+    <string name="hors_ligne_texte">Comprueba tu red e inténtalo de nuevo.</string>
+    <string name="reessayer">Reintentar</string>
+    <string name="enregistre">Guardado en tus descargas</string>
+    <string name="echec">No ha funcionado. Inténtalo de nuevo.</string>
+    <string name="aucune_appli">Ninguna aplicación puede abrir este enlace.</string>
+    <string name="canal">Mensajes y notificaciones</string>
+    <string name="du_nouveau">Hay novedades para ti en Pépite Music.</string>
+</resources>
