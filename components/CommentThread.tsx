@@ -15,18 +15,21 @@ import { useLocale } from "./LocaleProvider";
 
 type Sort = "top" | "recent" | "old";
 
-// Au-delà de ce niveau, les réponses ne sont plus décalées vers la droite (lisible sur téléphone).
-const MAX_INDENT = 3;
+// Les réponses s'affichent par paquets, pour ne pas noyer les autres commentaires.
+const REPLIES_STEP = 5;
 
 type Ctx = {
   reviewId: number;
   authorId: string;
   me: Author | null;
   meId: string | null;
-  childrenOf: Map<number, Comment[]>;
   canWrite: boolean;
-  replying: number | null;
-  setReplying: (id: number | null) => void;
+  // Dans le panneau, on répond depuis l'unique barre du bas ; sur la page d'un avis, sous le commentaire.
+  sheet: boolean;
+  replying: Comment | null;
+  startReply: (comment: Comment) => void;
+  onReplied: (parent: Comment) => void;
+  onChanged?: () => void;
   locale: Locale;
 };
 
@@ -41,7 +44,7 @@ export default function CommentThread({
   sheet = false,
   loading = false,
   loadError,
-  onCommentAdded,
+  onChanged,
 }: {
   reviewId: number;
   authorId: string;
@@ -53,45 +56,86 @@ export default function CommentThread({
   sheet?: boolean;
   loading?: boolean;
   loadError?: string;
-  onCommentAdded?: () => void;
+  // Appelé après un ajout ou une suppression, pour relire la liste.
+  onChanged?: () => void;
 }) {
   const locale = useLocale();
   const [sort, setSort] = useState<Sort>("top");
-  const [replying, setReplying] = useState<number | null>(null);
+  const [replying, setReplying] = useState<Comment | null>(null);
+  // Nombre de réponses affichées sous chaque commentaire (0 : repliées).
+  const [shown, setShown] = useState<Record<number, number>>({});
+  // Commentaires qu'on vient d'écrire : ils restent en tête, quel que soit le tri.
+  const [posted, setPosted] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const sorts: { id: Sort; label: string }[] = [
     { id: "top", label: t(locale, "sortTop") },
     { id: "recent", label: t(locale, "sortNewest") },
     { id: "old", label: t(locale, "sortOldest") },
   ];
 
-  const { roots, childrenOf } = useMemo(() => {
-    const ids = new Set(comments.map((c) => c.id));
-    const childrenOf = new Map<number, Comment[]>();
+  // Deux niveaux seulement : toutes les réponses d'une discussion se suivent sous le premier commentaire.
+  const { roots, repliesOf, rootOf, byId } = useMemo(() => {
+    const byId = new Map(comments.map((c) => [c.id, c]));
+    const rootOf = (c: Comment): Comment => {
+      let root = c;
+      for (let parent = byId.get(root.parent_id ?? -1); parent; parent = byId.get(root.parent_id ?? -1)) root = parent;
+      return root;
+    };
     const roots: Comment[] = [];
+    const repliesOf = new Map<number, Comment[]>();
     for (const c of comments) {
-      if (c.parent_id && ids.has(c.parent_id)) {
-        childrenOf.set(c.parent_id, [...(childrenOf.get(c.parent_id) ?? []), c]);
-      } else roots.push(c);
+      const root = rootOf(c);
+      if (root === c) roots.push(c);
+      else repliesOf.set(root.id, [...(repliesOf.get(root.id) ?? []), c]);
     }
-    return { roots, childrenOf };
+    return { roots, repliesOf, rootOf, byId };
   }, [comments]);
 
   const sorted = useMemo(() => {
     const byDate = (a: Comment, b: Comment) => a.created_at.localeCompare(b.created_at);
     const list = [...roots];
-    if (sort === "old") return list.sort(byDate);
-    if (sort === "recent") return list.sort((a, b) => byDate(b, a));
+    if (sort === "old") list.sort(byDate);
+    else if (sort === "recent") list.sort((a, b) => byDate(b, a));
     // « Top » : les plus aimés, puis ceux qui ont le plus de réponses.
-    return list.sort(
-      (a, b) =>
-        b.likes - a.likes ||
-        (childrenOf.get(b.id)?.length ?? 0) - (childrenOf.get(a.id)?.length ?? 0) ||
-        byDate(b, a),
-    );
-  }, [roots, sort, childrenOf]);
+    else
+      list.sort(
+        (a, b) =>
+          b.likes - a.likes ||
+          (repliesOf.get(b.id)?.length ?? 0) - (repliesOf.get(a.id)?.length ?? 0) ||
+          byDate(b, a),
+      );
+    if (!posted) return list;
+    const mine = roots
+      .filter((c) => c.user_id === meId)
+      .sort((a, b) => byDate(b, a))
+      .slice(0, posted);
+    return [...mine, ...list.filter((c) => !mine.includes(c))];
+  }, [roots, sort, repliesOf, posted, meId]);
 
   const locked = closed && meId !== authorId;
-  const ctx: Ctx = { reviewId, authorId, me, meId, canWrite: Boolean(me) && !locked, childrenOf, replying, setReplying, locale };
+  const ctx: Ctx = {
+    reviewId,
+    authorId,
+    me,
+    meId,
+    canWrite: Boolean(me) && !locked,
+    sheet,
+    replying,
+    startReply: (comment) => {
+      setReplying(!sheet && replying?.id === comment.id ? null : comment);
+      // Tout de suite, pendant l'appui : sinon le clavier du téléphone ne s'ouvre pas.
+      if (sheet) input.current?.focus();
+    },
+    onReplied: (parent) => {
+      setReplying(null);
+      setShown((all) => ({ ...all, [rootOf(parent).id]: Infinity }));
+      onChanged?.();
+    },
+    onChanged,
+    locale,
+  };
+  const replyTo = sheet ? replying : null;
 
   return (
     <section className={`thread-box${sheet ? " thread-box-sheet" : ""}`} id={sheet ? undefined : "commentaires"}>
@@ -103,12 +147,34 @@ export default function CommentThread({
         {locked ? (
           <p className="small thread-closed">{t(locale, "commentsClosed")}</p>
         ) : me ? (
-          <CommentForm
-            reviewId={reviewId}
-            me={me}
-            placeholder={t(locale, "addCommentPlaceholder")}
-            onDone={onCommentAdded}
-          />
+          <>
+            {replyTo && (
+              <div className="replying-to">
+                <span>{t(locale, "replyingTo").replace("{name}", replyTo.profile.display_name)}</span>
+                <button type="button" aria-label={t(locale, "cancel")} onClick={() => setReplying(null)}>
+                  <Icon name="close" size={16} />
+                </button>
+              </div>
+            )}
+            <CommentForm
+              reviewId={reviewId}
+              parentId={replyTo?.id}
+              me={me}
+              inputRef={input}
+              emojiRow={sheet}
+              placeholder={
+                replyTo
+                  ? t(locale, "replyPlaceholder").replace("{name}", replyTo.profile.display_name)
+                  : t(locale, "addCommentPlaceholder")
+              }
+              onDone={() => {
+                if (replyTo) return ctx.onReplied(replyTo);
+                setPosted((n) => n + 1);
+                list.current?.scrollTo({ top: 0 });
+                onChanged?.();
+              }}
+            />
+          </>
         ) : (
           <p className="small">
             <Link href="/connexion" className="link-btn">
@@ -128,10 +194,48 @@ export default function CommentThread({
               </button>
             ))}
           </div>
-          <ul className="comments">
-            {sorted.map((c) => (
-              <CommentItem key={c.id} comment={c} depth={0} ctx={ctx} />
-            ))}
+          <ul className="comments" ref={list}>
+            {sorted.map((c) => {
+              const replies = repliesOf.get(c.id) ?? [];
+              const visible = replies.slice(0, shown[c.id] ?? 0);
+              const left = replies.length - visible.length;
+              return (
+                <li key={c.id}>
+                  <CommentItem comment={c} ctx={ctx} />
+                  {visible.length > 0 && (
+                    <ul className="replies">
+                      {visible.map((r) => (
+                        <li key={r.id}>
+                          <CommentItem
+                            comment={r}
+                            ctx={ctx}
+                            // Réponse à une réponse : on précise à qui elle s'adresse.
+                            to={r.parent_id !== c.id ? byId.get(r.parent_id ?? -1)?.profile.display_name : undefined}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {replies.length > 0 && (
+                    <div className="replies-more">
+                      {left > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setShown({ ...shown, [c.id]: visible.length + REPLIES_STEP })}
+                        >
+                          {t(locale, left === 1 ? "showOneReply" : "showManyReplies").replace("{count}", String(left))}
+                        </button>
+                      )}
+                      {visible.length > 0 && (
+                        <button type="button" onClick={() => setShown({ ...shown, [c.id]: 0 })}>
+                          {t(locale, "hideReplies")}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </>
       ) : (
@@ -145,104 +249,76 @@ export default function CommentThread({
   );
 }
 
-function CommentItem({ comment: c, depth, ctx }: { comment: Comment; depth: number; ctx: Ctx }) {
-  const replies = ctx.childrenOf.get(c.id) ?? [];
-  // Les réponses sont repliées par défaut, quel que soit leur nombre.
-  const [open, setOpen] = useState(false);
-  const total = countAll(c.id, ctx.childrenOf);
+function CommentItem({ comment: c, to, ctx }: { comment: Comment; to?: string; ctx: Ctx }) {
+  const replying = ctx.replying?.id === c.id;
 
   return (
-    <li className="comment" id={`c-${c.id}`}>
+    <article className={`comment${ctx.sheet && replying ? " is-replying" : ""}`} id={`c-${c.id}`}>
       <Link href={`/profil/${c.profile.username}`} className="comment-avatar" aria-label={c.profile.display_name}>
         <Avatar user={c.profile} />
       </Link>
       <div className="comment-main">
-        <div className="comment-content-row">
-          <div className="comment-copy">
-            <div className="comment-head">
-              <Link href={`/profil/${c.profile.username}`} className="link-under">
-                <b>{c.profile.display_name}</b>
-              </Link>
-              <DemoBadge show={c.profile.is_demo} />
-              {c.user_id === ctx.authorId && <span className="comment-author-badge">{t(ctx.locale, "reviewAuthor")}</span>}
-              <span>{timeAgo(c.created_at, ctx.locale)}</span>
-              {ctx.meId === c.user_id && (
-                <details className="comment-more">
-                  <summary aria-label={t(ctx.locale, "moreActions")}>
-                    <Icon name="dots" size={18} />
-                  </summary>
-                  <form action={deleteComment} className="comment-pop">
-                    <input type="hidden" name="comment_id" value={c.id} />
-                    <button type="submit">{t(ctx.locale, "deleteComment")}</button>
-                  </form>
-                </details>
-              )}
-            </div>
-            <p className="comment-body">
-              <MentionText text={c.body} />
-            </p>
-            <div className="comment-actions">
-              {ctx.canWrite && (
-                <button
-                  type="button"
-                  className="text-btn"
-                  aria-expanded={ctx.replying === c.id}
-                  onClick={() => ctx.setReplying(ctx.replying === c.id ? null : c.id)}
-                >
-                  {t(ctx.locale, "replyLabel")}
-                </button>
-              )}
-            </div>
-
-            {ctx.replying === c.id && (
-              <div className="reply-form">
-                <CommentForm
-                  reviewId={ctx.reviewId}
-                  parentId={c.id}
-                  me={ctx.me}
-                  placeholder={t(ctx.locale, "replyPlaceholder").replace("{name}", c.profile.display_name)}
-                  autoFocus
-                  onDone={() => {
-                    ctx.setReplying(null);
-                    setOpen(true);
-                  }}
-                />
-              </div>
-            )}
-
-            {replies.length > 0 && (
-              <>
-                <button type="button" className="toggle-replies" aria-expanded={open} onClick={() => setOpen(!open)}>
-                  <Icon name="chevron" size={16} />
-                  {open
-                    ? t(ctx.locale, "hideReplies")
-                    : (total === 1 ? t(ctx.locale, "showOneReply") : t(ctx.locale, "showManyReplies")).replace(
-                        "{count}",
-                        String(total),
-                      )}
-                </button>
-                {open && (
-                  <ul className={depth + 1 < MAX_INDENT ? "comments replies" : "comments replies flat"}>
-                    {replies.map((r) => (
-                      <CommentItem key={r.id} comment={r} depth={depth + 1} ctx={ctx} />
-                    ))}
-                  </ul>
-                )}
-              </>
-            )}
-          </div>
-          <div className="comment-like-slot">
-            <CommentLike comment={c} canLike={Boolean(ctx.me)} locale={ctx.locale} />
-          </div>
+        <div className="comment-head">
+          <Link href={`/profil/${c.profile.username}`} className="link-under">
+            <b>{c.profile.display_name}</b>
+          </Link>
+          <DemoBadge show={c.profile.is_demo} />
+          {c.user_id === ctx.authorId && <span className="comment-author-badge">{t(ctx.locale, "reviewAuthor")}</span>}
+          {to && (
+            <span className="comment-to">
+              <Icon name="chevron" size={12} /> {to}
+            </span>
+          )}
         </div>
+        <p className="comment-body">
+          <MentionText text={c.body} />
+        </p>
+        <div className="comment-actions">
+          <span>{timeAgo(c.created_at, ctx.locale)}</span>
+          {ctx.canWrite && (
+            <button
+              type="button"
+              className="text-btn"
+              aria-expanded={ctx.sheet ? undefined : replying}
+              onClick={() => ctx.startReply(c)}
+            >
+              {t(ctx.locale, "replyLabel")}
+            </button>
+          )}
+          {ctx.meId === c.user_id && (
+            <details className="comment-more">
+              <summary aria-label={t(ctx.locale, "moreActions")}>
+                <Icon name="dots" size={18} />
+              </summary>
+              <form
+                action={async (formData) => {
+                  await deleteComment(formData);
+                  ctx.onChanged?.();
+                }}
+                className="comment-pop"
+              >
+                <input type="hidden" name="comment_id" value={c.id} />
+                <button type="submit">{t(ctx.locale, "deleteComment")}</button>
+              </form>
+            </details>
+          )}
+        </div>
+        {!ctx.sheet && replying && (
+          <div className="reply-form">
+            <CommentForm
+              reviewId={ctx.reviewId}
+              parentId={c.id}
+              me={ctx.me}
+              placeholder={t(ctx.locale, "replyPlaceholder").replace("{name}", c.profile.display_name)}
+              autoFocus
+              onDone={() => ctx.onReplied(c)}
+            />
+          </div>
+        )}
       </div>
-    </li>
+      <CommentLike comment={c} canLike={Boolean(ctx.me)} locale={ctx.locale} />
+    </article>
   );
-}
-
-// Nombre de réponses sous un commentaire, à tous les niveaux.
-function countAll(id: number, childrenOf: Map<number, Comment[]>): number {
-  return (childrenOf.get(id) ?? []).reduce((n, r) => n + 1 + countAll(r.id, childrenOf), 0);
 }
 
 function CommentLike({ comment, canLike, locale }: { comment: Comment; canLike: boolean; locale: Locale }) {
@@ -252,8 +328,8 @@ function CommentLike({ comment, canLike, locale }: { comment: Comment; canLike: 
   const pendingRef = useRef(false);
   if (!canLike) {
     return (
-      <Link href="/connexion" className="heart-btn" title={t(locale, "loginToLikeComment")}>
-        <Icon name="heart" size={14} filled={state.liked} /> <span>{state.likes}</span>
+      <Link href="/connexion" className="heart-btn" aria-label={`${t(locale, "loginToLikeComment")}: ${state.likes}`}>
+        <Icon name="heart" size={18} filled={state.liked} /> <span>{state.likes || ""}</span>
       </Link>
     );
   }
@@ -297,7 +373,7 @@ function CommentLike({ comment, canLike, locale }: { comment: Comment; canLike: 
         disabled={pending}
         onClick={handleToggle}
       >
-        <Icon name="heart" size={14} filled={state.liked} /> <span>{state.likes}</span>
+        <Icon name="heart" size={18} filled={state.liked} /> <span>{state.likes || ""}</span>
       </button>
       {error && <span className="comment-like-error" role="alert">{error}</span>}
     </span>

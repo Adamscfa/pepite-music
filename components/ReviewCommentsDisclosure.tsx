@@ -73,6 +73,8 @@ export function ReviewCommentsPanel({
   const dialog = useRef<HTMLDialogElement>(null);
   const [comments, setComments] = useState<Comment[] | null>(null);
   const [error, setError] = useState("");
+  // Change après un ajout ou une suppression : la liste est relue sans disparaître de l'écran.
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     const element = dialog.current;
@@ -102,7 +104,7 @@ export function ReviewCommentsPanel({
   }, [disclosure.open]);
 
   useEffect(() => {
-    if (!disclosure.open || comments) return;
+    if (!disclosure.open) return;
     let active = true;
     loadReviewComments(reviewId).then((result) => {
       if (!active) return;
@@ -118,7 +120,7 @@ export function ReviewCommentsPanel({
     return () => {
       active = false;
     };
-  }, [comments, disclosure.open, locale, reviewId]);
+  }, [disclosure.open, locale, reviewId, version]);
 
   return (
     <dialog
@@ -161,10 +163,7 @@ export function ReviewCommentsPanel({
         sheet
         loading={!comments && !error}
         loadError={error || undefined}
-        onCommentAdded={() => {
-          setComments(null);
-          setError("");
-        }}
+        onChanged={() => setVersion((n) => n + 1)}
       />
     </dialog>
   );

@@ -4,7 +4,7 @@ Ce fichier sert de mémoire au projet. Il dit où on en est et quoi faire ensuit
 pour pouvoir reprendre le travail depuis n'importe quel compte ou n'importe quelle
 conversation. **À mettre à jour à chaque nouvelle étape.**
 
-Dernière mise à jour : 22 décembre 2026
+Dernière mise à jour : 23 décembre 2026
 
 ## Le projet en bref
 
@@ -665,6 +665,20 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     - « Voir plus » seulement sur les avis longs, cases de favoris vides masquées
       sur le profil des autres, photo d'artiste même quand Deezer est saturé.
 
+132. Commentaires façon TikTok / Instagram (23 décembre 2026, branche
+    `design/commentaires-style-tiktok`, aucun SQL) : le propriétaire a préféré ce
+    style connu à des idées plus originales (camps d'accord / pas d'accord, titre
+    par titre, scène, tables). Liste sans traits, nom discret, heure et
+    « Répondre » sous le texte, cœur à droite avec son nombre dessous (rien à 0).
+    Réponses sur un seul retrait, affichées par 5, avec « Nom > Nom » quand on
+    répond à une réponse. Dans le panneau : une seule barre en bas, qui sert aussi
+    à répondre (« Réponse à … »), émojis toujours visibles, bouton d'envoi
+    seulement s'il y a du texte. Après un envoi ou une suppression, la liste se
+    met à jour sans disparaître, et le nouveau commentaire reste en tête. Les
+    anciennes règles CSS du panneau, en plusieurs couches, sont remplacées par un
+    seul bloc dans `globals.css`. La marge de 56 px sous le champ sur téléphone
+    est gardée.
+
 ## Base de données Supabase
 
 Les fichiers du dossier `supabase/` se collent un par un dans
@@ -879,6 +893,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
 - [x] `19-masquer-publications.sql` : la table existe dans Supabase (vérifié le 22 décembre 2026)
 - [x] Exécuter `20-fermer-commentaires.sql` (vérifié le 22 décembre 2026)
+- [ ] Commentaires façon TikTok / Instagram : fusionner la branche, puis essayer avec un compte (écrire, répondre, supprimer, aimer) sur téléphone
 - [ ] Après la mise en ligne de `fix/moins-de-requetes-supabase`, vérifier dans Supabase que les requêtes baissent nettement, avant le 13 janvier 2027
 - [ ] Cloudflare : bloquer les robots d'IA (**Security > Bots**), sans bloquer Google
 - [ ] Le bloc « Tendances » manque parfois sur l'accueil en ligne quand Deezer ne répond pas : à étudier
