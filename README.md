@@ -103,12 +103,12 @@ Colle [`supabase/08-grande-mise-a-jour.sql`](supabase/08-grande-mise-a-jour.sql)
 
 ### Notifications sur le téléphone
 
-Il faut deux clés (une publique, une secrète), à ajouter dans **Vercel > Settings > Environment Variables**, pour Production et Preview :
+Il faut deux clés (une publique, une secrète), à ajouter dans Cloudflare, sur le Worker `pepite-music` :
 
-- `NEXT_PUBLIC_VAPID_PUBLIC_KEY`
-- `VAPID_PRIVATE_KEY` (secrète : ne la mets jamais dans ce dépôt)
+- `NEXT_PUBLIC_VAPID_PUBLIC_KEY` : **Settings > Build > Build variables and secrets** (elle est écrite dans le site au moment du build)
+- `VAPID_PRIVATE_KEY` : **Settings > Variables and Secrets**, type **Secret** (ne la mets jamais dans ce dépôt)
 
-Puis **Deployments > Redeploy**. Chaque membre active ensuite les notifications depuis le menu de gauche ou sa page de profil. Sur iPhone, il faut d'abord installer Pépite sur l'écran d'accueil (Safari > Partager > Sur l'écran d'accueil).
+Les deux doivent venir de la même création. Lance ensuite un nouveau build. Si tu changes les clés plus tard, chaque membre devra réactiver ses notifications. Chaque membre active ensuite les notifications depuis le menu de gauche ou sa page de profil. Sur iPhone, il faut d'abord installer Pépite sur l'écran d'accueil (Safari > Partager > Sur l'écran d'accueil).
 
 Pour créer de nouvelles clés : `node -e "const c=require('crypto');const {privateKey}=c.generateKeyPairSync('ec',{namedCurve:'prime256v1'});const j=privateKey.export({format:'jwk'});console.log('PUBLIC',Buffer.concat([Buffer.from([4]),Buffer.from(j.x,'base64url'),Buffer.from(j.y,'base64url')]).toString('base64url'));console.log('PRIVATE',j.d)"`
 
