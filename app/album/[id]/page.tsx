@@ -14,7 +14,7 @@ import {
   getUserLists,
   getWeeklyPepite,
 } from "@/lib/data";
-import { getAlbum } from "@/lib/deezer";
+import { findOrFail, getAlbum } from "@/lib/deezer";
 import { aggregateRating, JsonLd, ratingText, siteUrl } from "@/lib/seo";
 import AlbumActions from "../AlbumActions";
 import TrackList from "../TrackList";
@@ -23,7 +23,7 @@ import WeeklyVote from "../WeeklyVote";
 async function loadAlbum(params: PageProps<"/album/[id]">["params"]) {
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
-  const album = await getAlbum(id);
+  const album = await findOrFail("album", id, getAlbum);
   if (!album) notFound();
   return album;
 }
@@ -33,8 +33,8 @@ export async function generateMetadata({ params }: PageProps<"/album/[id]">): Pr
   const { average, count } = await getRatingSummary({ albumId: album.id });
   // Description lue par Google sous le titre du résultat.
   const description = count
-    ? `${album.title} de ${album.artist}${album.year ? ` (${album.year})` : ""} : noté ${ratingText(average, count)} sur Pépite. Lis les avis et donne ta note.`
-    : `${album.title} de ${album.artist}${album.year ? ` (${album.year})` : ""} : écoute les extraits, donne ta note et ton avis sur Pépite.`;
+    ? `${album.title} de ${album.artist}${album.year ? ` (${album.year})` : ""} : noté ${ratingText(average, count)} sur Pépite Music. Lis les avis et donne ta note.`
+    : `${album.title} de ${album.artist}${album.year ? ` (${album.year})` : ""} : écoute les extraits, donne ta note et ton avis sur Pépite Music.`;
   return {
     title: `${album.title} – ${album.artist}`,
     description,

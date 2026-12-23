@@ -8,7 +8,7 @@ self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim(
 self.addEventListener("push", (event) => {
   event.waitUntil(
     (async () => {
-      let news = { title: "Pépite", body: "Du nouveau t'attend sur Pépite.", url: "/" };
+      let news = { title: "Pépite Music", body: "Du nouveau t'attend sur Pépite Music.", url: "/" };
       try {
         const res = await fetch("/api/push/latest", { credentials: "include", cache: "no-store" });
         if (res.ok) news = await res.json();

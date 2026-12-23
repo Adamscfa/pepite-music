@@ -13,7 +13,7 @@ async function loadArtist(params: PageProps<"/artiste/[id]">["params"]) {
 
 export async function generateMetadata({ params }: PageProps<"/artiste/[id]">): Promise<Metadata> {
   const artist = await loadArtist(params);
-  const description = `Tous les albums, EP et singles de ${artist.name} : écoute les extraits, lis les avis et donne ta note sur Pépite.`;
+  const description = `Tous les albums, EP et singles de ${artist.name} : écoute les extraits, lis les avis et donne ta note sur Pépite Music.`;
   return {
     title: artist.name,
     description,

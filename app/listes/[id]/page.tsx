@@ -17,7 +17,7 @@ async function loadList(params: PageProps<"/listes/[id]">["params"]) {
 export async function generateMetadata({ params }: PageProps<"/listes/[id]">): Promise<Metadata> {
   const list = await loadList(params);
   const title = `${list.title}, une liste de ${list.owner.display_name}`;
-  const description = list.description || `${list.items.length} albums choisis par ${list.owner.display_name} sur Pépite.`;
+  const description = list.description || `${list.items.length} albums choisis par ${list.owner.display_name} sur Pépite Music.`;
   const cover = list.items[0]?.cover_url?.replace("250x250", "500x500");
   return { title, description, openGraph: { title, description, images: cover ? [cover] : undefined } };
 }

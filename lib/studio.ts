@@ -63,7 +63,7 @@ const COUNTRY_COLORS: Record<string, PosterColor> = {
 export const THEMES: { id: StudioTheme; label: string }[] = [
   { id: "pays", label: "Top d'un pays" },
   { id: "monde", label: "Top Monde" },
-  { id: "notes", label: "Les mieux notés sur Pépite" },
+  { id: "notes", label: "Les mieux notés sur Pépite Music" },
   { id: "sorties", label: "Sorties de la semaine" },
   { id: "hasard", label: "Au hasard" },
 ];
@@ -176,8 +176,8 @@ function captionTitle(
       : `Top ${count} ${noun} del mundo esta semana`;
   }
   if (theme === "notes") return locale === "en"
-    ? `The ${count} highest-rated albums on Pépite`
-    : `Los ${count} álbumes mejor valorados en Pépite`;
+    ? `The ${count} highest-rated albums on Pépite Music`
+    : `Los ${count} álbumes mejor valorados en Pépite Music`;
   if (theme === "sorties") return locale === "en"
     ? `${count} new releases to listen to this week`
     : `${count} novedades para escuchar esta semana`;
@@ -211,14 +211,14 @@ export function getStudioVideoCaption(
 ) {
   const lines = {
     fr: mode === "duel"
-      ? [`Duel : ${duelQuestion ?? "Tu choisis qui ?"} ⚔️`, `${duelVote ?? "Commente 1 ou 2"} 👇`, "Note ta musique sur Pépite (lien en bio)."]
-      : ["Lequel mérite 5 étoiles ? ⭐", "Donne ta note en commentaire 👇", "Note ta musique sur Pépite (lien en bio)."],
+      ? [`Duel : ${duelQuestion ?? "Tu choisis qui ?"} ⚔️`, `${duelVote ?? "Commente 1 ou 2"} 👇`, "Note ta musique sur Pépite Music (lien en bio)."]
+      : ["Lequel mérite 5 étoiles ? ⭐", "Donne ta note en commentaire 👇", "Note ta musique sur Pépite Music (lien en bio)."],
     en: mode === "duel"
-      ? [`Duel: ${duelQuestion ?? "Who do you choose?"} ⚔️`, `${duelVote ?? "Comment 1 or 2"} 👇`, "Rate your music on Pépite (link in bio)."]
-      : ["Which one deserves 5 stars? ⭐", "Leave your rating in the comments 👇", "Rate your music on Pépite (link in bio)."],
+      ? [`Duel: ${duelQuestion ?? "Who do you choose?"} ⚔️`, `${duelVote ?? "Comment 1 or 2"} 👇`, "Rate your music on Pépite Music (link in bio)."]
+      : ["Which one deserves 5 stars? ⭐", "Leave your rating in the comments 👇", "Rate your music on Pépite Music (link in bio)."],
     es: mode === "duel"
-      ? [`Duelo: ${duelQuestion ?? "¿Con cuál te quedas?"} ⚔️`, `${duelVote ?? "Comenta 1 o 2"} 👇`, "Puntúa tu música en Pépite (enlace en la bio)."]
-      : ["¿Cuál merece 5 estrellas? ⭐", "Deja tu nota en los comentarios 👇", "Puntúa tu música en Pépite (enlace en la bio)."],
+      ? [`Duelo: ${duelQuestion ?? "¿Con cuál te quedas?"} ⚔️`, `${duelVote ?? "Comenta 1 o 2"} 👇`, "Puntúa tu música en Pépite Music (enlace en la bio)."]
+      : ["¿Cuál merece 5 estrellas? ⭐", "Deja tu nota en los comentarios 👇", "Puntúa tu música en Pépite Music (enlace en la bio)."],
   }[locale];
   return [...lines, "", tags].join("\n");
 }
@@ -288,7 +288,7 @@ export async function getStudio(opts: {
       artist: a.artist_name,
       cover: a.cover_url ?? "",
     }));
-    heading = `Les ${opts.count} albums les mieux notés sur Pépite`;
+    heading = `Les ${opts.count} albums les mieux notés sur Pépite Music`;
   } else if (opts.theme === "sorties") {
     items = (await getNewReleases(opts.count)).map((a) => ({
       kind: "album" as const,
@@ -333,10 +333,10 @@ export async function getStudio(opts: {
         ? "¿Cuál estás escuchando en bucle? Cuéntanos en los comentarios 👇"
         : "Lequel tu écoutes en boucle ? Dis-le en commentaire 👇",
     locale === "en"
-      ? "Rate them and share your thoughts on Pépite (link in bio)."
+      ? "Rate them and share your thoughts on Pépite Music (link in bio)."
       : locale === "es"
-        ? "Puntúalos y comparte tu opinión en Pépite (enlace en la bio)."
-        : "Note-les et donne ton avis sur Pépite (lien en bio).",
+        ? "Puntúalos y comparte tu opinión en Pépite Music (enlace en la bio)."
+        : "Note-les et donne ton avis sur Pépite Music (lien en bio).",
     "",
     captionTags(opts.theme, items.length, place, locale).join(" "),
   ].join("\n");
@@ -349,9 +349,9 @@ export async function getStudio(opts: {
   }[locale];
   const week = { fr: "CETTE SEMAINE", en: "THIS WEEK", es: "ESTA SEMANA" }[locale];
   const footer = {
-    fr: "Note-les sur Pépite",
-    en: "Rate them on Pépite",
-    es: "Puntúalos en Pépite",
+    fr: "Note-les sur Pépite Music",
+    en: "Rate them on Pépite Music",
+    es: "Puntúalos en Pépite Music",
   }[locale];
   const poster: StudioPoster =
     opts.theme === "pays"

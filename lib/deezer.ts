@@ -121,8 +121,31 @@ type RawAlbum = {
   tracks?: { data: { id: number; title: string; duration: number; preview: string }[] };
 };
 
-export async function getAlbum(id: number): Promise<Album | null> {
-  const a = await get<RawAlbum>(`/album/${id}?_preview=${previewCacheKey()}`, PREVIEW_CACHE_SECONDS);
+// Pour une page album ou titre : « introuvable » seulement si Deezer dit que la fiche
+// n'existe pas (code 800). Si Deezer est en panne ou saturé, on réessaie une fois, puis on
+// renvoie une erreur : sinon Google croirait que la page a disparu et la retirerait.
+export async function findOrFail<T>(
+  kind: "album" | "track",
+  id: number,
+  load: (id: number, retry?: boolean) => Promise<T | null>,
+): Promise<T | null> {
+  const found = (await load(id)) ?? (await load(id, true));
+  if (found) return found;
+  let code: number | undefined;
+  try {
+    const res = await fetch(`${API}/${kind}/${id}`, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT) });
+    code = ((await res.json()) as { error?: { code?: number } }).error?.code;
+  } catch {
+    // Deezer injoignable : traité comme une panne ci-dessous.
+  }
+  if (code === 800) return null;
+  throw new Error(`Deezer ne répond pas pour ${kind} ${id}`);
+}
+
+const retrySuffix = (retry: boolean) => (retry ? `&_essai=${Math.floor(Date.now() / 60000)}` : "");
+
+export async function getAlbum(id: number, retry = false): Promise<Album | null> {
+  const a = await get<RawAlbum>(`/album/${id}?_preview=${previewCacheKey()}${retrySuffix(retry)}`, PREVIEW_CACHE_SECONDS);
   if (!a) return null;
   const year = a.release_date ? Number(a.release_date.slice(0, 4)) : NaN;
   return {
@@ -297,8 +320,8 @@ export async function albumsFromChartTracks(tracks: ChartTrack[], limit: number)
 }
 
 // Les artistes d'un classement, tirés de ses titres, dans l'ordre (15 au plus).
-// Photo de l'artiste ; s'il n'en a pas (image grise par défaut de Deezer) ou si Deezer
-// ne répond pas, on prend la pochette de son titre classé, pour ne perdre personne.
+// Photo de l'artiste ; s'il n'en a pas (image grise par défaut de Deezer), on prend la
+// pochette de son titre classé, pour ne perdre personne.
 async function artistsFromTracks(tracks: ChartTrack[]): Promise<ArtistHit[]> {
   const firstTrack = new Map<number, ChartTrack>();
   for (const t of tracks) {
@@ -307,7 +330,13 @@ async function artistsFromTracks(tracks: ChartTrack[]): Promise<ArtistHit[]> {
   return Promise.all(
     [...firstTrack.values()].map(async (t) => {
       const a = await getArtist(t.artistId);
-      const photo = a?.picture && !NO_PHOTO.test(a.picture) ? a.picture : t.cover;
+      // Fiche reçue sans photo : la pochette. Fiche non reçue : l'adresse Deezer qui mène
+      // directement à la photo, chargée par le navigateur du visiteur.
+      const photo = !a
+        ? `https://api.deezer.com/artist/${t.artistId}/image?size=big`
+        : a.picture && !NO_PHOTO.test(a.picture)
+          ? a.picture
+          : t.cover;
       return { id: t.artistId, name: a?.name ?? t.artist, picture: photo };
     }),
   );
@@ -538,8 +567,8 @@ type RawTrack = {
   album: { id: number; title: string; cover_xl: string; cover_medium: string };
 };
 
-export async function getTrack(id: number): Promise<TrackDetail | null> {
-  const t = await get<RawTrack>(`/track/${id}?_preview=${previewCacheKey()}`, PREVIEW_CACHE_SECONDS);
+export async function getTrack(id: number, retry = false): Promise<TrackDetail | null> {
+  const t = await get<RawTrack>(`/track/${id}?_preview=${previewCacheKey()}${retrySuffix(retry)}`, PREVIEW_CACHE_SECONDS);
   if (!t) return null;
   const year = t.release_date ? Number(t.release_date.slice(0, 4)) : NaN;
   return {

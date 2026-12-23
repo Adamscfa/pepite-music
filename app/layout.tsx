@@ -31,11 +31,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   return {
     metadataBase: new URL(siteUrl),
-    openGraph: { siteName: "Pépite", locale: { fr: "fr_FR", en: "en_US", es: "es_ES" }[locale], type: "website" },
-    title: { default: "Pépite", template: "%s · Pépite" },
+    openGraph: { siteName: "Pépite Music", locale: { fr: "fr_FR", en: "en_US", es: "es_ES" }[locale], type: "website" },
+    title: { default: t(locale, "siteTitle"), template: "%s · Pépite Music" },
     description:
       t(locale, "siteDescription"),
-    appleWebApp: { capable: true, title: "Pépite", statusBarStyle: "default" },
+    appleWebApp: { capable: true, title: "Pépite Music", statusBarStyle: "default" },
     // Preuve pour Google Search Console que le site t'appartient (ne pas retirer).
     verification: { google: "AU7CAOumaYPBj34VBEA-VClCTZQU8SVilVN1_n1nVIY" },
   };

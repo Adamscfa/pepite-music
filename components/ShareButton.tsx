@@ -25,7 +25,7 @@ export default function ShareButton({
   const [imageFailed, setImageFailed] = useState(false);
   const [sharingImage, setSharingImage] = useState(false);
   const [imageShareFailed, setImageShareFailed] = useState(false);
-  const [preparedImage, setPreparedImage] = useState<{ path: string; file: File } | null>(null);
+  const [preparedImage, setPreparedImage] = useState<{ path: string; file: File; url: string } | null>(null);
   const [shareUrl, setShareUrl] = useState("");
 
   useEffect(() => {
@@ -35,8 +35,11 @@ export default function ShareButton({
     else if (!shareUrl && dialog.open) dialog.close();
   }, [shareUrl]);
 
+  // L'affiche est lourde (1 à 2 Mo) : elle n'est demandée qu'à l'ouverture du partage,
+  // une seule fois, puis réutilisée pour l'aperçu et pour l'envoi.
+  const preparedPath = preparedImage?.path;
   useEffect(() => {
-    if (!shareUrl || !imagePath) return;
+    if (!shareUrl || !imagePath || preparedPath === imagePath) return;
 
     const imageUrl = imagePath;
     const controller = new AbortController();
@@ -46,7 +49,7 @@ export default function ShareButton({
         if (!response.ok) throw new Error(`Image share returned ${response.status}`);
         const blob = await response.blob();
         const file = new File([blob], "pepite-avis.png", { type: blob.type || "image/png" });
-        if (!controller.signal.aborted) setPreparedImage({ path: imageUrl, file });
+        if (!controller.signal.aborted) setPreparedImage({ path: imageUrl, file, url: URL.createObjectURL(file) });
       } catch {
         if (!controller.signal.aborted) setImageShareFailed(true);
       }
@@ -54,7 +57,14 @@ export default function ShareButton({
 
     void prepareImage();
     return () => controller.abort();
-  }, [imagePath, shareUrl]);
+  }, [imagePath, shareUrl, preparedPath]);
+
+  // Libère la mémoire de l'aperçu quand il est remplacé ou que la page change.
+  const previewUrl = preparedImage?.url;
+  useEffect(() => {
+    if (!previewUrl) return;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   function closeDialog() {
     setShareUrl("");
@@ -136,7 +146,7 @@ export default function ShareButton({
             ×
           </button>
         </div>
-        {imagePath && !imageFailed && (
+        {shareUrl && imagePath && !imageFailed && (
           <div className="share-sheet-poster">
             <button
               type="button"
@@ -145,7 +155,9 @@ export default function ShareButton({
               disabled={sharingImage || preparedImage?.path !== imagePath}
               onClick={() => void shareImage()}
             >
-              <img src={imagePath} alt="" onError={() => setImageFailed(true)} />
+              {preparedImage?.path === imagePath && (
+                <img src={preparedImage.url} alt="" onError={() => setImageFailed(true)} />
+              )}
             </button>
             <p>
               {sharingImage || preparedImage?.path !== imagePath

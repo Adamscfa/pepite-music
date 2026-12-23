@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 // Fiche de l'appli : nom, icônes et couleurs quand on installe Pépite sur le téléphone.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Pépite",
-    short_name: "Pépite",
+    name: "Pépite Music",
+    short_name: "Pépite Music",
     description: "Note et critique les albums que tu écoutes, et découvre ce que la communauté écoute.",
     lang: "fr",
     start_url: "/",

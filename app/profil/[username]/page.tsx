@@ -252,17 +252,19 @@ export default async function ProfilePage({ params }: PageProps<"/profil/[userna
         </div>
       )}
 
+      {/* Sur le profil des autres, les cases vides sont masquées. */}
+      {(isMe || favorites.length > 0) && (
       <section style={{ marginTop: 30 }} id="favoris">
         <h2 className="section-title">{tx("favoriteAlbums")}</h2>
         <div className="favs">
           {[1, 2, 3, 4].map((position) => {
             const fav = favorites.find((f) => f.position === position);
             if (!fav) {
-              return (
+              return isMe ? (
                 <div key={position} className="fav-empty">
-                  {isMe ? tx("favoriteHint") : ""}
+                  {tx("favoriteHint")}
                 </div>
-              );
+              ) : null;
             }
 
             return (
@@ -285,6 +287,7 @@ export default async function ProfilePage({ params }: PageProps<"/profil/[userna
           })}
         </div>
       </section>
+      )}
 
       <section>
         <h2 className="section-title">{tx("lists")}</h2>

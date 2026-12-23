@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Confidentialité",
-  description: "Quelles données Pépite garde, pourquoi, et comment les modifier ou les supprimer.",
+  description: "Quelles données Pépite Music garde, pourquoi, et comment les modifier ou les supprimer.",
 };
 
 const UPDATED = "4 novembre 2026";
@@ -15,14 +15,14 @@ export default function PrivacyPage() {
       <div className="eyebrow">Mise à jour le {UPDATED}</div>
       <h1>Confidentialité</h1>
       <p className="legal-lead">
-        Pépite est un carnet de musique à partager. On garde seulement ce qu&apos;il faut pour que le site marche, on
+        Pépite Music est un carnet de musique à partager. On garde seulement ce qu&apos;il faut pour que le site marche, on
         ne vend rien et il n&apos;y a pas de publicité.
       </p>
 
       <h2>Qui s&apos;occupe de tes données ?</h2>
       <p>
-        Le responsable du traitement est l&apos;éditeur de Pépite, joignable depuis la page{" "}
-        <Link href="/contact">Contact</Link>. Pépite s&apos;engage à protéger tes données et à respecter les règles
+        Le responsable du traitement est l&apos;éditeur de Pépite Music, joignable depuis la page{" "}
+        <Link href="/contact">Contact</Link>. Pépite Music s&apos;engage à protéger tes données et à respecter les règles
         applicables en matière de protection des données personnelles.
       </p>
 
@@ -56,7 +56,7 @@ export default function PrivacyPage() {
 
       <h2>Pourquoi</h2>
       <p>
-        Uniquement pour faire fonctionner Pépite : ton compte, le fil, les messages, les notifications, la modération
+        Uniquement pour faire fonctionner Pépite Music : ton compte, le fil, les messages, les notifications, la modération
         et la correction des pannes. Aucune donnée n&apos;est vendue, ni utilisée pour de la publicité.
       </p>
 
@@ -87,7 +87,7 @@ export default function PrivacyPage() {
 
       <h2>Cookies</h2>
       <p>
-        Pépite n&apos;utilise que des cookies nécessaires : ta connexion et ton choix de thème clair ou sombre. Pas de
+        Pépite Music n&apos;utilise que des cookies nécessaires : ta connexion et ton choix de thème clair ou sombre. Pas de
         cookie publicitaire ni de mesure d&apos;audience.
       </p>
 
@@ -113,7 +113,7 @@ export default function PrivacyPage() {
       </p>
 
       <h2>Âge minimum</h2>
-      <p>Pépite est réservé aux personnes d&apos;au moins 13 ans.</p>
+      <p>Pépite Music est réservé aux personnes d&apos;au moins 13 ans.</p>
 
       <p className="small">
         Voir aussi les <Link href="/conditions">conditions d&apos;utilisation</Link>.

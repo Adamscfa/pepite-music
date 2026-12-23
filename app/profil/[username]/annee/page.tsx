@@ -85,7 +85,7 @@ export default async function YearPage({ params, searchParams }: Props) {
           <div className="eyebrow">{owner === "Ton" ? "Ton année" : `L'année de ${profile.display_name}`} en musique</div>
           <h1>{year}</h1>
           <p>
-            {reviews.length} note{reviews.length > 1 ? "s" : ""} sur Pépite, dont {albums} album{albums > 1 ? "s" : ""}{" "}
+            {reviews.length} note{reviews.length > 1 ? "s" : ""} sur Pépite Music, dont {albums} album{albums > 1 ? "s" : ""}{" "}
             et {reviews.length - albums} titre{reviews.length - albums > 1 ? "s" : ""}.
           </p>
         </div>
@@ -148,7 +148,7 @@ export default async function YearPage({ params, searchParams }: Props) {
       <div className="row" style={{ justifyContent: "flex-start", marginTop: 20 }}>
         <WhatsAppButton
           path={page}
-          text={`${isMe ? "Mon" : `L'`} année ${year} en musique${isMe ? "" : ` de ${profile.display_name}`} sur Pépite : ${reviews.length} notes, artiste de l'année ${artist} 🎧`}
+          text={`${isMe ? "Mon" : `L'`} année ${year} en musique${isMe ? "" : ` de ${profile.display_name}`} sur Pépite Music : ${reviews.length} notes, artiste de l'année ${artist} 🎧`}
         />
         <ShareButton title={`L'année ${year} de ${profile.display_name} en musique`} path={page} />
       </div>

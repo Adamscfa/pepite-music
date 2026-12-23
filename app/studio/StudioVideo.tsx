@@ -125,7 +125,7 @@ function cover(ctx: Ctx, img: HTMLImageElement | null, x: number, y: number, siz
 
 function header(ctx: Ctx, locale: VideoLocale) {
   const tagline = { fr: "Écoute · Note · Partage", en: "Listen · Rate · Share", es: "Escucha · Puntúa · Comparte" }[locale];
-  text(ctx, "Pépite", W / 2, 135, { size: 74, color: GREEN });
+  text(ctx, "Pépite Music", W / 2, 135, { size: 74, color: GREEN });
   text(ctx, tagline, W / 2, 185, { size: 28, weight: 600, color: GREY });
 }
 
@@ -160,7 +160,7 @@ function outro(site: string, tags: string, line1: string, line2: string, locale:
     dur: 3.6,
     draw(ctx, t) {
       background(ctx, GREEN);
-      pop(ctx, W / 2, 660, step(t, 0, 0.5), () => text(ctx, "Pépite", W / 2, 700, { size: 260, color: INK }));
+      pop(ctx, W / 2, 660, step(t, 0, 0.5), () => text(ctx, "Pépite Music", W / 2, 700, { size: 190, color: INK }));
       ctx.save();
       ctx.globalAlpha *= step(t, 0.3, 0.5);
       let y = text(ctx, line1, W / 2, 820, { size: 72, color: INK, maxWidth: 800 });

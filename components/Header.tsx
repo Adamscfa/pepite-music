@@ -51,7 +51,7 @@ export default async function Header() {
         <Link href="/" className="side-logo">
           <img src="/logo-mark.png" alt="" width={58} height={40} className="logo-mark" />
           <span>
-            Pépite
+            Pépite Music
             <small>{tx("siteTagline")}</small>
           </span>
         </Link>
@@ -108,10 +108,10 @@ export default async function Header() {
       </aside>
 
       <header className={me ? "top" : "top guest"}>
-        <Link href="/" className="top-logo" aria-label="Pépite, accueil">
+        <Link href="/" className="top-logo" aria-label="Pépite Music, accueil">
           <img src="/logo-mark.png" alt="" width={38} height={26} className="logo-mark" />
           <span className="top-word">
-            Pépite<span className="auth-brand-suffix"> Music</span>
+            Pépite Music
           </span>
         </Link>
         <SearchBox locale={locale} />
