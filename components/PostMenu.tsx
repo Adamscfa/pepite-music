@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
   deleteReviewFromCard,
   getAccountInfo,
@@ -17,6 +17,7 @@ import type { Author } from "@/lib/data";
 import { t, type Locale } from "@/lib/i18n";
 import Avatar from "./Avatar";
 import Icon from "./Icon";
+import PostDialog from "./PostDialog";
 
 type Panel = "report" | "about" | "edit" | "delete" | null;
 
@@ -175,47 +176,6 @@ export default function PostMenu({ review, meId, locale }: { review: MenuReview;
         </p>
       )}
     </>
-  );
-}
-
-// Fenêtre au centre de l'écran (en bas sur téléphone). Échap, la croix ou un clic à côté la ferment.
-function PostDialog({
-  title,
-  locale,
-  onClose,
-  children,
-}: {
-  title: string;
-  locale: Locale;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const element = dialog.current;
-    if (element && !element.open) element.showModal();
-  }, []);
-
-  return (
-    <dialog
-      ref={dialog}
-      className="post-dialog"
-      aria-label={title}
-      onClose={onClose}
-      onPointerDown={(event) => {
-        if (event.target === event.currentTarget) dialog.current?.close();
-      }}
-    >
-      <div className="post-dialog-in">
-        <div className="post-dialog-head">
-          <h2>{title}</h2>
-          <button type="button" className="icon-round" aria-label={t(locale, "closeShareDialog")} onClick={() => dialog.current?.close()}>
-            <Icon name="close" size={20} />
-          </button>
-        </div>
-        {children}
-      </div>
-    </dialog>
   );
 }
 

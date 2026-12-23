@@ -695,6 +695,17 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     fois. La correction n°133 (dernier message visible) est en ligne et confirmée
     par le propriétaire.
 
+135. Menu « ••• » des conversations (23 décembre 2026, branche
+    `feat/menu-conversation`, SQL : `21-options-conversation.sql`) : il remplace
+    la croix rouge, qui cachait l'heure. Choix : voir le profil, couper ou
+    réactiver les notifications de cette personne, bloquer (avec confirmation),
+    supprimer « seulement pour moi » ou « pour nous deux ». Une cloche barrée
+    signale une conversation coupée ; les messages y arrivent toujours, sans
+    faire sonner le téléphone. Sans le fichier 21, couper les notifications et
+    supprimer « seulement pour moi » affichent « Pas encore disponible » ; le
+    reste marche. La fenêtre de `PostMenu.tsx` est devenue `PostDialog.tsx`,
+    partagée. Le SQL n'a pas pu être essayé avant (pas de base d'essai).
+
 ## Base de données Supabase
 
 Les fichiers du dossier `supabase/` se collent un par un dans
@@ -759,6 +770,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | `18-enregistrer-avis.sql` | Enregistrer des avis et les retrouver dans le menu « Enregistrés » | à exécuter |
 | `19-masquer-publications.sql` | « Masquer cette publication » | table présente (vérifié le 22 décembre 2026) |
 | `20-fermer-commentaires.sql` | Désactiver ou activer les commentaires d'une publication | exécuté (vérifié le 22 décembre 2026) |
+| `21-options-conversation.sql` | Couper les notifications d'une conversation, la supprimer seulement pour soi | à exécuter |
 | Aucun (hébergement Cloudflare) | Adaptateur OpenNext et configuration du Worker | Aucun SQL à exécuter |
 | Aucun (hébergement Cloudflare) | Activer le réglage requis pour la commande Preview Wrangler | Aucun SQL à exécuter |
 | Aucun (profil) | Consulter les listes d'abonnés et d'abonnements | Aucun SQL à exécuter |
@@ -910,6 +922,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] `19-masquer-publications.sql` : la table existe dans Supabase (vérifié le 22 décembre 2026)
 - [x] Exécuter `20-fermer-commentaires.sql` (vérifié le 22 décembre 2026)
 - [x] Messages : le message envoyé reste au-dessus de la barre (confirmé par le propriétaire le 23 décembre 2026)
+- [ ] Exécuter `21-options-conversation.sql` dans **Supabase > SQL Editor > Run**, puis vérifier aussitôt que les conversations s'ouvrent toujours
+- [ ] Menu « ••• » des conversations : essayer avec deux comptes (couper les notifications, supprimer pour moi, supprimer pour nous deux, bloquer)
 - [ ] Messages : vérifier sur un vrai téléphone que le clavier reste ouvert après l'envoi
 - [ ] Commentaires façon TikTok / Instagram (en ligne depuis la PR #172) : essayer avec un compte (écrire, répondre, supprimer, aimer) sur téléphone
 - [ ] Après la mise en ligne de `fix/moins-de-requetes-supabase`, vérifier dans Supabase que les requêtes baissent nettement, avant le 13 janvier 2027

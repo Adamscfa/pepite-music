@@ -695,7 +695,14 @@ export type Message = {
   created_at: string;
 };
 
-export type Conversation = { friend: Author & { id: string }; last: Message; unread: number };
+export type Conversation = { friend: Author & { id: string }; last: Message; unread: number; muted: boolean };
+
+// Les membres dont on a coupé les notifications de messages (aucun tant que le fichier 21 n'est pas exécuté).
+export async function getMutedIds(userId: string): Promise<Set<string>> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("conversation_settings").select("friend_id").eq("user_id", userId).eq("muted", true);
+  return new Set((data ?? []).map((row) => row.friend_id as string));
+}
 
 export async function getConversations(userId: string): Promise<Conversation[]> {
   const supabase = await createClient();
@@ -715,12 +722,15 @@ export async function getConversations(userId: string): Promise<Conversation[]> 
   }
   for (const id of await getBlockedIds()) byFriend.delete(id);
   if (!byFriend.size) return [];
-  const { data: profiles } = await supabase
-    .from("profiles")
-    .select("*")
-    .in("id", [...byFriend.keys()]);
+  const [{ data: profiles }, muted] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("*")
+      .in("id", [...byFriend.keys()]),
+    getMutedIds(userId),
+  ]);
   return (profiles ?? [])
-    .map((p: Profile) => ({ friend: { id: p.id, ...author(p) }, ...byFriend.get(p.id)! }))
+    .map((p: Profile) => ({ friend: { id: p.id, ...author(p) }, ...byFriend.get(p.id)!, muted: muted.has(p.id) }))
     .sort((a, b) => b.last.created_at.localeCompare(a.last.created_at));
 }
 

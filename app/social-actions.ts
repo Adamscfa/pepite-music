@@ -524,22 +524,42 @@ export async function deleteMessage(_prev: FormState, formData: FormData): Promi
 }
 
 // Vider toute une conversation, des deux côtés (bouton « Supprimer la conversation »).
-export async function deleteConversation(_prev: FormState, formData: FormData): Promise<FormState> {
+// « me » : elle ne disparaît que chez moi (fichier 21). « both » : chez les deux (fichier 13).
+export async function deleteConversation(friendId: string, scope: "me" | "both"): Promise<FormState> {
   const me = await getCurrentProfile();
   if (!me) return { error: LOGIN };
-  const friendId = String(formData.get("friend_id"));
   if (!friendId || friendId === me.id) return { error: "Choisis une conversation." };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("delete_thread", { friend: friendId });
-  if (error) {
-    return {
-      error:
-        error.code === "PGRST202" || error.code === "42883"
-          ? "Il manque la règle de suppression (fichier 13 à exécuter dans Supabase)."
-          : FAILED,
-    };
+  const { data, error } = await supabase.rpc(scope === "both" ? "delete_thread" : "clear_conversation", { friend: friendId });
+  if (error || !data) {
+    const missing = error?.code === "PGRST202" || error?.code === "42883";
+    if (missing) {
+      return { error: `Pas encore disponible (fichier ${scope === "both" ? "13" : "21"} à exécuter dans Supabase).` };
+    }
+    console.error("Suppression d'une conversation impossible :", error);
+    return { error: FAILED };
   }
   revalidatePath("/", "layout");
+  return { done: true };
+}
+
+// Coupe ou réactive les notifications des messages d'un ami sur le téléphone.
+export async function muteConversation(friendId: string, muted: boolean): Promise<FormState> {
+  const me = await getCurrentProfile();
+  if (!me) return { error: LOGIN };
+  if (!friendId || friendId === me.id) return { error: "Choisis une conversation." };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("conversation_settings")
+    .upsert({ user_id: me.id, friend_id: friendId, muted: Boolean(muted) }, { onConflict: "user_id,friend_id" });
+  if (error) {
+    if (error.code === "42P01" || error.code === "PGRST205") {
+      return { error: "Pas encore disponible (fichier 21 à exécuter dans Supabase)." };
+    }
+    console.error("Réglage des notifications impossible :", error);
+    return { error: FAILED };
+  }
+  revalidatePath("/messages", "layout");
   return { done: true };
 }
 
@@ -608,4 +628,20 @@ export async function toggleBlock(formData: FormData) {
     await supabase.from("blocks").delete().eq("blocker_id", me.id).eq("blocked_id", target);
   }
   revalidatePath("/", "layout");
+}
+
+// Bloquer depuis la liste des messages, avec un retour en cas d'échec.
+export async function blockMember(userId: string): Promise<FormState> {
+  const me = await getCurrentProfile();
+  if (!me) return { error: LOGIN };
+  if (!userId || userId === me.id) return { error: FAILED };
+  const supabase = await createClient();
+  const { error } = await supabase.from("blocks").insert({ blocker_id: me.id, blocked_id: userId });
+  // 23505 : ce membre était déjà bloqué.
+  if (error && error.code !== "23505") {
+    console.error("Blocage impossible :", error);
+    return { error: FAILED };
+  }
+  revalidatePath("/", "layout");
+  return { done: true };
 }
