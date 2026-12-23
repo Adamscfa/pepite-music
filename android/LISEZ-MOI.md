@@ -81,7 +81,7 @@ Pour qu'un lien `pepite-music.com` reçu par message s'ouvre dans l'application 
 
 ## Publier
 
-Pour chaque nouvelle version, augmenter `versionCode` (4, 5, 6…) et `versionName`
+Pour chaque nouvelle version, augmenter `versionCode` (5, 6, 7…) et `versionName`
 dans `app/build.gradle`, puis reconstruire.
 
 - **Google Play** : envoyer `pepite.aab`. Un compte personnel récent doit d'abord
