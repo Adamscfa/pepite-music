@@ -723,7 +723,8 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     bouton « Activer les notifications » est caché. Et l'envoi aurait échoué
     même avec les clés : Cloudflare refusait la façon de signer (`lib/push.ts`,
     corrigé et essayé dans le moteur Cloudflare avec des clés jetables).
-    Les clés restent à créer et à ajouter par le propriétaire.
+    La clé publique est dans `.env.local` ; la clé secrète, ajoutée par le
+    propriétaire, est seulement dans Cloudflare.
 
 ## Base de données Supabase
 
@@ -860,7 +861,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Nouvelle interface en ligne (pull request n°11)
 - [ ] Confirmer que `06-comptes-demo.sql` a bien marché (membres « Démo » sur l'accueil)
 - [ ] Exécuter `07-temps-reel.sql` (si ce n'est pas fait), puis `08-grande-mise-a-jour.sql` (nécessaire pour enregistrer les changements de profil)
-- [ ] Ajouter dans **Cloudflare** les clés `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (variable de build) et `VAPID_PRIVATE_KEY` (secret), relancer un build, puis activer les notifications sur un téléphone (voir le README)
+- [x] Clés de notification : la publique dans `.env.local`, `VAPID_PRIVATE_KEY` dans Cloudflare
+- [ ] Activer les notifications sur un vrai téléphone et vérifier qu'un message arrive, Pépite fermé
 - [ ] Se mettre administrateur (`is_admin` dans la table `profiles`)
 - [ ] Exécuter `10-lancement.sql`, puis `11-invitations.sql`
 - [ ] Exécuter `12-pseudos-modifiables.sql` après le fichier 11 (nécessaire pour changer de pseudo et garder les anciens liens)
