@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo en vectoriel : net sur tous les écrans. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.119"
+        android:scaleY="0.119"
+        android:translateX="28"
+        android:translateY="36">
+        <path
+            android:fillColor="#3AAF7B"
+            android:pathData="M159.43,122.14A14.82,14.82 0 0,0 165.57,137.64L195.41,157.88A36.34,36.34 0 0,0 233.01,159.82A71.24,71.24 0 0,1 276.45,152.01A36.34,36.34 0 0,0 311.40,136.54L331.11,107.74A16.53,16.53 0 0,0 331.43,89.55A52.25,52.25 0 1,1 366.51,113.02A16.85,16.85 0 0,0 349.46,120.45L330.03,150.39A36.10,36.10 0 0,0 328.84,187.70A71.24,71.24 0 1,1 196.54,210.30A33.53,33.53 0 0,0 182.66,177.00L153.53,156.74A17.64,17.64 0 0,0 134.62,155.96A52.28,52.28 0 1,1 159.43,122.14ZM9.61,239.54a37.57,37.57 0 1,1 75.14,0a37.57,37.57 0 1,1 -75.14,0Z" />
+    </group>
+</vector>

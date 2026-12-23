@@ -1,0 +1,56 @@
+plugins {
+    id "com.android.application"
+    id "com.google.gms.google-services"
+}
+
+android {
+    namespace "com.adamscfa.pepite"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.adamscfa.pepite"
+        minSdk 24
+        targetSdk 36
+        // À augmenter à chaque version publiée : versionCode 4, 5, 6…
+        versionCode 3
+        versionName "1.2.0"
+    }
+
+    // La clé et son mot de passe viennent de construire.mjs, jamais de ce fichier.
+    def cle = System.getenv("PEPITE_CLE_FICHIER")
+    def motDePasse = System.getenv("PEPITE_CLE_MOT_DE_PASSE")
+    signingConfigs {
+        publication {
+            if (cle && motDePasse) {
+                storeFile file(cle)
+                storePassword motDePasse
+                keyAlias "android"
+                keyPassword motDePasse
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+            signingConfig signingConfigs.publication
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation "androidx.core:core:1.16.0"
+    implementation "androidx.webkit:webkit:1.14.0"
+    implementation "com.google.firebase:firebase-messaging:25.0.1"
+}

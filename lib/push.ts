@@ -1,4 +1,5 @@
 import "server-only";
+import { hasAppPush, isAppEndpoint, wakeUpApp } from "./push-app";
 import { siteUrl } from "./site";
 import type { createClient } from "./supabase/server";
 
@@ -13,7 +14,11 @@ const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 const PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY ?? "";
 const SUBJECT = process.env.VAPID_SUBJECT ?? siteUrl;
 
-export const hasPush = Boolean(PUBLIC_KEY && PRIVATE_KEY);
+const hasWebPush = Boolean(PUBLIC_KEY && PRIVATE_KEY);
+export const hasPush = hasWebPush || hasAppPush();
+
+// Cet appareil peut-il être prévenu ? L'application Android et les navigateurs n'ont pas la même clé.
+export const canWake = (endpoint: string) => (isAppEndpoint(endpoint) ? hasAppPush() : hasWebPush);
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -71,18 +76,20 @@ export async function keysMatch(): Promise<boolean> {
 // Envoie un « réveil » à ces appareils. Ceux qui n'existent plus sont signalés à forget().
 export async function wakeUp(endpoints: string[], forget: (endpoint: string) => PromiseLike<unknown>) {
   let refused: number | null = null;
-  if (!hasPush) return { sent: 0, gone: 0, refused };
   let sent = 0;
   let gone = 0;
   // Par petits groupes, pour ne pas tout lancer d'un coup.
-  for (let i = 0; i < endpoints.length; i += 20) {
+  const reachable = endpoints.filter(canWake);
+  for (let i = 0; i < reachable.length; i += 20) {
     await Promise.all(
-      endpoints.slice(i, i + 20).map(async (endpoint) => {
+      reachable.slice(i, i + 20).map(async (endpoint) => {
         try {
-          const res = await fetch(endpoint, {
-            method: "POST",
-            headers: { TTL: "86400", Urgency: "high", Authorization: await authorization(endpoint), "Content-Length": "0" },
-          });
+          const res = isAppEndpoint(endpoint)
+            ? await wakeUpApp(endpoint)
+            : await fetch(endpoint, {
+                method: "POST",
+                headers: { TTL: "86400", Urgency: "high", Authorization: await authorization(endpoint), "Content-Length": "0" },
+              });
           // 404 / 410 : l'appareil s'est désabonné, on l'oublie.
           if (res.status === 404 || res.status === 410) {
             gone += 1;

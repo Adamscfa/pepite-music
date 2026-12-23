@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hors_ligne_titre">No connection</string>
+    <string name="hors_ligne_texte">Check your network, then try again.</string>
+    <string name="reessayer">Try again</string>
+    <string name="enregistre">Saved to your downloads</string>
+    <string name="echec">That didn\'t work. Try again.</string>
+    <string name="aucune_appli">No app can open this link.</string>
+    <string name="canal">Messages and notifications</string>
+    <string name="du_nouveau">Something new is waiting for you on Pépite Music.</string>
+</resources>

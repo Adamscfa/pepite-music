@@ -28,6 +28,8 @@
 /android/*.apk
 /android/app/build/
 /android/.gradle/
+/android/build/
+/android/local.properties
 
 # misc
 .DS_Store
