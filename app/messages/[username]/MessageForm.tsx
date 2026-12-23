@@ -59,7 +59,15 @@ export default function MessageForm({ to, onTyping }: { to: string; onTyping?: (
   const results = found?.q === q ? found.albums : [];
 
   return (
-    <form action={action} ref={form} className="composer">
+    <form
+      action={action}
+      ref={form}
+      className="composer"
+      onSubmit={(e) => {
+        // Un envoi est déjà en cours : on n'envoie pas deux fois.
+        if (pending) e.preventDefault();
+      }}
+    >
       {state.error && <p className="error">{state.error}</p>}
 
       {picking && (
@@ -148,7 +156,14 @@ export default function MessageForm({ to, onTyping }: { to: string; onTyping?: (
             }
           }}
         />
-        <button className="send round" disabled={pending} aria-label="Envoyer">
+        {/* Le curseur reste dans le champ quand on touche le bouton, sinon le téléphone ferme le clavier.
+            « aria-disabled » et non « disabled » : un bouton désactivé laisserait partir le curseur. */}
+        <button
+          className="send round"
+          aria-disabled={pending}
+          aria-label="Envoyer"
+          onMouseDown={(e) => e.preventDefault()}
+        >
           <Icon name="send" size={20} />
         </button>
       </div>

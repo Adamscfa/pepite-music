@@ -688,6 +688,13 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     Au-delà de 300 messages, une conversation montre désormais les 300 plus
     récents (avant : les 300 premiers, donc les nouveaux n'apparaissaient plus).
 
+134. Clavier ouvert après l'envoi d'un message (23 décembre 2026, branche
+    `fix/clavier-reste-ouvert`, aucun SQL) : toucher le bouton d'envoi retirait
+    le curseur du champ, donc le téléphone fermait le clavier. Le bouton ne prend
+    plus le curseur (`MessageForm.tsx`), et un double appui n'envoie plus deux
+    fois. La correction n°133 (dernier message visible) est en ligne et confirmée
+    par le propriétaire.
+
 ## Base de données Supabase
 
 Les fichiers du dossier `supabase/` se collent un par un dans
@@ -902,7 +909,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
 - [x] `19-masquer-publications.sql` : la table existe dans Supabase (vérifié le 22 décembre 2026)
 - [x] Exécuter `20-fermer-commentaires.sql` (vérifié le 22 décembre 2026)
-- [ ] Messages : vérifier sur un vrai téléphone que le message envoyé reste au-dessus de la barre, clavier ouvert
+- [x] Messages : le message envoyé reste au-dessus de la barre (confirmé par le propriétaire le 23 décembre 2026)
+- [ ] Messages : vérifier sur un vrai téléphone que le clavier reste ouvert après l'envoi
 - [ ] Commentaires façon TikTok / Instagram (en ligne depuis la PR #172) : essayer avec un compte (écrire, répondre, supprimer, aimer) sur téléphone
 - [ ] Après la mise en ligne de `fix/moins-de-requetes-supabase`, vérifier dans Supabase que les requêtes baissent nettement, avant le 13 janvier 2027
 - [ ] Cloudflare : bloquer les robots d'IA (**Security > Bots**), sans bloquer Google
