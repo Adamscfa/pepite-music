@@ -734,6 +734,14 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     coupée, un membre bloqué ou la conversation déjà ouverte. Pépite fermé,
     c'est le téléphone qui décide d'afficher ou non un bandeau.
 
+139. Bandeau intérieur retiré (23 décembre 2026, branche
+    `fix/retirer-bandeau`, aucun SQL) : le propriétaire ne veut **pas** de
+    bandeau dans le site, seulement les notifications du téléphone quand on est
+    sorti, comme WhatsApp. Le n°138 est annulé ; les sons restent. Sur Android,
+    le bandeau en haut de l'écran dépend de l'importance donnée au site dans les
+    réglages du téléphone (« Afficher à l'écran ») : le site ne peut pas la
+    changer. L'application Play Store (`android/`) pourrait mieux la régler, à étudier.
+
 ## Base de données Supabase
 
 Les fichiers du dossier `supabase/` se collent un par un dans
@@ -870,7 +878,6 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] Confirmer que `06-comptes-demo.sql` a bien marché (membres « Démo » sur l'accueil)
 - [ ] Exécuter `07-temps-reel.sql` (si ce n'est pas fait), puis `08-grande-mise-a-jour.sql` (nécessaire pour enregistrer les changements de profil)
 - [x] Clés de notification : la publique dans `.env.local`, `VAPID_PRIVATE_KEY` dans Cloudflare
-- [ ] Bandeau en haut de l'écran : l'essayer sur téléphone avec deux comptes, Pépite ouvert
 - [ ] Activer les notifications sur un vrai téléphone et vérifier qu'un message arrive, Pépite fermé
 - [ ] Se mettre administrateur (`is_admin` dans la table `profiles`)
 - [ ] Exécuter `10-lancement.sql`, puis `11-invitations.sql`
