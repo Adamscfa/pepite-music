@@ -679,6 +679,15 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     seul bloc dans `globals.css`. La marge de 56 px sous le champ sur téléphone
     est gardée.
 
+133. Dernier message toujours visible (23 décembre 2026, branche
+    `fix/dernier-message-visible`, aucun SQL) : le message envoyé restait caché
+    derrière la barre d'écriture quand le clavier s'ouvrait ou bougeait. La
+    conversation reste maintenant collée en bas quand sa taille ou son contenu
+    change (`ThreadView.tsx`, `scroll.ts`), sauf si on est remonté lire d'anciens
+    messages. La descente se fait sans animation, car le clavier l'interrompait.
+    Au-delà de 300 messages, une conversation montre désormais les 300 plus
+    récents (avant : les 300 premiers, donc les nouveaux n'apparaissaient plus).
+
 ## Base de données Supabase
 
 Les fichiers du dossier `supabase/` se collent un par un dans
@@ -893,7 +902,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] Exécuter `18-enregistrer-avis.sql` dans **Supabase > SQL Editor > Run** pour activer les avis enregistrés
 - [x] `19-masquer-publications.sql` : la table existe dans Supabase (vérifié le 22 décembre 2026)
 - [x] Exécuter `20-fermer-commentaires.sql` (vérifié le 22 décembre 2026)
-- [ ] Commentaires façon TikTok / Instagram : fusionner la branche, puis essayer avec un compte (écrire, répondre, supprimer, aimer) sur téléphone
+- [ ] Messages : vérifier sur un vrai téléphone que le message envoyé reste au-dessus de la barre, clavier ouvert
+- [ ] Commentaires façon TikTok / Instagram (en ligne depuis la PR #172) : essayer avec un compte (écrire, répondre, supprimer, aimer) sur téléphone
 - [ ] Après la mise en ligne de `fix/moins-de-requetes-supabase`, vérifier dans Supabase que les requêtes baissent nettement, avant le 13 janvier 2027
 - [ ] Cloudflare : bloquer les robots d'IA (**Security > Bots**), sans bloquer Google
 - [ ] Le bloc « Tendances » manque parfois sur l'accueil en ligne quand Deezer ne répond pas : à étudier

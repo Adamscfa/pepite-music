@@ -39,7 +39,7 @@ export default async function ThreadPage({ params }: PageProps<"/messages/[usern
       <MarkRead action={markThreadRead.bind(null, friend.id)} />
       <ThreadLive
         friendId={friend.id}
-        count={messages.length}
+        lastId={messages.at(-1)?.id ?? 0}
         lastFromFriend={messages.at(-1)?.sender_id === friend.id}
       />
       <div className="chat" key={friend.id}>

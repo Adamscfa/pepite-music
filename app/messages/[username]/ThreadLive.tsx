@@ -1,25 +1,38 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { markThreadRead } from "@/app/social-actions";
 import { scrollChatToBottom } from "./scroll";
 
 // Dans une conversation ouverte : quand un nouveau message arrive, on descend jusqu'à lui
 // et on le marque comme lu (puisqu'on est en train de le lire).
-export default function ThreadLive({ friendId, count, lastFromFriend }: { friendId: string; count: number; lastFromFriend: boolean }) {
-  const seen = useRef(count);
+export default function ThreadLive({
+  friendId,
+  lastId,
+  lastFromFriend,
+}: {
+  friendId: string;
+  // Dernier message, et non leur nombre : celui-ci ne bouge plus une fois la limite de getThread atteinte.
+  lastId: number;
+  lastFromFriend: boolean;
+}) {
+  const seen = useRef(lastId);
 
   // À l'ouverture, on arrive directement sur les derniers messages.
-  useEffect(() => {
+  useLayoutEffect(() => {
     scrollChatToBottom();
   }, []);
 
-  useEffect(() => {
-    if (count === seen.current) return;
-    seen.current = count;
-    scrollChatToBottom(true);
+  useLayoutEffect(() => {
+    if (lastId === seen.current) return;
+    // Un numéro plus petit : le dernier message vient d'être supprimé, rien de nouveau à montrer.
+    const isNew = lastId > seen.current;
+    seen.current = lastId;
+    if (!isNew) return;
+    // Sans animation : le clavier qui bouge au même moment l'arrêterait en chemin.
+    scrollChatToBottom();
     if (lastFromFriend) markThreadRead(friendId);
-  }, [count, lastFromFriend, friendId]);
+  }, [lastId, lastFromFriend, friendId]);
 
   return null;
 }

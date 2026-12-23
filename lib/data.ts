@@ -730,10 +730,11 @@ export async function getThread(userId: string, otherId: string): Promise<Messag
     .from("messages")
     .select("*")
     .or(`and(sender_id.eq.${userId},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${userId})`)
-    .order("created_at", { ascending: true })
+    // Les 300 plus récents, remis ensuite dans l'ordre : sinon une longue conversation s'arrêterait aux premiers.
+    .order("created_at", { ascending: false })
     .limit(300)
     .returns<Message[]>();
-  return data ?? [];
+  return (data ?? []).reverse();
 }
 
 // ---- Goûts en commun ----
