@@ -7,7 +7,15 @@ export function chatScroller(): HTMLElement | null {
     : null;
 }
 
+// Vrai tant qu'on regarde la fin de la conversation, faux si on remonte lire d'anciens messages.
+let pinned = true;
+export const isPinned = () => pinned;
+export const setPinned = (value: boolean) => {
+  pinned = value;
+};
+
 export function scrollChatToBottom(smooth = false) {
+  pinned = true;
   const behavior: ScrollBehavior = smooth ? "smooth" : "auto";
   window.scrollTo({ top: document.body.scrollHeight, behavior });
   const thread = chatScroller();

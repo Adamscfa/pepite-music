@@ -2,7 +2,7 @@
 
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import Link from "next/link";
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import DeleteMessage from "@/app/messages/DeleteMessage";
 import Avatar from "@/components/Avatar";
 import Cover from "@/components/Cover";
@@ -14,7 +14,7 @@ import { emojiCount } from "@/lib/format";
 import { getBrowserClient } from "@/lib/supabase/browser";
 import MessageForm from "./MessageForm";
 import ScrollDown from "./ScrollDown";
-import { scrollChatToBottom } from "./scroll";
+import { distanceFromBottom, isPinned, scrollChatToBottom, setPinned } from "./scroll";
 
 const time = (d: Date) => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -57,16 +57,40 @@ export default function ThreadView({
   const [ready, setReady] = useState(false);
   const channel = useRef<RealtimeChannel | null>(null);
   const lastSent = useRef(0);
+  const thread = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setReady(true);
   }, []);
 
-  // Les jours et les heures viennent d'apparaître et prennent de la place : on redescend.
+  // La zone des messages change de taille (clavier, barre d'écriture qui grandit) :
+  // si on était en bas, on y reste, sinon le dernier message passerait derrière la barre.
   useEffect(() => {
-    if (ready) scrollChatToBottom();
-  }, [ready]);
+    const zone = thread.current;
+    if (!zone) return;
+    let height = zone.clientHeight;
+    const onScroll = () => {
+      // Taille en train de changer : ce n'est pas la personne qui remonte, l'observateur s'en occupe.
+      if (zone.clientHeight === height) setPinned(distanceFromBottom() < 80);
+    };
+    const observer = new ResizeObserver(() => {
+      height = zone.clientHeight;
+      if (isPinned()) scrollChatToBottom();
+    });
+    zone.addEventListener("scroll", onScroll, { passive: true });
+    observer.observe(zone);
+    return () => {
+      zone.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
+  }, []);
+
+  // Même chose quand le contenu s'allonge : heures affichées, « Vu à … », « en train d'écrire… ».
+  // Avant l'affichage, pour ne jamais voir le nouveau message caché, même un instant.
+  useLayoutEffect(() => {
+    if (isPinned()) scrollChatToBottom();
+  }, [ready, messages, typing]);
 
   // Make the conversation area follow the visible viewport, including the keyboard.
   useEffect(() => {
@@ -167,7 +191,7 @@ export default function ThreadView({
         </Link>
       </header>
 
-      <div className="thread">
+      <div className="thread" ref={thread}>
         {messages.length === 0 && <p className="small chat-empty">Pas encore de message. Dis bonjour !</p>}
         {messages.map((m, i) => {
           const mine = m.sender_id === meId;

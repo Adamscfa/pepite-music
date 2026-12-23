@@ -34,7 +34,7 @@ export default function MessageForm({ to, onTyping }: { to: string; onTyping?: (
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setAlbum(null);
     field.current?.focus();
-    scrollChatToBottom(true);
+    scrollChatToBottom();
   }, [state]);
 
   // Recherche d'albums pendant qu'on tape (300 ms après la dernière lettre).
