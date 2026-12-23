@@ -741,6 +741,19 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     le bandeau en haut de l'écran dépend de l'importance donnée au site dans les
     réglages du téléphone (« Afficher à l'écran ») : le site ne peut pas la
     changer. L'application Play Store (`android/`) pourrait mieux la régler, à étudier.
+    En ligne (PR #180).
+
+140. Activation des notifications plus sûre (23 décembre 2026, branche
+    `fix/activation-notifications`, aucun SQL) : le téléphone du propriétaire
+    est bien réglé (Android, bannières permises) mais rien ne s'affiche.
+    Défaut trouvé : le bouton disait « Notifications activées » même si le
+    téléphone était enregistré pour un autre compte, ou pas enregistré du tout.
+    Il est maintenant rattaché au compte connecté à chaque visite, et un
+    abonnement fait avec une ancienne clé est refait. Nouveau bouton « Essayer
+    une notification » (profil), qui donne la cause en cas d'échec :
+    `cle-secrete-absente` ou `cles-differentes` (à corriger dans Cloudflare),
+    `appareil-inconnu`, `appareil-desabonne`, `aucun-abonnement` (désactiver puis
+    réactiver), `refus-…` (réponse de Google ou Apple), `compte`, `connexion`.
 
 ## Base de données Supabase
 
@@ -878,6 +891,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] Confirmer que `06-comptes-demo.sql` a bien marché (membres « Démo » sur l'accueil)
 - [ ] Exécuter `07-temps-reel.sql` (si ce n'est pas fait), puis `08-grande-mise-a-jour.sql` (nécessaire pour enregistrer les changements de profil)
 - [x] Clés de notification : la publique dans `.env.local`, `VAPID_PRIVATE_KEY` dans Cloudflare
+- [ ] Sur le téléphone : profil > « Essayer une notification », sortir de Pépite, noter la cause affichée si rien n'arrive
 - [ ] Activer les notifications sur un vrai téléphone et vérifier qu'un message arrive, Pépite fermé
 - [ ] Se mettre administrateur (`is_admin` dans la table `profiles`)
 - [ ] Exécuter `10-lancement.sql`, puis `11-invitations.sql`

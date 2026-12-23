@@ -1,6 +1,7 @@
 "use server";
 
 import { getCurrentProfile } from "@/lib/data";
+import { hasPush, keysMatch, wakeUp } from "@/lib/push";
 import { createClient } from "@/lib/supabase/server";
 
 type Subscription = { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
@@ -17,6 +18,27 @@ export async function savePushSubscription(sub: Subscription): Promise<{ ok: boo
     .from("push_subscriptions")
     .insert({ endpoint, user_id: me.id, p256dh: sub.keys.p256dh, auth: sub.keys.auth });
   return { ok: !error };
+}
+
+// Envoie une vraie notification à cet appareil, après quelques secondes pour laisser le temps
+// de sortir de Pépite. En cas d'échec, « problem » dit exactement ce qui bloque.
+export async function testPush(endpoint: string): Promise<{ problem?: string }> {
+  const me = await getCurrentProfile();
+  if (!me) return { problem: "compte" };
+  if (!hasPush) return { problem: "cle-secrete-absente" };
+  if (!(await keysMatch())) return { problem: "cles-differentes" };
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("push_subscriptions")
+    .select("endpoint")
+    .eq("endpoint", String(endpoint))
+    .eq("user_id", me.id)
+    .maybeSingle();
+  if (!data) return { problem: "appareil-inconnu" };
+  await new Promise((done) => setTimeout(done, 6000));
+  const { sent, gone, refused } = await wakeUp([data.endpoint], (old) => supabase.rpc("forget_push", { old_endpoint: old }));
+  if (sent) return {};
+  return { problem: gone ? "appareil-desabonne" : `refus-${refused ?? "reseau"}` };
 }
 
 export async function removePushSubscription(endpoint: string) {

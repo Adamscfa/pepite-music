@@ -55,9 +55,23 @@ async function authorization(endpoint: string): Promise<string> {
   return `vapid t=${head}.${body}.${Buffer.from(signature).toString("base64url")}, k=${PUBLIC_KEY}`;
 }
 
+// Vrai si la clé secrète et la clé publique viennent bien de la même création.
+export async function keysMatch(): Promise<boolean> {
+  try {
+    const curve = { name: "ECDSA", namedCurve: "P-256" };
+    const how = { name: "ECDSA", hash: "SHA-256" };
+    const sample = new TextEncoder().encode("pepite");
+    const publicKey = await crypto.subtle.importKey("raw", Buffer.from(PUBLIC_KEY, "base64url"), curve, false, ["verify"]);
+    return await crypto.subtle.verify(how, publicKey, await crypto.subtle.sign(how, await privateKey(), sample), sample);
+  } catch {
+    return false;
+  }
+}
+
 // Envoie un « réveil » à ces appareils. Ceux qui n'existent plus sont signalés à forget().
 export async function wakeUp(endpoints: string[], forget: (endpoint: string) => PromiseLike<unknown>) {
-  if (!hasPush) return { sent: 0, gone: 0 };
+  let refused: number | null = null;
+  if (!hasPush) return { sent: 0, gone: 0, refused };
   let sent = 0;
   let gone = 0;
   // Par petits groupes, pour ne pas tout lancer d'un coup.
@@ -74,14 +88,17 @@ export async function wakeUp(endpoints: string[], forget: (endpoint: string) => 
             gone += 1;
             await forget(endpoint);
           } else if (res.ok) sent += 1;
-          else console.error(`Notification refusée (${res.status}) : ${await res.text()}`);
+          else {
+            refused = res.status;
+            console.error(`Notification refusée (${res.status}) : ${await res.text()}`);
+          }
         } catch (error) {
           console.error("Notification impossible à envoyer", error);
         }
       }),
     );
   }
-  return { sent, gone };
+  return { sent, gone, refused };
 }
 
 // Réveille les appareils de ces membres. La base ne donne leurs adresses que si
