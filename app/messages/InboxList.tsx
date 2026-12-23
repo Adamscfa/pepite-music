@@ -7,7 +7,7 @@ import Icon from "@/components/Icon";
 import ReadTicks from "@/components/ReadTicks";
 import type { Author, Conversation } from "@/lib/data";
 import { timeAgo } from "@/lib/format";
-import DeleteConversation from "./DeleteConversation";
+import ConversationMenu from "./ConversationMenu";
 
 // Liste des conversations. Sur ordinateur elle reste à gauche de la conversation ouverte ;
 // sur téléphone elle occupe l'écran, puis laisse la place à la conversation (classe « open »).
@@ -44,14 +44,23 @@ export default function InboxList({
               </span>
               <span className="inbox-side">
                 <small suppressHydrationWarning>{timeAgo(c.last.created_at)}</small>
-                {c.unread > 0 && (
-                  <i className="inbox-count" aria-label={`${c.unread} non lu${c.unread > 1 ? "s" : ""}`}>
-                    {c.unread}
-                  </i>
+                {(c.muted || c.unread > 0) && (
+                  <span className="inbox-state">
+                    {c.muted && (
+                      <span className="inbox-muted" role="img" aria-label="Notifications coupées" title="Notifications coupées">
+                        <Icon name="bellOff" size={15} />
+                      </span>
+                    )}
+                    {c.unread > 0 && (
+                      <i className="inbox-count" aria-label={`${c.unread} non lu${c.unread > 1 ? "s" : ""}`}>
+                        {c.unread}
+                      </i>
+                    )}
+                  </span>
                 )}
               </span>
             </Link>
-            <DeleteConversation friendId={c.friend.id} friendName={c.friend.display_name} />
+            <ConversationMenu friend={c.friend} muted={c.muted} open={Boolean(current(c.friend.username))} />
           </div>
         );
       })}

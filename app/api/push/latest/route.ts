@@ -1,4 +1,4 @@
-import { getCurrentProfile, getNotifications } from "@/lib/data";
+import { getCurrentProfile, getMutedIds, getNotifications } from "@/lib/data";
 import { describe } from "@/lib/notification-text";
 import { createClient } from "@/lib/supabase/server";
 
@@ -10,13 +10,17 @@ export async function GET() {
   if (!me) return Response.json(fallback);
 
   const supabase = await createClient();
+  // Une conversation coupée ne doit pas s'afficher, même quand quelqu'un d'autre fait sonner le téléphone.
+  const muted = [...(await getMutedIds(me.id))];
+  let unread = supabase
+    .from("messages")
+    .select("*, sender:profiles!messages_sender_id_fkey(username, display_name)")
+    .eq("recipient_id", me.id)
+    .is("read_at", null);
+  if (muted.length) unread = unread.not("sender_id", "in", `(${muted.join(",")})`);
   const [notifications, { data: messages }, { data: news }] = await Promise.all([
     getNotifications(me.id),
-    supabase
-      .from("messages")
-      .select("*, sender:profiles!messages_sender_id_fkey(username, display_name)")
-      .eq("recipient_id", me.id)
-      .is("read_at", null)
+    unread
       .order("created_at", { ascending: false })
       .limit(1),
     // Annonce de la semaine (envoyée le lundi et le jeudi), si elle est toute récente.

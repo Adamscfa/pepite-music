@@ -142,6 +142,8 @@ Pour que seuls les membres qui se suivent tous les deux puissent démarrer ou co
 
 Pour que chacun puisse désactiver les commentaires de ses publications, colle [`supabase/20-fermer-commentaires.sql`](supabase/20-fermer-commentaires.sql) dans **SQL Editor** et clique sur **Run**. Sans lui, le reste du menu « ⋯ » fonctionne.
 
+Pour couper les notifications d'une conversation ou la supprimer seulement pour soi, colle [`supabase/21-options-conversation.sql`](supabase/21-options-conversation.sql) dans **SQL Editor** et clique sur **Run**. Sans lui, le reste du menu « ••• » des conversations fonctionne.
+
 ### E-mails d'inscription fiables, en français
 
 L'expéditeur fourni par Supabase n'envoie que quelques e-mails par heure. On branche **Brevo** (gratuit jusqu'à 300 e-mails par jour) :
