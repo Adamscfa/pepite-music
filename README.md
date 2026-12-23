@@ -110,6 +110,8 @@ Il faut deux clés (une publique, une secrète) :
 
 Les deux doivent venir de la même création. Lance ensuite un nouveau build. Si tu changes les clés plus tard, chaque membre devra réactiver ses notifications. Chaque membre active ensuite les notifications depuis le menu de gauche ou sa page de profil. Sur iPhone, il faut d'abord installer Pépite sur l'écran d'accueil (Safari > Partager > Sur l'écran d'accueil).
 
+Si le téléphone sonne sans rien montrer en haut de l'écran, c'est son réglage : sur Android, garder le doigt sur une notification de Pépite > **Paramètres** > **Afficher à l'écran** ; sur iPhone, **Réglages > Notifications > Pépite Music > Bannières**.
+
 Pour créer de nouvelles clés : `node -e "const c=require('crypto');const {privateKey}=c.generateKeyPairSync('ec',{namedCurve:'prime256v1'});const j=privateKey.export({format:'jwk'});console.log('PUBLIC',Buffer.concat([Buffer.from([4]),Buffer.from(j.x,'base64url'),Buffer.from(j.y,'base64url')]).toString('base64url'));console.log('PRIVATE',j.d)"`
 
 ### Devenir administrateur (page Modération)

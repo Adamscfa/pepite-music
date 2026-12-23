@@ -2,16 +2,11 @@
 
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { Author, Notification } from "@/lib/data";
-import { describe } from "@/lib/notification-text";
+import { useEffect, useRef } from "react";
 import { playSound, soundsOn, soundsReady, unlockSounds } from "@/lib/sounds";
 import { getBrowserClient } from "@/lib/supabase/browser";
-import NewsBanner, { type Banner } from "./NewsBanner";
 
 type News = "message" | "notification";
-// Ligne reçue en direct de la base.
-type Row = Record<string, string | number | null>;
 
 // Page cachée et notifications du téléphone activées : l'appareil sonne déjà de son côté.
 async function phoneRings() {
@@ -20,48 +15,26 @@ async function phoneRings() {
   return Boolean(await registration?.pushManager?.getSubscription());
 }
 
-// Un seul son à la fois, même avec plusieurs onglets ou plusieurs nouveautés d'un coup.
-async function ring() {
-  if (!soundsOn() || !soundsReady()) return;
-  if (!navigator.locks) return playSound();
-  await navigator.locks.request("pepite-son", { ifAvailable: true }, async (lock) => {
-    if (!lock) return;
+// Un son pour une nouveauté, sauf si elle vient d'une conversation coupée ou d'un membre bloqué.
+async function ring(supabase: SupabaseClient, news: News, from: string) {
+  if (!soundsOn() || !soundsReady() || (await phoneRings())) return;
+  const play = async () => {
+    const { data } =
+      news === "message"
+        ? await supabase.from("conversation_settings").select("friend_id").eq("friend_id", from).eq("muted", true)
+        : await supabase.from("blocks").select("blocked_id").eq("blocked_id", from);
+    if (data?.length) return false;
     playSound();
-    await new Promise((done) => setTimeout(done, 1200));
-  });
-}
-
-// Vrai si la nouveauté vient d'une conversation coupée ou d'un membre bloqué.
-async function silenced(supabase: SupabaseClient, news: News, from: string) {
-  const { data } =
-    news === "message"
-      ? await supabase.from("conversation_settings").select("friend_id").eq("friend_id", from).eq("muted", true)
-      : await supabase.from("blocks").select("blocked_id").eq("blocked_id", from);
-  return Boolean(data?.length);
-}
-
-// Ce que le bandeau affiche : qui, quoi, et la page à ouvrir.
-async function readBanner(supabase: SupabaseClient, news: News, row: Row): Promise<Banner | null> {
-  if (news === "message") {
-    const { data } = await supabase
-      .from("profiles")
-      .select("username, display_name, avatar_url, is_demo")
-      .eq("id", row.sender_id)
-      .maybeSingle<Author>();
-    if (!data) return null;
-    const text = row.album_title ? `💿 t'a recommandé ${row.album_title}` : String(row.body ?? "").slice(0, 140);
-    return { id: `message-${row.id}`, from: data, text, href: `/messages/${data.username}` };
+    return true;
+  };
+  if (!navigator.locks) {
+    await play();
+    return;
   }
-  const { data } = await supabase
-    .from("notifications")
-    .select(
-      "*, actor:profiles!notifications_actor_id_fkey!inner(username, display_name, avatar_url, is_demo), review:reviews(album_title, track_title)",
-    )
-    .eq("id", row.id)
-    .maybeSingle<Notification>();
-  if (!data) return null;
-  const { text, href } = describe(data);
-  return { id: `notification-${data.id}`, from: data.actor, text, href };
+  // Un seul son à la fois, même avec plusieurs onglets ou plusieurs nouveautés d'un coup.
+  await navigator.locks.request("pepite-son", { ifAvailable: true }, async (lock) => {
+    if (lock && (await play())) await new Promise((done) => setTimeout(done, 1200));
+  });
 }
 
 // Écoute en direct les messages et notifications reçus par le membre connecté,
@@ -72,8 +45,6 @@ export default function LiveUpdates({ userId }: { userId: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const path = useRef(pathname);
-  const [banner, setBanner] = useState<Banner | null>(null);
-  const closeBanner = useCallback(() => setBanner(null), []);
   useEffect(() => {
     path.current = pathname;
   }, [pathname]);
@@ -90,15 +61,8 @@ export default function LiveUpdates({ userId }: { userId: string }) {
       pending = setTimeout(() => router.refresh(), 250);
     };
 
-    // Son, et bandeau si Pépite est à l'écran.
-    const announce = async (news: News, row: Row) => {
-      if (!supabase || (await phoneRings())) return;
-      if (await silenced(supabase, news, String(news === "message" ? row.sender_id : row.actor_id))) return;
-      ring().catch(() => {});
-      if (document.visibilityState !== "visible") return;
-      const next = await readBanner(supabase, news, row);
-      // Conversation déjà ouverte : le message s'y affiche, pas besoin de bandeau.
-      if (next && !cancelled && !(news === "message" && path.current === next.href)) setBanner(next);
+    const sound = (news: News, from: string) => {
+      if (supabase) ring(supabase, news, from).catch(() => {});
     };
     // Le son doit être autorisé par un geste, et parfois de nouveau après une pause de l'appli.
     const onGesture = () => {
@@ -125,7 +89,7 @@ export default function LiveUpdates({ userId }: { userId: string }) {
             { event: "INSERT", schema: "public", table: "messages", filter: `recipient_id=eq.${userId}` },
             (change) => {
               refresh();
-              announce("message", change.new).catch(() => {});
+              sound("message", change.new.sender_id);
             },
           )
           .on(
@@ -133,8 +97,8 @@ export default function LiveUpdates({ userId }: { userId: string }) {
             { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
             (change) => {
               refresh();
-              // Un message crée aussi une notification : il est déjà annoncé.
-              if (!["message", "recommend"].includes(change.new.kind)) announce("notification", change.new).catch(() => {});
+              // Un message crée aussi une notification : il a déjà son propre son.
+              if (!["message", "recommend"].includes(change.new.kind)) sound("notification", change.new.actor_id);
             },
           )
           // Mes messages lus par l'autre personne : les coches passent au bleu (seulement sur les messages).
@@ -164,5 +128,5 @@ export default function LiveUpdates({ userId }: { userId: string }) {
     };
   }, [router, userId]);
 
-  return banner && <NewsBanner banner={banner} onClose={closeBanner} />;
+  return null;
 }
