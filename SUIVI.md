@@ -724,7 +724,15 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     même avec les clés : Cloudflare refusait la façon de signer (`lib/push.ts`,
     corrigé et essayé dans le moteur Cloudflare avec des clés jetables).
     La clé publique est dans `.env.local` ; la clé secrète, ajoutée par le
-    propriétaire, est seulement dans Cloudflare.
+    propriétaire, est seulement dans Cloudflare. En ligne (PR #177 et #178).
+
+138. Bandeau des nouveautés (23 décembre 2026, branche
+    `feat/bandeau-notifications`, aucun SQL) : quand Pépite est ouvert, un
+    message ou une notification s'affiche en haut de l'écran avec la photo, le
+    nom et le début du texte (`NewsBanner.tsx`, `LiveUpdates.tsx`). On le touche
+    pour ouvrir ; il part seul après 6 secondes. Rien pour une conversation
+    coupée, un membre bloqué ou la conversation déjà ouverte. Pépite fermé,
+    c'est le téléphone qui décide d'afficher ou non un bandeau.
 
 ## Base de données Supabase
 
@@ -862,6 +870,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [ ] Confirmer que `06-comptes-demo.sql` a bien marché (membres « Démo » sur l'accueil)
 - [ ] Exécuter `07-temps-reel.sql` (si ce n'est pas fait), puis `08-grande-mise-a-jour.sql` (nécessaire pour enregistrer les changements de profil)
 - [x] Clés de notification : la publique dans `.env.local`, `VAPID_PRIVATE_KEY` dans Cloudflare
+- [ ] Bandeau en haut de l'écran : l'essayer sur téléphone avec deux comptes, Pépite ouvert
 - [ ] Activer les notifications sur un vrai téléphone et vérifier qu'un message arrive, Pépite fermé
 - [ ] Se mettre administrateur (`is_admin` dans la table `profiles`)
 - [ ] Exécuter `10-lancement.sql`, puis `11-invitations.sql`

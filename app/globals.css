@@ -2485,3 +2485,21 @@ a:hover > .cover, .tile:hover .cover, a:hover > .tile-cover .cover { box-shadow:
   .top .search.open .search-categories { top: 66px; left: 12px; right: 12px; width: auto; }
   .top .search.open .results { top: 122px; bottom: 0; left: 0; right: 0; width: auto; max-height: none; padding: 0 12px calc(96px + env(safe-area-inset-bottom)); border: 0; border-radius: 0; box-shadow: none; background: var(--bg); }
 }
+
+/* Bandeau d'un message ou d'une notification qui arrive, par-dessus la page et la conversation ouverte. */
+.news-banner {
+  position: fixed; z-index: 50; left: 50%; top: calc(var(--chat-visual-top, 0px) + max(10px, env(safe-area-inset-top)));
+  display: flex; align-items: center; width: min(440px, calc(100vw - 20px)); transform: translateX(-50%);
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 28px rgb(0 0 0 / .35); animation: news-banner-in .22s ease-out;
+}
+.news-banner > a { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 64px; padding: 10px 0 10px 12px; color: inherit; text-decoration: none; }
+.news-banner > a:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.news-banner .avatar { flex: none; width: 42px; height: 42px; font-size: 17px; }
+.news-banner a > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.news-banner b, .news-banner small { overflow: hidden; }
+.news-banner b { font-size: 15px; white-space: nowrap; text-overflow: ellipsis; }
+.news-banner small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--muted); font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.news-banner > .icon-round { flex: none; width: 44px; height: 44px; margin: 0 4px; border: 0; background: none; }
+@keyframes news-banner-in { from { transform: translate(-50%, -120%); } }
+@media (prefers-reduced-motion: reduce) { .news-banner { animation: none; } }
