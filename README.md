@@ -108,7 +108,7 @@ Il faut deux clés (une publique, une secrète) :
 - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` : déjà dans le fichier `.env.local` du dépôt (elle est publique, et écrite dans le site au moment du build)
 - `VAPID_PRIVATE_KEY` : dans Cloudflare, Worker `pepite-music`, **Settings > Variables and Secrets**, type **Secret** (ne la mets jamais dans ce dépôt)
 
-Les deux doivent venir de la même création. Lance ensuite un nouveau build. Si tu changes les clés plus tard, chaque membre devra réactiver ses notifications. Chaque membre active ensuite les notifications depuis le menu de gauche ou sa page de profil. Sur iPhone, il faut d'abord installer Pépite sur l'écran d'accueil (Safari > Partager > Sur l'écran d'accueil).
+Les deux doivent venir de la même création. Lance ensuite un nouveau build. Si tu changes les clés plus tard, chaque membre devra réactiver ses notifications. Chaque membre active ensuite les notifications depuis **Paramètres**, son profil, le menu de gauche ou l'encadré qui s'affiche tout seul. Sur iPhone, il faut d'abord installer Pépite sur l'écran d'accueil (Safari > Partager > Sur l'écran d'accueil).
 
 Si le téléphone sonne sans rien montrer en haut de l'écran, c'est son réglage : sur Android, garder le doigt sur une notification de Pépite > **Paramètres** > **Afficher à l'écran** ; sur iPhone, **Réglages > Notifications > Pépite Music > Bannières**.
 
