@@ -493,7 +493,8 @@ details.report summary::-webkit-details-marker { display: none; }
 .rank { font: 800 16px var(--title); color: var(--muted); text-align: center; }
 .rank.podium { color: var(--gold); }
 .chart-title { min-width: 0; display: grid; }
-.chart-title b, .chart-title small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chart-title > a { min-width: 0; }
+.chart-title b, .chart-title small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chart-title small { color: var(--muted); font-size: 12px; }
 @media (max-width: 640px) { .chart li { grid-template-columns: 24px 44px 1fr 28px; gap: 10px; } .chart-time { display: none; } }
 .arrows { align-items: center; }

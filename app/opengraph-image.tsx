@@ -2,10 +2,10 @@ import { OG, OgBrand, ogImage, ogSize, siteLabel } from "@/lib/og";
 
 export const size = ogSize;
 export const contentType = "image/png";
-export const alt = "Pépite Music : la musique ivoirienne, notée par ceux qui l’écoutent";
+export const alt = "Pépite Music : la musique, notée par ceux qui l’écoutent";
 
-const TITLE = "La musique ivoirienne, notée par ceux qui l’écoutent";
-const TEXT = "Coupé-décalé, zouglou, rap ivoire : donne ta note et lis celles des autres.";
+const TITLE = "La musique, notée par ceux qui l’écoutent";
+const TEXT = "Rap, afrobeats, pop, coupé-décalé : donne ta note et lis celles des autres.";
 
 export default async function Image() {
   return ogImage(

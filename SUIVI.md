@@ -823,6 +823,14 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     remplace l'album. Une seule note suffit et l'étape peut être passée.
     `favorite_genres` est déduit des artistes, pour suggérer des membres.
 
+149. Portée mondiale (24 décembre 2026, branche `feat/publication-android`, aucun
+    SQL) : choix du propriétaire, Pépite Music ne se présente plus comme un site
+    de musique ivoirienne. Nouvelle accroche « La musique, notée par ceux qui
+    l'écoutent » sur l'accueil, dans Google et dans l'aperçu des liens, en trois
+    langues. Les rubriques ivoiriennes d'Explorer restent. Fiche de l'application
+    (textes et images) dans `android/fiche/`. Classements : les titres trop longs
+    ne passent plus sous le bouton de lecture.
+
 ## Base de données Supabase
 
 Les fichiers du dossier `supabase/` se collent un par un dans
@@ -1055,8 +1063,9 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Application Android : connexion Google essayée sur un vrai téléphone
 - [ ] Application Android : essayer `pepite-essai.apk` sur un vrai téléphone avec un compte (avis, messages, photo de profil, partage, Studio)
 - [x] Application Android : projet Firebase `pepite-music` créé
-- [ ] Application Android : mettre `FIREBASE_SERVICE_ACCOUNT` dans Cloudflare, mettre le site en ligne, puis essayer une notification dans **Paramètres**
-- [ ] Application Android : créer la clé (`node android/construire.mjs --creer-cle`), construire la version à publier, créer les comptes (Uptodown, Google Play…) et l'envoyer
+- [x] Application Android : notifications réelles reçues sur un vrai téléphone, avec tous les messages non lus (confirmé le 24 décembre 2026)
+- [x] Application Android : clé de signature créée (24 décembre 2026) ; textes et images de la fiche dans `android/fiche/`
+- [ ] Application Android : construire la version à publier (`node android/construire.mjs`), l'essayer, créer les comptes (Uptodown, Google Play…) et l'envoyer
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
 - [x] E-mails envoyés par Brevo, modèles en français (vérifié le 1er novembre 2026)
 - [ ] Ajouter `CRON_SECRET` et `SUPABASE_SERVICE_ROLE_KEY` dans Vercel (README)
