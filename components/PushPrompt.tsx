@@ -45,7 +45,7 @@ export default function PushPrompt({ locale }: { locale: Locale }) {
         aria-label={t(locale, "dismissInstallPrompt")}
         onClick={() => setVisible(false)}
       >
-        ×
+        <Icon name="close" size={18} />
       </button>
       <div className="browser-install-copy">
         <b>{t(locale, "pushPromptTitle")}</b>

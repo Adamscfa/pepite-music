@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useActionState, useState } from "react";
 import { deleteReview, saveReview, type ReviewState } from "./actions";
 
@@ -58,7 +59,7 @@ export default function RatingForm({
               title="Coup de cœur : tu adores vraiment"
               onClick={() => setHeart(!heart)}
             >
-              {heart ? "♥" : "♡"} Coup de cœur
+              <Icon name="heart" size={16} filled={heart} /> Coup de cœur
             </button>
             <textarea
               name="body"

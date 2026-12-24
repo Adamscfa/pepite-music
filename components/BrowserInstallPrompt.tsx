@@ -131,7 +131,7 @@ export default function BrowserInstallPrompt({ locale }: { locale: Locale }) {
         aria-label={t(locale, "dismissInstallPrompt")}
         onClick={dismiss}
       >
-        ×
+        <Icon name="close" size={18} />
       </button>
       <div className="browser-install-copy">
         <b>{t(locale, "installPromptTitle")}</b>

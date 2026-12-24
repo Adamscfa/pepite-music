@@ -1,3 +1,4 @@
+import Icon from "@/components/Icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -367,7 +368,7 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
         </h2>
         {theme === "hasard" && (
           <Link href={`/studio?${remix}`} className="more-link">
-            Mélanger à nouveau ↻
+            Mélanger à nouveau <Icon name="refresh" size={16} />
           </Link>
         )}
       </div>

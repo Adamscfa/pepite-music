@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useActionState, useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Author } from "@/lib/data";
@@ -52,11 +53,7 @@ export default function EditProfile({ user, bio, locale }: { user: Author; bio: 
             onClick={() => avatarInput.current?.click()}
             disabled={avatarPending}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path d="M4 7h3l1.5-2h7L17 7h3v12H4z" />
-              <circle cx="12" cy="13" r="3.5" />
-              <path d="M19 3v4m-2-2h4" />
-            </svg>
+            <Icon name="camera" />
           </button>
         </div>
         <button
@@ -92,7 +89,7 @@ export default function EditProfile({ user, bio, locale }: { user: Author; bio: 
               aria-label={tx("editAbout")}
               onClick={() => setEditing("bio")}
             >
-              <PencilIcon />
+              <Icon name="pen" />
             </button>
           )}
         </div>
@@ -128,7 +125,7 @@ export default function EditProfile({ user, bio, locale }: { user: Author; bio: 
               aria-label={tx("editName")}
               onClick={() => setEditing("name")}
             >
-              <PencilIcon />
+              <Icon name="pen" />
             </button>
           )}
         </div>
@@ -162,7 +159,7 @@ export default function EditProfile({ user, bio, locale }: { user: Author; bio: 
               aria-label={`${tx("clickToEditIdentifier")} ${tx("identifier").toLowerCase()}`}
               onClick={() => setEditing("username")}
             >
-              <PencilIcon />
+              <Icon name="pen" />
             </button>
           )}
         </div>
@@ -198,13 +195,5 @@ export default function EditProfile({ user, bio, locale }: { user: Author; bio: 
         )}
       </section>
     </section>
-  );
-}
-
-function PencilIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <path d="m15 5 4 4M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" />
-    </svg>
   );
 }

@@ -21,7 +21,7 @@ export default function SoundToggle({ locale }: { locale: Locale }) {
         playSound();
       }}
     >
-      <Icon name={on ? "bell" : "bellOff"} size={18} />
+      <Icon name={on ? "volume" : "volumeOff"} size={18} />
       <span>{t(locale, on ? "soundsOn" : "soundsOff")}</span>
       <i className="switch" data-on={on ? "" : undefined} />
     </button>

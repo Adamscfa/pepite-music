@@ -303,7 +303,7 @@ function EditForm({ review, locale, onDone }: { review: MenuReview; locale: Loca
           ))}
         </div>
         <button type="button" className="heart-toggle" aria-pressed={heart} onClick={() => setHeart(!heart)}>
-          {heart ? "♥" : "♡"} {t(locale, "favoriteHeart")}
+          <Icon name="heart" size={16} filled={heart} /> {t(locale, "favoriteHeart")}
         </button>
       </div>
       <label className="post-edit-text">

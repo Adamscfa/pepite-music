@@ -1,3 +1,4 @@
+import Icon from "@/components/Icon";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AlbumGrid from "@/components/AlbumGrid";
@@ -49,8 +50,8 @@ export default async function ArtistPage({ params }: PageProps<"/artiste/[id]">)
 
       <section className="box concerts" style={{ marginTop: 24 }}>
         <div>
-          <h2 className="section-title" style={{ margin: 0 }}>
-            🎤 Concerts
+          <h2 className="section-title with-icon" style={{ margin: 0 }}>
+            <Icon name="mic" size={22} /> Concerts
           </h2>
           <p className="small" style={{ margin: "4px 0 0" }}>
             Les prochaines dates de {artist.name} près de chez toi.

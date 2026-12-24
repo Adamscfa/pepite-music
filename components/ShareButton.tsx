@@ -143,7 +143,7 @@ export default function ShareButton({
             <p>{t(locale, "shareDialogDescription")}</p>
           </div>
           <button type="button" className="share-sheet-close" aria-label={t(locale, "closeShareDialog")} onClick={closeDialog}>
-            ×
+            <Icon name="close" size={20} />
           </button>
         </div>
         {shareUrl && imagePath && !imageFailed && (

@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { type Locale, t } from "@/lib/i18n";
@@ -76,9 +77,7 @@ export default function SearchBox({ locale }: { locale: Locale }) {
     <div className={open ? "search open" : "search"} ref={box}>
       {/* Téléphone : la recherche occupe tout l'écran, cette flèche la referme. */}
       <button type="button" className="search-back" aria-label={t(locale, "closeSearch")} onClick={close}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M19 12H5m6-6-6 6 6 6" />
-        </svg>
+        <Icon name="arrowLeft" size={22} />
       </button>
       <svg
         className="search-icon"
@@ -87,11 +86,12 @@ export default function SearchBox({ locale }: { locale: Locale }) {
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth="2"
+        strokeLinecap="round"
         aria-hidden="true"
       >
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" />
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
       </svg>
       <input
         ref={input}
@@ -123,9 +123,7 @@ export default function SearchBox({ locale }: { locale: Locale }) {
             input.current?.focus();
           }}
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-            <path d="m8 8 8 8M16 8 8 16" />
-          </svg>
+          <Icon name="close" size={16} />
         </button>
       )}
       {open && q.length > 0 && (
@@ -177,7 +175,9 @@ export default function SearchBox({ locale }: { locale: Locale }) {
               {playlist.cover ? (
                 <img className="cover s" src={playlist.cover} alt="" />
               ) : (
-                <span className="cover s search-playlist-cover" aria-hidden="true">♫</span>
+                <span className="cover s search-playlist-cover" aria-hidden="true">
+                  <Icon name="music" size={20} />
+                </span>
               )}
               <span>
                 {playlist.title}

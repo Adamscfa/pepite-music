@@ -69,8 +69,8 @@ export default async function Header() {
               <Item href="/messages" match="/messages" icon="mail" label={tx("messages")} count={unread.messages} />
               <Item href={profile} match={profile} icon="user" label={tx("profile")} />
               {me.is_admin && <Item href="/moderation" match="/moderation" icon="shield" label={tx("moderation")} />}
-              {me.is_admin && <Item href="/tableau-de-bord" match="/tableau-de-bord" icon="chart" label={tx("dashboard")} />}
-              {me.is_admin && <Item href="/studio" match="/studio" icon="sparkle" label={tx("studio")} />}
+              {me.is_admin && <Item href="/tableau-de-bord" match="/tableau-de-bord" icon="dashboard" label={tx("dashboard")} />}
+              {me.is_admin && <Item href="/studio" match="/studio" icon="video" label={tx("studio")} />}
             </>
           ) : (
             <Item href="/connexion" match="/connexion" icon="user" label={tx("login")} />

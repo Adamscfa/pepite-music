@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 
@@ -73,7 +74,7 @@ export default function InAppBrowserNotice({ locale }: { locale: Locale }) {
       <p>{notice.platform === "android" ? copy.android : copy.ios}</p>
       {notice.platform === "android" && (
         <a href={notice.openUrl} className="in-app-browser-open">
-          {copy.open} <span aria-hidden="true">↗</span>
+          {copy.open} <Icon name="arrowUpRight" size={16} />
         </a>
       )}
       <button
@@ -82,7 +83,7 @@ export default function InAppBrowserNotice({ locale }: { locale: Locale }) {
         aria-label={copy.close}
         onClick={() => setDismissed(true)}
       >
-        ×
+        <Icon name="close" size={18} />
       </button>
     </aside>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useActionState, useState, type ReactNode } from "react";
 import { addFavorite, addToList, sendMessage, type FormState } from "@/app/social-actions";
 
@@ -35,7 +36,7 @@ export default function AlbumActions({
             disabled={favPending || favoriteSaved}
             aria-pressed={favoriteSaved}
           >
-            <FavoriteIcon />
+            <Icon name="heart" size={19} filled={favoriteSaved} />
             <span>{favoriteSaved ? "Dans tes favoris" : "Ajouter à mes 4 favoris"}</span>
           </button>
         </form>
@@ -46,7 +47,7 @@ export default function AlbumActions({
           aria-controls="recommander"
           onClick={() => setRecoOpen(!recoOpen)}
         >
-          <EnvelopeAtIcon />
+          <Icon name="paperPlane" size={19} />
           <span>Recommander à un ami</span>
         </button>
         {vote}
@@ -106,47 +107,5 @@ export default function AlbumActions({
       {listState.error && <p className="error">{listState.error}</p>}
       {listState.done && !listPending && <p className="success">Ajouté à la liste.</p>}
     </div>
-  );
-}
-
-function FavoriteIcon() {
-  return (
-    <svg
-      className="favorite-icon"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M12 21s-8.5-5.2-8.5-11.4A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.8C20.5 15.8 12 21 12 21Z" />
-    </svg>
-  );
-}
-
-function EnvelopeAtIcon() {
-  return (
-    <svg
-      className="recommendation-icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="m4 7 8 6 8-6" />
-      <text
-        x="8.3"
-        y="16"
-        fill="currentColor"
-        stroke="none"
-        fontFamily="Arial, sans-serif"
-        fontSize="7.5"
-        fontWeight="700"
-      >
-        @
-      </text>
-    </svg>
   );
 }

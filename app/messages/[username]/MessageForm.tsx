@@ -119,7 +119,7 @@ export default function MessageForm({ to, onTyping }: { to: string; onTyping?: (
             <small>{album.artist}</small>
           </span>
           <button type="button" className="text-btn" onClick={() => setAlbum(null)} aria-label="Retirer l'album">
-            ✕
+            <Icon name="close" size={18} />
           </button>
           <input type="hidden" name="album_id" value={album.id} />
         </div>

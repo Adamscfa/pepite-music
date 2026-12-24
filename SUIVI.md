@@ -807,6 +807,13 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     viennent juste après. Sur ordinateur, rien ne change : avis à gauche, liste
     complète à droite.
 
+147. Icônes unifiées (24 décembre 2026, branche `design/icones`, aucun SQL) :
+    une seule famille au trait (tracés Lucide, licence ISC) dans
+    `components/Icon.tsx`. Les caractères utilisés comme boutons (✕, ‹, ›, ⋯,
+    ♫, 🎤, ▶) sont remplacés par de vraies icônes. Tableau de bord, Studio,
+    Bloquer et les sons ont leur propre icône. Le logo WhatsApp est le vrai.
+    Les étoiles des notes ne changent pas.
+
 ## Base de données Supabase
 
 Les fichiers du dossier `supabase/` se collent un par un dans

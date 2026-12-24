@@ -1,3 +1,4 @@
+import Icon from "@/components/Icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -72,9 +73,9 @@ export default async function ProfilePage({ params }: PageProps<"/profil/[userna
               <h1 className="sr-only">{profile.display_name}</h1>
               <div className="eyebrow">@{profile.username}</div>
               <Link href={`/profil/${profile.username}/annee`} className="year-link">
-                <MusicYearIcon />
+                <Icon name="calendar" />
                 <span>{tx("musicYearMine").replace("{year}", String(new Date().getFullYear()))}</span>
-                <span aria-hidden="true">→</span>
+                <Icon name="arrow" />
               </Link>
             </div>
           </>
@@ -93,13 +94,13 @@ export default async function ProfilePage({ params }: PageProps<"/profil/[userna
                 <p className="small">{tx("demoMemberNotice")}</p>
               )}
               <Link href={`/profil/${profile.username}/annee`} className="year-link">
-                <MusicYearIcon />
+                <Icon name="calendar" />
                 <span>
                   {tx("musicYearTheirs")
                     .replace("{year}", String(new Date().getFullYear()))
                     .replace("{name}", profile.display_name)}
                 </span>
-                <span aria-hidden="true">→</span>
+                <Icon name="arrow" />
               </Link>
             </div>
           </>
@@ -119,17 +120,19 @@ export default async function ProfilePage({ params }: PageProps<"/profil/[userna
               <input type="hidden" name="user_id" value={profile.id} />
               <input type="hidden" name="follow" value={follow.iFollow ? "0" : "1"} />
               <button className={follow.iFollow ? "btn ghost" : "btn"}>
+                {follow.iFollow && <Icon name="check" size={16} />}
                 {follow.iFollow ? tx("alreadyFollowing") : followsMe ? tx("followBack") : tx("followAction")}
               </button>
             </form>
             {friends && (
               <Link href={`/messages/${profile.username}`} className="btn ghost">
+                <Icon name="mail" size={18} />
                 {tx("sendMessage")}
               </Link>
             )}
             <details className="report more-menu">
               <summary className="icon-round" aria-label={tx("moreActions")} title={tx("moreActions")}>
-                ⋯
+                <Icon name="dots" size={22} />
               </summary>
               <form action={toggleBlock} className="report-box">
                 <input type="hidden" name="user_id" value={profile.id} />
@@ -336,26 +339,5 @@ export default async function ProfilePage({ params }: PageProps<"/profil/[userna
         </section>
       )}
     </>
-  );
-}
-
-function MusicYearIcon() {
-  return (
-    <svg
-      viewBox="0 0 28 28"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="9" cy="7" r="5" />
-      <circle cx="9" cy="5.6" r="1.5" fill="currentColor" stroke="none" />
-      <path d="M5.5 10.2c.4-1.6 1.5-2.5 3.5-2.5s3.1.9 3.5 2.5" fill="currentColor" stroke="none" />
-      <path d="M2.5 24h23" />
-      <path d="M5 22v-4h3v4m3 0v-7h3v7m3 0v-5h3v5" />
-      <path d="m4 16 6-4 4 2 7-7m-4 0h4v4" />
-    </svg>
   );
 }

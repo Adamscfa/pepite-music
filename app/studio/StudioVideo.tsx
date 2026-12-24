@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useEffect, useRef, useState } from "react";
 import { deezerAt } from "@/lib/images";
 
@@ -754,10 +755,10 @@ export default function StudioVideo({
         </p>
         <div className="studio-actions">
           <button className="btn ghost" onClick={preview} disabled={!ready || !validSelection || busy}>
-            ▶ Aperçu
+            <Icon name="play" size={16} /> Aperçu
           </button>
           <button className="btn" onClick={record} disabled={!ready || !validSelection || busy}>
-            {busy ? "En cours…" : "● Enregistrer la vidéo"}
+            {!busy && <Icon name="record" size={16} />} {busy ? "En cours…" : "Enregistrer la vidéo"}
           </button>
           {result && (
             <button className="btn" onClick={save}>

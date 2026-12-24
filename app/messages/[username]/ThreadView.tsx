@@ -176,7 +176,7 @@ export default function ThreadView({
       {/* En-tête collé en haut : retour, photo et nom de l'ami, « en train d'écrire… » */}
       <header className="chat-head">
         <Link href="/messages" className="chat-back" aria-label="Tous les messages">
-          ←
+          <Icon name="arrowLeft" size={24} />
         </Link>
         <Link href={`/profil/${friend.username}`} className="chat-who">
           <Avatar user={friend} />

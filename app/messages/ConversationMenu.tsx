@@ -73,7 +73,7 @@ export default function ConversationMenu({
             <Icon name={muted ? "bell" : "bellOff"} size={19} /> {muted ? "Réactiver les notifications" : "Couper les notifications"}
           </button>
           <button type="button" onClick={() => show("block")}>
-            <Icon name="shield" size={19} /> Bloquer
+            <Icon name="block" size={19} /> Bloquer
           </button>
           <button type="button" className="danger" onClick={() => show("delete")}>
             <Icon name="trash" size={19} /> Supprimer

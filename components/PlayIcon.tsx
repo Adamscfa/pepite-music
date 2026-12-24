@@ -1,4 +1,4 @@
-// Icône de lecture des extraits : un cercle au trait (légèrement ouvert) avec un triangle,
+// Icône de lecture des extraits : un cercle au trait avec un triangle plein,
 // ou deux barres pendant la lecture.
 export default function PlayIcon({ playing = false, size = 26 }: { playing?: boolean; size?: number }) {
   return (
@@ -8,16 +8,16 @@ export default function PlayIcon({ playing = false, size = 26 }: { playing?: boo
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.7"
+      strokeWidth="1.8"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M4.2 17.5A9.5 9.5 0 1 1 7.3 20.2" />
+      <circle cx="12" cy="12" r="10" />
       {playing ? (
-        <path d="M10 8.6v6.8M14 8.6v6.8" />
+        <path d="M10 9v6M14 9v6" />
       ) : (
-        <path d="M10.2 8.4v7.2a.6.6 0 0 0 .93.5l5.3-3.6a.6.6 0 0 0 0-1l-5.3-3.6a.6.6 0 0 0-.93.5z" />
+        <path d="M9.8 8.3v7.4a.7.7 0 0 0 1.07.6l5.9-3.7a.7.7 0 0 0 0-1.2l-5.9-3.7a.7.7 0 0 0-1.07.6z" fill="currentColor" stroke="none" />
       )}
     </svg>
   );

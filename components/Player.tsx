@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import Link from "next/link";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import PlayIcon from "./PlayIcon";
@@ -78,7 +79,7 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
               setCurrent(null);
             }}
           >
-            ✕
+            <Icon name="close" size={18} />
           </button>
         </div>
       )}

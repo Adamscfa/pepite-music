@@ -919,12 +919,10 @@ h1 .demo-badge { font-size: 12px; vertical-align: 8px; }
 /* Ton année en musique */
 .year-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; color: var(--gold); font-weight: 700; font-size: 14px; }
 .year-link svg { width: 22px; height: 22px; flex: none; }
-.recommendation-icon { width: 19px; height: 19px; flex: none; }
 .reco-toggle[aria-expanded="true"] { color: var(--gold); border-color: var(--gold); background: var(--gold-soft); }
 .favorite-action { display: inline-flex; align-items: center; gap: 8px; transition: color .15s ease, background .15s ease, border-color .15s ease; }
-.favorite-icon { width: 19px; height: 19px; flex: none; color: var(--muted); transition: color .15s ease, transform .15s ease; }
 .favorite-action.is-favorite { color: var(--ink); border-color: #E0457B; background: color-mix(in srgb, #E0457B 10%, var(--surface)); }
-.favorite-action.is-favorite .favorite-icon { color: #E0457B; }
+.favorite-action.is-favorite .icon { color: #E0457B; }
 .favorite-action:disabled.is-favorite { cursor: default; opacity: 1; }
 .wrapped { max-width: 820px; margin: 0 auto; }
 .wrapped-hero { display: flex; align-items: center; gap: 22px; margin: 14px 0 18px; padding: 28px; border-radius: var(--radius); color: #fff; background: var(--side); }
@@ -2500,14 +2498,13 @@ a:hover > .cover, .tile:hover .cover, a:hover > .tile-cover .cover { box-shadow:
   .rate .picker button:hover ~ button { color: color-mix(in srgb, var(--ink) 48%, var(--surface)); }
 }
 .rate-hint { margin: 6px 0 0; }
-.rate .heart-toggle { display: block; min-height: 40px; margin-top: 8px; padding: 5px 14px; color: var(--ink); }
+.rate .heart-toggle { display: flex; min-height: 40px; margin-top: 8px; padding: 5px 14px; color: var(--ink); }
 .rate .heart-toggle[aria-pressed="true"] { color: #ff4f80; }
 .album-actions { display: grid; gap: 12px; }
 .album-actions p, .album-actions form, .album-actions .row { margin: 0; }
 .album-actions-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .album-actions-row .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
 .album-actions-row .btn.ghost { color: var(--ink); }
-.album-actions-row .favorite-icon { color: inherit; }
 @media (min-width: 761px) {
   .has-rate { grid-template: "cover info" auto "cover listen" 1fr "rate rate" auto / minmax(0, 300px) minmax(0, 1fr); gap: 20px 32px; }
   .has-rate > .cover { grid-area: cover; }
@@ -2539,3 +2536,12 @@ a:hover > .cover, .tile:hover .cover, a:hover > .tile-cover .cover { box-shadow:
   .tracks.short li.extra { display: none; }
   .btn.tracks-more { display: block; width: 100%; min-height: 44px; margin-top: 12px; color: var(--ink); }
 }
+
+/* Icônes à côté d'un texte : toujours centrées sur la ligne */
+.icon { flex: none; }
+.heart-toggle { display: inline-flex; align-items: center; gap: 7px; }
+.with-icon { display: flex; align-items: center; gap: 9px; }
+.browser-install-prompt .btn, .prof-actions .btn, .studio-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.year-link .icon { width: 19px; height: 19px; }
+.more-link .icon, .in-app-browser-open .icon { vertical-align: -3px; }
+.arrows button, .browser-install-close, .in-app-browser-close, .player-close, .notif-del button { display: inline-grid; place-items: center; padding: 0; }

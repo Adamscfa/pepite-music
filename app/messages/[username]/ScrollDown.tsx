@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useEffect, useState } from "react";
 import { distanceFromBottom, scrollChatToBottom } from "./scroll";
 
@@ -31,9 +32,7 @@ export default function ScrollDown() {
       title="Descendre au dernier message"
       tabIndex={show ? 0 : -1}
     >
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <Icon name="chevron" size={22} />
     </button>
   );
 }

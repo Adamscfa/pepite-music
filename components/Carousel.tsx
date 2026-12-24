@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import Link from "next/link";
 import { useRef } from "react";
 
@@ -37,10 +38,10 @@ export default function Carousel({
             </Link>
           )}
           <button type="button" aria-label="Précédents" onClick={() => scroll(-1)}>
-            ‹
+            <Icon name="chevronLeft" size={20} />
           </button>
           <button type="button" aria-label="Suivants" onClick={() => scroll(1)}>
-            ›
+            <Icon name="chevronRight" size={20} />
           </button>
         </div>
       </div>
