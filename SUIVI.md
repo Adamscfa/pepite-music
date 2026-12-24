@@ -801,6 +801,12 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     lieu des barres à zéro. Favoris, Recommander et Pépite de la semaine sont
     réunis sur une seule rangée.
 
+146. Avis après les titres sur téléphone (24 décembre 2026, branche
+    `fix/avis-apres-titres`, aucun SQL) : pages album et titre, la liste montre
+    5 titres (plus celui de la page), puis « Voir les N titres », et les avis
+    viennent juste après. Sur ordinateur, rien ne change : avis à gauche, liste
+    complète à droite.
+
 ## Base de données Supabase
 
 Les fichiers du dossier `supabase/` se collent un par un dans

@@ -102,8 +102,8 @@ export default async function AlbumPage({ params }: PageProps<"/album/[id]">) {
         </div>
       </CoverHero>
 
-      <div className="cols">
-        <div>
+      <div className="cols album-cols">
+        <div className="cols-main">
           {album.releaseType === "single" && (
             <p className="small">Ce single se note titre par titre. Choisis un morceau dans la liste pour le noter.</p>
           )}
@@ -117,9 +117,9 @@ export default async function AlbumPage({ params }: PageProps<"/album/[id]">) {
               voteHint={weekly ? weeklyVoteHint(album.id, weekly.myVote) : null}
             />
           )}
-          <MemberReviews reviews={reviews} canLike={Boolean(me)} />
         </div>
         <TrackList tracks={album.tracks} artist={album.artist} cover={album.coverSmall} />
+        <MemberReviews reviews={reviews} canLike={Boolean(me)} />
       </div>
     </>
   );

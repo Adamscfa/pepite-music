@@ -153,9 +153,9 @@ textarea, .field input { width: 100%; border: 1px solid var(--line); border-radi
 .small { font-size: 12px; color: var(--muted); }
 .error { color: var(--danger); font-size: 13px; margin: 8px 0 0; }
 .success { color: var(--ink); font-size: 13px; margin: 8px 0 0; }
-.tracks ol { margin: 0; padding: 0; list-style: none; counter-reset: t; font-size: 14px; }
-.tracks li { counter-increment: t; display: grid; grid-template-columns: 24px 1fr auto; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--line); align-items: center; }
-.tracks li::before { content: counter(t); font-size: 11px; color: var(--muted); }
+.tracks ol { margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.tracks li { display: grid; grid-template-columns: 24px 1fr auto; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.tracks li::before { content: attr(data-n); font-size: 11px; color: var(--muted); }
 .tracks li span { min-width: 0; overflow-wrap: anywhere; }
 .play { background: none; border: 1px solid var(--line); border-radius: 999px; width: 26px; height: 26px; font-size: 10px; color: var(--muted); }
 .play[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #fff; }
@@ -2522,4 +2522,20 @@ a:hover > .cover, .tile:hover .cover, a:hover > .tile-cover .cover { box-shadow:
   .has-rate { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .has-rate .no-score { margin-top: 10px; }
   .album-actions-row > *, .album-actions-row .btn { width: 100%; }
+}
+
+/* Album et titre : sur ordinateur, avis à gauche et titres à droite ; sur téléphone, titres puis avis */
+.album-cols { grid-template-areas: "main tracks" "reviews tracks"; grid-template-rows: auto 1fr; row-gap: 0; }
+.album-cols > .cols-main { grid-area: main; }
+.album-cols > .tracks { grid-area: tracks; align-self: start; }
+.album-cols > section { grid-area: reviews; }
+.album-cols > section > .section-title { margin-top: 0 !important; }
+.album-cols > .cols-main:not(:empty) ~ section { margin-top: 28px; }
+.tracks-more { display: none; }
+@media (max-width: 640px) {
+  .album-cols { grid-template: "main" auto "tracks" auto "reviews" auto / minmax(0, 1fr); }
+  .album-cols > .cols-main:not(:empty) { margin-bottom: 14px; }
+  .album-cols > section { margin-top: 28px; }
+  .tracks.short li.extra { display: none; }
+  .btn.tracks-more { display: block; width: 100%; min-height: 44px; margin-top: 12px; color: var(--ink); }
 }

@@ -78,16 +78,14 @@ export default async function TrackPage({ params }: PageProps<"/titre/[id]">) {
         </div>
       </CoverHero>
 
-      <div className="cols">
-        <div>
-          <MemberReviews reviews={reviews} canLike={Boolean(me)} />
-        </div>
+      <div className="cols album-cols">
         <TrackList
           tracks={album?.tracks.length ? album.tracks : [track]}
           artist={track.artist}
           cover={track.coverSmall}
           current={track.id}
         />
+        <MemberReviews reviews={reviews} canLike={Boolean(me)} />
       </div>
     </>
   );
