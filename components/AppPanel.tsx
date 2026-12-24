@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { APK_URL, canDownloadApk } from "@/lib/android-app";
 import { type Locale, t } from "@/lib/i18n";
 import Icon from "./Icon";
 import { usePush } from "./usePush";
@@ -16,7 +17,7 @@ export function ServiceWorker() {
   return null;
 }
 
-// « Installer l'appli » et « Activer les notifications ».
+// « Installer l'appli » (ou « Télécharger l'appli » sur Android) et « Activer les notifications ».
 // variant="side" : version compacte de la barre latérale ; "card" : encadré du profil.
 export default function AppPanel({
   variant,
@@ -32,7 +33,8 @@ export default function AppPanel({
   const [install, setInstall] = useState<InstallEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [ios, setIos] = useState(false);
-  const [showIosHelp, setShowIosHelp] = useState(false);
+  const [android, setAndroid] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const { push, enablePush, disablePush } = usePush(loggedIn);
 
   useEffect(() => {
@@ -44,6 +46,7 @@ export default function AppPanel({
     /* eslint-disable react-hooks/set-state-in-effect */
     setInstalled(standalone);
     setIos(isIos);
+    setAndroid(canDownloadApk());
 
     const onPrompt = (e: Event) => {
       e.preventDefault();
@@ -59,7 +62,7 @@ export default function AppPanel({
     };
   }, []);
 
-  const canInstall = !installed && (install || ios);
+  const canInstall = android || (!installed && (install || ios));
   const pushButton = loggedIn && push !== "unsupported" && (
     <button
       type="button"
@@ -90,7 +93,16 @@ export default function AppPanel({
 
   if (!canInstall && !pushButton && !showWhenUnavailable) return null;
 
-  const installButton = canInstall && (
+  const installButton = android ? (
+    <a
+      className={variant === "side" ? "side-app-btn" : "btn"}
+      href={APK_URL}
+      download
+      onClick={() => setShowHelp(true)}
+    >
+      <Icon name="download" size={18} /> {t(locale, "downloadApp")}
+    </a>
+  ) : canInstall && (
     <button
       type="button"
       className={variant === "side" ? "side-app-btn" : "btn"}
@@ -99,16 +111,16 @@ export default function AppPanel({
           await install.prompt();
           await install.userChoice;
           setInstall(null);
-        } else setShowIosHelp(!showIosHelp);
+        } else setShowHelp(!showHelp);
       }}
     >
       <Icon name="download" size={18} /> {t(locale, "installApp")}
     </button>
   );
 
-  const iosHelp = showIosHelp && (
-    <p className={variant === "side" ? "side-app-help" : "small"}>
-      {t(locale, "iphoneInstallHelp")}
+  const help = showHelp && (
+    <p className={`install-steps ${variant === "side" ? "side-app-help" : "small"}`}>
+      {t(locale, android ? "downloadAppHelp" : "iphoneInstallHelp")}
     </p>
   );
 
@@ -116,7 +128,7 @@ export default function AppPanel({
     return (
       <div className="side-app">
         {installButton}
-        {iosHelp}
+        {help}
         {pushButton}
       </div>
     );
@@ -136,7 +148,7 @@ export default function AppPanel({
         {installButton}
         {pushButton}
       </div>
-      {iosHelp}
+      {help}
     </section>
   );
 }

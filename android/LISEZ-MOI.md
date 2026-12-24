@@ -87,6 +87,9 @@ dans `app/build.gradle`, puis reconstruire.
 - **Google Play** : envoyer `pepite.aab`. Un compte personnel récent doit d'abord
   faire un test fermé avec 12 testeurs pendant 14 jours d'affilée.
 - **Uptodown, APKPure, Aptoide…** : envoyer `pepite.apk`.
+- **Le site** : la commande copie aussi l'APK dans `public/pepite-music.apk`, que le
+  bouton « Télécharger l'appli » donne aux téléphones Android. Enregistrer ce
+  fichier et mettre le site en ligne.
 
 Adresses demandées par les formulaires :
 

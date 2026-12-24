@@ -831,6 +831,12 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     (textes et images) dans `android/fiche/`. Classements : les titres trop longs
     ne passent plus sous le bouton de lecture.
 
+150. Télécharger l'application depuis le site (24 décembre 2026, branche
+    `feat/telecharger-apk`, aucun SQL) : sur Android, la bannière et le bloc
+    « Installer l'appli » téléchargent l'APK signé (`public/pepite-music.apk`),
+    avec une aide en 3 étapes. iPhone et ordinateur gardent la version du
+    navigateur ; rien ne s'affiche dans l'application. Code : `lib/android-app.ts`.
+
 ## Base de données Supabase
 
 Les fichiers du dossier `supabase/` se collent un par un dans
@@ -1065,7 +1071,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 - [x] Application Android : projet Firebase `pepite-music` créé
 - [x] Application Android : notifications réelles reçues sur un vrai téléphone, avec tous les messages non lus (confirmé le 24 décembre 2026)
 - [x] Application Android : clé de signature créée (24 décembre 2026) ; textes et images de la fiche dans `android/fiche/`
-- [ ] Application Android : construire la version à publier (`node android/construire.mjs`), l'essayer, créer les comptes (Uptodown, Google Play…) et l'envoyer
+- [x] Application Android : version 1.3.0 signée construite, clé sauvegardée et application envoyée à Uptodown (dit par le propriétaire le 24 décembre 2026)
+- [ ] Application Android : essayer « Télécharger l'appli » sur un vrai téléphone après la mise en ligne ; ensuite Google Play (12 testeurs, 14 jours)
 - [ ] Vérifier la connexion Google : fournisseur activé et identifiants Google corrects dans Supabase ; URI `/auth/v1/callback` exacte dans Google Cloud ; adresse du site + `/auth/callback` autorisée dans Supabase
 - [x] E-mails envoyés par Brevo, modèles en français (vérifié le 1er novembre 2026)
 - [ ] Ajouter `CRON_SECRET` et `SUPABASE_SERVICE_ROLE_KEY` dans Vercel (README)
@@ -1131,8 +1138,8 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
   (en ligne depuis la PR #167).
 - [ ] Messagerie : essayer l'envoi, la recommandation d'album et la suppression avec un compte
   connecté, sur ordinateur et téléphone (`design/messagerie`, aucun SQL).
-- [ ] Deezer : demander un accord (conditions du 27 octobre 2026 : accès sur approbation, usage
-  non commercial). Mis de côté pour l'instant.
+- [ ] Deezer : demande d'accord envoyée le 24 décembre 2026 (formulaire Deezer for Business), réponse
+  attendue ; refaire le point vers le 14 janvier 2027. Accord écrit nécessaire avant toute monétisation.
 - [x] Passer aussi les couleurs de lancement de l'appli Android au noir et vert.
 
 - [ ] Après la mise en ligne de `fix/accueil-leger-et-finitions` : essayer le partage d'une affiche

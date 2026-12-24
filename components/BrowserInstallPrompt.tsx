@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { APK_URL, canDownloadApk } from "@/lib/android-app";
 import type { Locale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
 import Icon from "./Icon";
@@ -59,7 +60,7 @@ export default function BrowserInstallPrompt({ locale }: { locale: Locale }) {
       /iphone|ipad|ipod/i.test(userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     /* eslint-disable react-hooks/set-state-in-effect */
-    setPlatform(ios ? "ios" : /android/i.test(userAgent) ? "android" : "other");
+    setPlatform(ios ? "ios" : canDownloadApk() ? "android" : "other");
     /* eslint-enable react-hooks/set-state-in-effect */
 
     if (hasSeenPrompt()) return;
@@ -116,15 +117,11 @@ export default function BrowserInstallPrompt({ locale }: { locale: Locale }) {
 
   if (!visible) return null;
 
-  const helpKey =
-    platform === "ios"
-      ? "iphoneInstallHelp"
-      : platform === "android"
-        ? "installHelpAndroid"
-        : "installHelpDesktop";
+  const android = platform === "android";
+  const helpKey = android ? "downloadAppHelp" : platform === "ios" ? "iphoneInstallHelp" : "installHelpDesktop";
 
   return (
-    <aside className="browser-install-prompt" aria-label={t(locale, "installPromptTitle")}>
+    <aside className={android ? "browser-install-prompt download" : "browser-install-prompt"} aria-label={t(locale, "installPromptTitle")}>
       <button
         type="button"
         className="browser-install-close"
@@ -138,6 +135,12 @@ export default function BrowserInstallPrompt({ locale }: { locale: Locale }) {
         <p>{t(locale, "installPromptDescription")}</p>
         {showHelp && <p className="browser-install-help">{t(locale, helpKey)}</p>}
       </div>
+      {android ? (
+        <a className="btn browser-install-button" href={APK_URL} download onClick={() => setShowHelp(true)}>
+          <Icon name="download" size={18} />
+          {t(locale, "downloadApp")}
+        </a>
+      ) : (
       <button
         type="button"
         className="btn browser-install-button"
@@ -147,6 +150,7 @@ export default function BrowserInstallPrompt({ locale }: { locale: Locale }) {
         <Icon name="download" size={18} />
         {t(locale, "installApp")}
       </button>
+      )}
     </aside>
   );
 }

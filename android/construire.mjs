@@ -111,6 +111,9 @@ for (const [source, nom] of fichiers) {
   console.log(`Prêt : android/${nom}`);
 }
 if (!essai) {
+  // Le site propose ce même fichier aux téléphones Android (bouton « Télécharger l'appli »).
+  copyFileSync(path.join(ici, "pepite.apk"), path.join(ici, "../public/pepite-music.apk"));
+  console.log("Prêt : public/pepite-music.apk (en ligne à la prochaine mise à jour du site)");
   // En anglais : keytool plante en français sur certaines versions de Java.
   console.log("\nEmpreinte SHA-256 de ta clé, à donner au site :");
   lancer(path.join(jdk, "bin", "keytool"), ["-J-Duser.language=en", "-list", "-v", "-keystore", cle, "-alias", "android", "-storepass:env", "PEPITE_CLE_MOT_DE_PASSE"], {

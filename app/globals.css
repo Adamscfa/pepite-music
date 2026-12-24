@@ -90,6 +90,7 @@ h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-he
 .browser-install-copy b { display: block; font-size: 15px; }
 .browser-install-copy p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
 .browser-install-copy .browser-install-help { margin-top: 10px; }
+.browser-install-help, .install-steps { white-space: pre-line; line-height: 1.6; }
 .browser-install-button { flex: none; display: inline-flex; align-items: center; gap: 7px; }
 .browser-install-close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; }
 .browser-install-close:hover { background: var(--bg); color: var(--ink); }
@@ -100,6 +101,8 @@ h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-he
   .browser-install-copy b { font-size: 14px; }
   .browser-install-copy p { font-size: 12px; }
   .browser-install-button { align-self: center; padding: 8px 10px; font-size: 13px; }
+  .browser-install-prompt.download { flex-direction: column; align-items: stretch; }
+  .browser-install-prompt.download .browser-install-button { align-self: stretch; padding: 11px; font-size: 14px; }
 }
 
 /* Pochettes */
