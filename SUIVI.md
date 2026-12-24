@@ -4,7 +4,7 @@ Ce fichier sert de mémoire au projet. Il dit où on en est et quoi faire ensuit
 pour pouvoir reprendre le travail depuis n'importe quel compte ou n'importe quelle
 conversation. **À mettre à jour à chaque nouvelle étape.**
 
-Dernière mise à jour : 23 décembre 2026
+Dernière mise à jour : 24 décembre 2026
 
 ## Le projet en bref
 
@@ -793,6 +793,14 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     `/api/push/latest` renvoie en plus `conversations` ; les navigateurs l'ignorent.
     Une notification balayée ne revient pas. Demande l'application 1.3.0.
 
+145. Page album et page titre plus claires (24 décembre 2026, branche
+    `fix/page-album-plus-claire`, aucun SQL) : « Ta note » est en haut, à droite
+    du titre (juste sous le titre sur téléphone). Le coup de cœur, le texte et
+    « Publier » n'apparaissent qu'après le choix d'une étoile, et les étoiles
+    sont plus grandes et plus claires. Sans avis : « Pas encore de note » au
+    lieu des barres à zéro. Favoris, Recommander et Pépite de la semaine sont
+    réunis sur une seule rangée.
+
 ## Base de données Supabase
 
 Les fichiers du dossier `supabase/` se collent un par un dans
@@ -924,6 +932,7 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
 
 ## Prochaines étapes
 
+- [ ] Page album : avec un compte, publier, modifier puis supprimer une note, et essayer Favoris, Recommander et le vote de la semaine
 - [x] Fichiers SQL 01 à 05 exécutés (vérifiés le 1er novembre 2026)
 - [x] Nouvelle interface en ligne (pull request n°11)
 - [ ] Confirmer que `06-comptes-demo.sql` a bien marché (membres « Démo » sur l'accueil)

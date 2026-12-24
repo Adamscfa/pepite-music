@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useState } from "react";
 import { deleteReview, saveReview, type ReviewState } from "./actions";
 
 export default function RatingForm({
@@ -21,7 +21,6 @@ export default function RatingForm({
   const [state, action, pending] = useActionState<ReviewState, FormData>(saveReview, {});
   // Vrai juste après « Supprimer ma note » : on vide le formulaire et on cache le message.
   const [deleted, setDeleted] = useState(false);
-  const text = useRef<HTMLTextAreaElement>(null);
   const editing = initialRating > 0;
 
   return (
@@ -48,30 +47,36 @@ export default function RatingForm({
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            className="heart-toggle"
-            aria-pressed={heart}
-            title="Coup de cœur : tu adores vraiment"
-            onClick={() => setHeart(!heart)}
-          >
-            {heart ? "♥" : "♡"} Coup de cœur
-          </button>
         </div>
-        <textarea
-          ref={text}
-          name="body"
-          defaultValue={initialBody}
-          maxLength={2000}
-          placeholder={trackId ? "Qu'as-tu pensé de ce titre ?" : "Qu'as-tu pensé de cet album ?"}
-          aria-label="Ton avis"
-        />
-        <div className="row">
-          <span className="small">Ton avis apparaîtra dans le fil.</span>
-          <button className="btn" disabled={!rating || pending}>
-            {pending ? "Envoi…" : editing ? "Mettre à jour" : "Publier"}
-          </button>
-        </div>
+        {/* La suite n'apparaît qu'une fois la note choisie. */}
+        {rating ? (
+          <>
+            <button
+              type="button"
+              className="heart-toggle"
+              aria-pressed={heart}
+              title="Coup de cœur : tu adores vraiment"
+              onClick={() => setHeart(!heart)}
+            >
+              {heart ? "♥" : "♡"} Coup de cœur
+            </button>
+            <textarea
+              name="body"
+              defaultValue={deleted ? "" : initialBody}
+              maxLength={2000}
+              placeholder={trackId ? "Qu'as-tu pensé de ce titre ? (facultatif)" : "Qu'as-tu pensé de cet album ? (facultatif)"}
+              aria-label="Ton avis"
+            />
+            <div className="row">
+              <span className="small">Ton avis apparaîtra dans le fil.</span>
+              <button className="btn gold" disabled={pending}>
+                {pending ? "Envoi…" : editing ? "Mettre à jour" : "Publier"}
+              </button>
+            </div>
+          </>
+        ) : (
+          <p className="small rate-hint">Touche une étoile pour noter.</p>
+        )}
         {state.error && <p className="error">{state.error}</p>}
         {state.saved && !pending && !deleted && (
           <p className="success pop" key={state.at}>
@@ -86,7 +91,6 @@ export default function RatingForm({
             setRating(0);
             setHeart(false);
             setDeleted(true);
-            if (text.current) text.current.value = "";
           }}
           style={{ marginTop: 10 }}
         >

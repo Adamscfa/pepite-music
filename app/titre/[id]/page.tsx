@@ -56,9 +56,9 @@ export default async function TrackPage({ params }: PageProps<"/titre/[id]">) {
         }}
       />
       <CoverHero cover={track.coverSmall}>
-        <div className="album-top">
+        <div className="album-top has-rate">
           <Cover src={track.cover} size="l" alt={`Pochette de ${track.albumTitle}`} />
-          <div>
+          <div className="album-info">
             <div className="eyebrow">Titre</div>
             <h1>{track.title}</h1>
             <Link href={`/artiste/${track.artistId}`} className="artist link-under">
@@ -72,17 +72,14 @@ export default async function TrackPage({ params }: PageProps<"/titre/[id]">) {
               </Link>
             </div>
             <ScoreSummary reviews={reviews} />
-            <ListenLinks
-              deezerUrl={`https://www.deezer.com/track/${track.id}`}
-              query={`${track.title} ${track.artist}`}
-            />
           </div>
+          <RatePanel me={me} reviews={reviews} albumId={track.albumId} trackId={track.id} what="ce titre" />
+          <ListenLinks deezerUrl={`https://www.deezer.com/track/${track.id}`} query={`${track.title} ${track.artist}`} />
         </div>
       </CoverHero>
 
       <div className="cols">
         <div>
-          <RatePanel me={me} reviews={reviews} albumId={track.albumId} trackId={track.id} what="ce titre" />
           <MemberReviews reviews={reviews} canLike={Boolean(me)} />
         </div>
         <TrackList

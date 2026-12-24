@@ -10,13 +10,13 @@ export default function WeeklyVote({ albumId, myVote }: { albumId: number; myVot
       <button className={votedHere ? "btn gold" : "btn ghost"}>
         {votedHere ? "Ta Pépite de la semaine" : "Voter Pépite de la semaine"}
       </button>
-      <p className="small" style={{ margin: "6px 0 0" }}>
-        {votedHere
-          ? "Clique à nouveau pour retirer ton vote."
-          : myVote
-            ? "Tu as déjà voté pour un autre album : ton vote ira à celui-ci."
-            : "Un vote par semaine, pour ta plus belle découverte."}
-      </p>
     </form>
   );
+}
+
+// Explication affichée sous la rangée de boutons.
+export function weeklyVoteHint(albumId: number, myVote: number | null) {
+  if (myVote === albumId) return "Pépite de la semaine : clique à nouveau pour retirer ton vote.";
+  if (myVote) return "Pépite de la semaine : tu as déjà voté pour un autre album, ton vote ira à celui-ci.";
+  return "Pépite de la semaine : un vote par semaine, pour ta plus belle découverte.";
 }

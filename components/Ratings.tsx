@@ -12,13 +12,15 @@ import Stars from "./Stars";
 // Morceaux communs aux pages album et chanson.
 
 export function ScoreSummary({ reviews }: { reviews: Review[] }) {
-  const average = reviews.length ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0;
+  // Sans avis : une phrase suffit, pas de barres à zéro.
+  if (!reviews.length) return <p className="no-score">Pas encore de note</p>;
+  const average = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
   const counts = [5, 4, 3, 2, 1].map((n) => [n, reviews.filter((r) => r.rating === n).length]);
   const max = Math.max(1, ...counts.map(([, c]) => c));
   return (
     <div className="score">
       <div>
-        <div className="big">{reviews.length ? formatScore(average) : "–"}</div>
+        <div className="big">{formatScore(average)}</div>
         <Stars value={Math.round(average)} />
         <div className="small">
           {reviews.length} note{reviews.length > 1 ? "s" : ""}

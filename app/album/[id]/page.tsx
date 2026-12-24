@@ -18,7 +18,7 @@ import { findOrFail, getAlbum } from "@/lib/deezer";
 import { aggregateRating, JsonLd, ratingText, siteUrl } from "@/lib/seo";
 import AlbumActions from "../AlbumActions";
 import TrackList from "../TrackList";
-import WeeklyVote from "../WeeklyVote";
+import WeeklyVote, { weeklyVoteHint } from "../WeeklyVote";
 
 async function loadAlbum(params: PageProps<"/album/[id]">["params"]) {
   const id = Number((await params).id);
@@ -57,6 +57,9 @@ export default async function AlbumPage({ params }: PageProps<"/album/[id]">) {
   const [myLists, friends, weekly, favorites] = me
     ? await Promise.all([getUserLists(me.id), getFriends(me.id), getWeeklyPepite(me.id), getFavorites(me.id)])
     : [[], [], null, []];
+  const listen = (
+    <ListenLinks deezerUrl={`https://www.deezer.com/album/${album.id}`} query={`${album.title} ${album.artist}`} />
+  );
 
   return (
     <>
@@ -75,9 +78,9 @@ export default async function AlbumPage({ params }: PageProps<"/album/[id]">) {
         }}
       />
       <CoverHero cover={album.coverSmall}>
-        <div className="album-top">
+        <div className={album.releaseType === "single" ? "album-top" : "album-top has-rate"}>
           <Cover src={album.cover} size="l" alt={`Pochette de ${album.title}`} />
-          <div>
+          <div className="album-info">
             <div className="eyebrow">Album{album.genre ? ` · ${album.genre}` : ""}</div>
             <h1>{album.title}</h1>
             <Link href={`/artiste/${album.artistId}`} className="artist link-under">
@@ -88,21 +91,21 @@ export default async function AlbumPage({ params }: PageProps<"/album/[id]">) {
               {album.releaseType === "single" ? "Single · " : album.releaseType === "ep" ? "EP · " : ""}
               {album.trackCount} titre{album.trackCount > 1 ? "s" : ""}
             </div>
-            {album.releaseType !== "single" && <ScoreSummary reviews={reviews} />}
-            <ListenLinks
-              deezerUrl={`https://www.deezer.com/album/${album.id}`}
-              query={`${album.title} ${album.artist}`}
-            />
+            {album.releaseType === "single" ? listen : <ScoreSummary reviews={reviews} />}
           </div>
+          {album.releaseType !== "single" && (
+            <>
+              <RatePanel me={me} reviews={reviews} albumId={album.id} what={album.releaseType === "ep" ? "cet EP" : "cet album"} />
+              {listen}
+            </>
+          )}
         </div>
       </CoverHero>
 
       <div className="cols">
         <div>
-          {album.releaseType === "single" ? (
+          {album.releaseType === "single" && (
             <p className="small">Ce single se note titre par titre. Choisis un morceau dans la liste pour le noter.</p>
-          ) : (
-            <RatePanel me={me} reviews={reviews} albumId={album.id} what={album.releaseType === "ep" ? "cet EP" : "cet album"} />
           )}
           {me && (
             <AlbumActions
@@ -110,12 +113,9 @@ export default async function AlbumPage({ params }: PageProps<"/album/[id]">) {
               lists={myLists.map((l) => ({ id: l.id, title: l.title }))}
               friends={friends}
               isFavorite={favorites.some((favorite) => favorite.album_id === album.id)}
+              vote={weekly && <WeeklyVote albumId={album.id} myVote={weekly.myVote} />}
+              voteHint={weekly ? weeklyVoteHint(album.id, weekly.myVote) : null}
             />
-          )}
-          {weekly && (
-            <div className="box" style={{ marginTop: 14 }}>
-              <WeeklyVote albumId={album.id} myVote={weekly.myVote} />
-            </div>
           )}
           <MemberReviews reviews={reviews} canLike={Boolean(me)} />
         </div>

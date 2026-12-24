@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { addFavorite, addToList, sendMessage, type FormState } from "@/app/social-actions";
 
 // Ajouter l'album à ses 4 favoris ou à une de ses listes, ou le recommander à un ami.
@@ -9,62 +9,52 @@ export default function AlbumActions({
   lists,
   friends,
   isFavorite,
+  vote,
+  voteHint,
 }: {
   albumId: number;
   lists: { id: number; title: string }[];
   friends: { username: string; display_name: string }[];
   isFavorite: boolean;
+  vote: ReactNode;
+  voteHint: string | null;
 }) {
   const [favState, favAction, favPending] = useActionState<FormState, FormData>(addFavorite, {});
   const [listState, listAction, listPending] = useActionState<FormState, FormData>(addToList, {});
   const [recoState, recoAction, recoPending] = useActionState<FormState, FormData>(sendMessage, {});
+  const [recoOpen, setRecoOpen] = useState(false);
   const favoriteSaved = isFavorite || Boolean(favState.done);
 
   return (
-    <div className="box" style={{ marginTop: 14 }}>
-      <form action={favAction}>
-        <input type="hidden" name="album_id" value={albumId} />
+    <div className="box album-actions">
+      <div className="album-actions-row">
+        <form action={favAction}>
+          <input type="hidden" name="album_id" value={albumId} />
+          <button
+            className={`btn ghost favorite-action${favoriteSaved ? " is-favorite" : ""}`}
+            disabled={favPending || favoriteSaved}
+            aria-pressed={favoriteSaved}
+          >
+            <FavoriteIcon />
+            <span>{favoriteSaved ? "Dans tes favoris" : "Ajouter à mes 4 favoris"}</span>
+          </button>
+        </form>
         <button
-          className={`btn ghost favorite-action${favoriteSaved ? " is-favorite" : ""}`}
-          disabled={favPending || favoriteSaved}
-          aria-pressed={favoriteSaved}
+          type="button"
+          className="btn ghost reco-toggle"
+          aria-expanded={recoOpen}
+          aria-controls="recommander"
+          onClick={() => setRecoOpen(!recoOpen)}
         >
-          <FavoriteIcon />
-          <span>Ajouter à mes 4 favoris</span>
-        </button>
-        {favState.error && <p className="error">{favState.error}</p>}
-        {favState.done && !favPending && <p className="success">Ajouté à tes favoris.</p>}
-      </form>
-
-      <form action={listAction} className="row" style={{ justifyContent: "flex-start" }}>
-        <input type="hidden" name="album_id" value={albumId} />
-        {lists.length ? (
-          <>
-            <select name="list_id" aria-label="Choisir une liste" className="select">
-              {lists.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.title}
-                </option>
-              ))}
-            </select>
-            <button className="btn ghost" disabled={listPending}>
-              + Ajouter à la liste
-            </button>
-          </>
-        ) : (
-          <span className="small">Crée une liste depuis ton profil pour y ranger cet album.</span>
-        )}
-      </form>
-      {listState.error && <p className="error">{listState.error}</p>}
-      {listState.done && !listPending && <p className="success">Ajouté à la liste.</p>}
-
-      <details className="reco">
-        <summary className="btn ghost">
           <EnvelopeAtIcon />
           <span>Recommander à un ami</span>
-        </summary>
+        </button>
+        {vote}
+      </div>
+      {favState.error && <p className="error">{favState.error}</p>}
+      <div id="recommander" className="reco" hidden={!recoOpen}>
         {friends.length ? (
-          <form action={recoAction} style={{ marginTop: 10 }}>
+          <form action={recoAction}>
             <input type="hidden" name="album_id" value={albumId} />
             <select name="to" aria-label="Choisir un ami" className="select">
               {friends.map((f) => (
@@ -91,7 +81,30 @@ export default function AlbumActions({
             Abonne-toi à des membres (ou attends qu&apos;ils s&apos;abonnent à toi) pour leur recommander des albums.
           </p>
         )}
-      </details>
+      </div>
+      {voteHint && <p className="small">{voteHint}</p>}
+
+      <form action={listAction} className="row" style={{ justifyContent: "flex-start" }}>
+        <input type="hidden" name="album_id" value={albumId} />
+        {lists.length ? (
+          <>
+            <select name="list_id" aria-label="Choisir une liste" className="select">
+              {lists.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.title}
+                </option>
+              ))}
+            </select>
+            <button className="btn ghost" disabled={listPending}>
+              + Ajouter à la liste
+            </button>
+          </>
+        ) : (
+          <span className="small">Crée une liste depuis ton profil pour y ranger cet album.</span>
+        )}
+      </form>
+      {listState.error && <p className="error">{listState.error}</p>}
+      {listState.done && !listPending && <p className="success">Ajouté à la liste.</p>}
     </div>
   );
 }
