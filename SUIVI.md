@@ -814,6 +814,15 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     Bloquer et les sons ont leur propre icône. Le logo WhatsApp est le vrai.
     Les étoiles des notes ne changent pas.
 
+148. Inscription refaite autour des artistes (24 décembre 2026, branche
+    `feat/inscription-artistes`, aucun SQL) : les nouveaux membres devaient
+    noter des albums inconnus. L'étape 1 de `/bienvenue` demande maintenant les
+    artistes écoutés (les plus suivis du pays et de la musique d'ici, avec une
+    recherche) au lieu des genres. L'étape 2 propose les albums les plus connus
+    de ces artistes, avec une recherche et un bouton « Je ne connais pas » qui
+    remplace l'album. Une seule note suffit et l'étape peut être passée.
+    `favorite_genres` est déduit des artistes, pour suggérer des membres.
+
 ## Base de données Supabase
 
 Les fichiers du dossier `supabase/` se collent un par un dans

@@ -3,12 +3,15 @@ import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import {
   albumsFromChartTracks,
+  artistsFromTracks,
   getCountryCharts,
+  getLocalScene,
   getPlaylistTracks,
   getTopAlbums,
   getTopTracks,
   getWorldTopTracks,
   type AlbumHit,
+  type ArtistHit,
   type ChartTrack,
   type CountryChart,
 } from "./deezer";
@@ -76,4 +79,27 @@ export async function getTrends(limit = 10): Promise<Trends> {
   }
   const [tracks, albums] = await Promise.all([getTopTracks(limit), getTopAlbums(limit)]);
   return { label: t(locale, "inFrance"), tracks, albums };
+}
+
+// Inscription : des artistes que le nouveau membre a des chances d'écouter. D'abord ceux
+// du top de son pays, puis ceux de la musique d'ici (l'inverse en Côte d'Ivoire).
+export async function getPopularArtists(): Promise<ArtistHit[]> {
+  const scope = await getTrendScope();
+  const ivorian = scope.kind === "pays" && scope.chart.code === "CI";
+  const [top, ...scenes] = await Promise.all([
+    scope.kind === "pays"
+      ? getPlaylistTracks(scope.chart.id)
+      : scope.kind === "monde"
+        ? getWorldTopTracks()
+        : getTopTracks(50),
+    ...(ivorian ? ["coupe-decale", "zouglou", "rap-ivoirien"] : ["cote-divoire", "afro"]).map(getLocalScene),
+  ]);
+  // Un inconnu peut être classé pour un seul titre : on garde les plus suivis de chaque liste.
+  const known = async (tracks: ChartTrack[], among: number, keep: number) =>
+    (await artistsFromTracks(tracks, among)).sort((a, b) => b.fans - a.fans).slice(0, keep);
+  const [country, ...local] = await Promise.all([
+    known(top, 20, 12),
+    ...scenes.map((scene) => known(scene?.tracks ?? [], 10, 5)),
+  ]);
+  return [...new Map((ivorian ? [...local, country] : [country, ...local]).flat().map((artist) => [artist.id, artist])).values()].slice(0, 21);
 }

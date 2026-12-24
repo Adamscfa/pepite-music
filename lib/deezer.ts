@@ -319,13 +319,13 @@ export async function albumsFromChartTracks(tracks: ChartTrack[], limit: number)
   return albums;
 }
 
-// Les artistes d'un classement, tirés de ses titres, dans l'ordre (15 au plus).
+// Les artistes d'un classement, tirés de ses titres, dans l'ordre (15 au plus, sauf demande contraire).
 // Photo de l'artiste ; s'il n'en a pas (image grise par défaut de Deezer), on prend la
 // pochette de son titre classé, pour ne perdre personne.
-async function artistsFromTracks(tracks: ChartTrack[]): Promise<ArtistHit[]> {
+export async function artistsFromTracks(tracks: ChartTrack[], limit = 15): Promise<(ArtistHit & { fans: number })[]> {
   const firstTrack = new Map<number, ChartTrack>();
   for (const t of tracks) {
-    if (!firstTrack.has(t.artistId) && firstTrack.size < 15) firstTrack.set(t.artistId, t);
+    if (!firstTrack.has(t.artistId) && firstTrack.size < limit) firstTrack.set(t.artistId, t);
   }
   return Promise.all(
     [...firstTrack.values()].map(async (t) => {
@@ -337,7 +337,7 @@ async function artistsFromTracks(tracks: ChartTrack[]): Promise<ArtistHit[]> {
         : a.picture && !NO_PHOTO.test(a.picture)
           ? a.picture
           : t.cover;
-      return { id: t.artistId, name: a?.name ?? t.artist, picture: photo };
+      return { id: t.artistId, name: a?.name ?? t.artist, picture: photo, fans: a?.fans ?? 0 };
     }),
   );
 }
@@ -456,8 +456,8 @@ export type ArtistHit = { id: number; name: string; picture: string };
 
 type RawArtists = { data: { id: number; name: string; picture_medium: string }[] };
 
-export async function searchArtists(query: string): Promise<ArtistHit[]> {
-  const json = await get<RawArtists>(`/search/artist?q=${encodeURIComponent(query)}&limit=3`, 3600);
+export async function searchArtists(query: string, limit = 3): Promise<ArtistHit[]> {
+  const json = await get<RawArtists>(`/search/artist?q=${encodeURIComponent(query)}&limit=${limit}`, 3600);
   return (json?.data ?? []).map((a) => ({ id: a.id, name: a.name, picture: a.picture_medium }));
 }
 
@@ -484,7 +484,7 @@ export async function getArtist(id: number): Promise<Artist | null> {
 export type ArtistAlbum = AlbumHit & { year: number | null; type: string };
 
 type RawArtistAlbums = {
-  data: { id: number; title: string; cover_medium: string; release_date?: string; record_type: string }[];
+  data: { id: number; title: string; cover_medium: string; release_date?: string; record_type: string; fans?: number; genre_id?: number }[];
 };
 
 // Discographie d'un artiste, du plus récent au plus ancien.
@@ -504,6 +504,45 @@ export async function getArtistAlbums(artist: Artist): Promise<ArtistAlbum[]> {
       };
     })
     .sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+}
+
+// Les albums les plus connus d'un artiste (les plus aimés sur Deezer d'abord), pour
+// l'inscription, avec ses genres principaux. Les singles ne viennent qu'après les
+// albums et EP : certains artistes n'ont presque que des singles.
+export async function getArtistFavorites(id: number, limit = 8): Promise<{ albums: AlbumHit[]; genres: number[] }> {
+  const [artist, json] = await Promise.all([
+    getArtist(id),
+    get<RawArtistAlbums>(`/artist/${id}/albums?limit=100`, 86400),
+  ]);
+  if (!artist || !json?.data) return { albums: [], genres: [] };
+
+  const count = new Map<number, number>();
+  for (const { genre_id } of json.data) {
+    if (genre_id && genre_id > 0) count.set(genre_id, (count.get(genre_id) ?? 0) + 1);
+  }
+  const genres = [...count].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([genre]) => genre);
+
+  // Une seule version de chaque album (« Titre » et « Titre (Deluxe) »).
+  const seen = new Set<string>();
+  const albums = json.data
+    .filter((a) => a.record_type !== "compile")
+    .sort(
+      (a, b) =>
+        Number(a.record_type === "single") - Number(b.record_type === "single") || (b.fans ?? 0) - (a.fans ?? 0),
+    )
+    .filter((a) => {
+      const name = a.title.toLowerCase().replace(/\s*[([].*$/, "") || a.title.toLowerCase();
+      return seen.has(name) ? false : Boolean(seen.add(name));
+    })
+    .slice(0, limit)
+    .map((a) => ({
+      id: a.id,
+      title: a.title,
+      artist: artist.name,
+      cover: a.cover_medium,
+      releaseType: albumReleaseType(a.record_type),
+    }));
+  return { albums, genres };
 }
 
 export type TrackHit = { id: number; title: string; artist: string; albumId: number; cover: string };

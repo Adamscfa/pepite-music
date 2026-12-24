@@ -13,6 +13,7 @@ export default function QuickRate({
   cover,
   locale,
   onRated,
+  onUnknown,
 }: {
   id: number;
   title: string;
@@ -20,6 +21,7 @@ export default function QuickRate({
   cover: string;
   locale: Locale;
   onRated: (id: number) => void;
+  onUnknown: (id: number) => void;
 }) {
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
@@ -55,6 +57,11 @@ export default function QuickRate({
           </button>
         ))}
       </div>
+      {rating === 0 && (
+        <button type="button" className="text-btn quick-unknown" onClick={() => onUnknown(id)}>
+          {t(locale, "unknownAlbum")}
+        </button>
+      )}
       {failed && <small className="error">{t(locale, "ratingSaveFailed")}</small>}
     </div>
   );

@@ -5,12 +5,10 @@ import Avatar from "@/components/Avatar";
 import DemoBadge from "@/components/DemoBadge";
 import { toggleFollow } from "@/app/social-actions";
 import { getCurrentProfile, getSuggestedMembers } from "@/lib/data";
-import { getChart, getGenres, getTopAlbums, type AlbumHit } from "@/lib/deezer";
-import { saveGenres } from "./actions";
+import { parseArtists } from "./artists";
 import ClaimInvite from "./ClaimInvite";
-import RateStep from "./RateStep";
+import { AlbumsStep, ArtistsStep } from "./steps";
 import InstallStep from "./InstallStep";
-import { sharpImage } from "@/lib/images";
 import { getLocale } from "@/lib/server-locale";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -19,17 +17,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const STEP_KEYS = [
-  "onboardingStepGenres",
+  "onboardingStepArtists",
   "onboardingStepRatings",
   "onboardingStepMembers",
   "onboardingStepPhone",
 ] as const;
 
-// Premier pas après l'inscription : choisir ses genres, noter 3 albums, suivre des membres.
+// Premier pas après l'inscription : choisir ses artistes, noter un album, suivre des membres.
 export default async function WelcomePage({ searchParams }: PageProps<"/bienvenue">) {
   const [me, locale] = await Promise.all([getCurrentProfile(), getLocale()]);
   if (!me) redirect("/connexion?mode=inscription");
-  const step = Math.min(4, Math.max(1, Number((await searchParams).etape) || 1));
+  const { etape, artistes } = await searchParams;
+  const step = Math.min(4, Math.max(1, Number(etape) || 1));
 
   return (
     <div className="onboard">
@@ -42,65 +41,11 @@ export default async function WelcomePage({ searchParams }: PageProps<"/bienvenu
           </li>
         ))}
       </ol>
-      {step === 1 && <GenresStep chosen={me.favorite_genres ?? []} locale={locale} />}
-      {step === 2 && <AlbumsStep genres={me.favorite_genres ?? []} locale={locale} />}
+      {step === 1 && <ArtistsStep locale={locale} />}
+      {step === 2 && <AlbumsStep artists={parseArtists(artistes)} locale={locale} />}
       {step === 3 && <MembersStep locale={locale} />}
       {step === 4 && <InstallStep locale={locale} />}
     </div>
-  );
-}
-
-async function GenresStep({ chosen, locale }: { chosen: number[]; locale: Locale }) {
-  const genres = await getGenres();
-  return (
-    <form action={saveGenres}>
-      <h1>{t(locale, "genresQuestion")}</h1>
-      <p className="small">{t(locale, "genresInstruction")}</p>
-      <div className="genre-pick">
-        {genres.map((g) => (
-          <label key={g.id} className="genre-card pickable">
-            <input type="checkbox" name="genre" value={g.id} defaultChecked={chosen.includes(g.id)} />
-            <img {...sharpImage(g.picture, "(max-width: 760px) 50vw, 200px")} alt="" loading="lazy" />
-            <span>{g.name}</span>
-          </label>
-        ))}
-      </div>
-      <div className="onboard-actions">
-        <Link href="/bienvenue?etape=2" className="text-btn">
-          {t(locale, "skip")}
-        </Link>
-        <button className="btn">{t(locale, "continue")}</button>
-      </div>
-    </form>
-  );
-}
-
-async function AlbumsStep({ genres, locale }: { genres: number[]; locale: Locale }) {
-  // Les albums du moment dans les genres choisis (ou en général, si aucun genre).
-  const lists = genres.length ? await Promise.all(genres.map((g) => getChart(g))) : [];
-  const seen = new Set<number>();
-  const albums: AlbumHit[] = [];
-  const per = genres.length ? Math.ceil(12 / genres.length) : 0;
-  for (const list of lists) {
-    for (const a of list.albums.slice(0, per + 2)) {
-      if (albums.length >= 12 || seen.has(a.id)) continue;
-      seen.add(a.id);
-      albums.push(a);
-    }
-  }
-  if (albums.length < 6) {
-    for (const a of await getTopAlbums(12)) {
-      if (albums.length >= 12 || seen.has(a.id)) continue;
-      seen.add(a.id);
-      albums.push(a);
-    }
-  }
-  return (
-    <>
-      <h1>{t(locale, "firstAlbumsTitle")}</h1>
-      <p className="small">{t(locale, "firstAlbumsInstruction")}</p>
-      <RateStep albums={albums} locale={locale} />
-    </>
   );
 }
 
