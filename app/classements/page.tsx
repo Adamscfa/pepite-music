@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AlbumTile from "@/components/AlbumTile";
 import Carousel from "@/components/Carousel";
-import { CHART_GENRES, getChart, getCountryCharts, getPlaylistChart, WORLD_PLAYLIST } from "@/lib/deezer";
+import { CHART_GENRES, getChart, getCountryCharts, getFranceChart, getPlaylistChart, WORLD_PLAYLIST } from "@/lib/deezer";
 import CountryPicker from "./CountryPicker";
 import ChartTracks from "./ChartTracks";
 import { sharpImage } from "@/lib/images";
@@ -41,7 +41,9 @@ export default async function ChartsPage({ searchParams }: PageProps<"/classemen
     ? await getPlaylistChart(country.id)
     : world
       ? await getPlaylistChart(WORLD_PLAYLIST)
-      : await getChart(genre.id);
+      : genre.id
+        ? await getChart(genre.id)
+        : await getFranceChart();
   const tracks = chart.tracks;
   const heading =
     country?.title ??

@@ -5,10 +5,10 @@ import {
   albumsFromChartTracks,
   artistsFromTracks,
   getCountryCharts,
+  getFranceChart,
+  getFranceTracks,
   getLocalScene,
   getPlaylistTracks,
-  getTopAlbums,
-  getTopTracks,
   getWorldTopTracks,
   type AlbumHit,
   type ArtistHit,
@@ -23,7 +23,7 @@ import { getLocale } from "./server-locale";
 // Classements et tendances « de chez toi » :
 // 1. le choix fait sur la page Classements (cookie « top_pays », posé par proxy.ts) ;
 // 2. sinon le pays du visiteur, donné par Vercel d'après son adresse internet ;
-// 3. sinon la France (les classements Deezer par défaut).
+// 3. sinon la France (la playlist « Top France » de Deezer).
 export type TrendScope =
   | { kind: "pays"; chart: CountryChart; name: string }
   | { kind: "monde" }
@@ -71,8 +71,8 @@ export async function getTrends(limit = 10): Promise<Trends> {
       };
     }
   }
-  const [tracks, albums] = await Promise.all([getTopTracks(limit), getTopAlbums(limit)]);
-  return { label: t(locale, "inFrance"), tracks, albums };
+  const france = await getFranceChart();
+  return { label: t(locale, "inFrance"), tracks: france.tracks.slice(0, limit), albums: france.albums.slice(0, limit) };
 }
 
 // Inscription : des artistes que le nouveau membre a des chances d'écouter. D'abord ceux
@@ -85,7 +85,7 @@ export async function getPopularArtists(): Promise<ArtistHit[]> {
       ? getPlaylistTracks(scope.chart.id)
       : scope.kind === "monde"
         ? getWorldTopTracks()
-        : getTopTracks(50),
+        : getFranceTracks(),
     ...(ivorian ? ["coupe-decale", "zouglou", "rap-ivoirien"] : ["cote-divoire", "afro"]).map(getLocalScene),
   ]);
   // Un inconnu peut être classé pour un seul titre : on garde les plus suivis de chaque liste.

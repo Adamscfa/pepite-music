@@ -844,7 +844,16 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     cours, avec l'année (« Belgique 2026 ») ; l'affiche et le texte disent alors
     « en 2026 » et non « cette semaine ». « France » utilise le vrai « Top
     France » de Deezer : le classement général (`getChart(0)`) change selon le
-    pays du serveur. Il sert encore à Classements et à l'accueil.
+    pays du serveur.
+
+152. Vrai top France partout (25 décembre 2026, branche `fix/vrai-top-france`,
+    aucun SQL) : Classements, l'accueil, Explorer, l'inscription et le plan du
+    site utilisent la playlist « Top France » de Deezer (`getFranceChart` et
+    `getFranceTracks` dans `lib/deezer.ts`). Avant, le résultat dépendait du
+    pays du serveur. Si la playlist ne répond pas, l'ancien classement
+    (`getChart(0)`) prend le relais. Les 12 albums affichés sont gardés 6 heures
+    pour limiter les appels à Deezer. Les tops par genre
+    dépendent encore du pays du serveur (voir le point 153).
 
 153. Classements et nouveautés fiabilisés (25 décembre 2026, branche
     `fix/classements-et-nouveautes`, aucun SQL) :
@@ -1165,8 +1174,9 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
   thème « Sorties de la semaine » du Studio
 - [ ] Studio : après la mise en ligne de `fix/studio-pays-en-double`, préparer une affiche France et une
   affiche « Belgique 2026 » avec le compte admin
-- [ ] Classements et accueil : le top « France » suit le pays du serveur (`getChart(0)`), à remplacer par le
-  vrai « Top France »
+- [x] Classements et accueil : utiliser le vrai « Top France » de Deezer (`fix/vrai-top-france`, aucun SQL)
+- [ ] Après la mise en ligne de `fix/vrai-top-france`, comparer Classements > France avec la playlist
+  « Top France » de Deezer
 - [ ] Studio noir et vert : essayer un carrousel, une affiche et une vidéo avec le compte admin
   (en ligne depuis la PR #167).
 - [ ] Messagerie : essayer l'envoi, la recommandation d'album et la suppression avec un compte
