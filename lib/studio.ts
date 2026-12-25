@@ -36,7 +36,7 @@ export type StudioItem = { kind: "album" | "titre" | "artiste"; id: number; titl
 export type StudioPoster = { title: string; place: string; footer: string; color: PosterColor };
 
 // Dans l'adresse de chaque image : la changer oblige les navigateurs à redemander les images.
-export const STUDIO_IMAGE_VERSION = 2;
+export const STUDIO_IMAGE_VERSION = 3;
 
 export const POSTER_COLORS = {
   vert: "#0B6B45",
@@ -106,6 +106,33 @@ const SPANISH_SPEAKING_COUNTRIES = new Set([
   "ES", "UY", "VE",
 ]);
 
+// L'année d'un top annuel (« Top Belgique 2026 » → 2026) ; null pour le top habituel.
+function chartYear(country: CountryChart | null): number | null {
+  const year = country?.title.match(/\s(20\d{2})$/)?.[1];
+  return year ? Number(year) : null;
+}
+
+// Nom dans le menu des pays : « Belgique » ou « Belgique 2026 ».
+export function studioCountryLabel(country: CountryChart) {
+  const year = chartYear(country);
+  const name = country.name ?? country.title;
+  return year ? `${name} ${year}` : name;
+}
+
+// Deezer publie plusieurs tops par pays : l'habituel, tenu à jour, et un par année.
+// On garde l'habituel et celui de l'année en cours, une seule fois chacun.
+function currentCountryCharts(charts: CountryChart[]): CountryChart[] {
+  const thisYear = new Date().getFullYear();
+  const seen = new Set<string>();
+  return charts.filter((c) => {
+    if (!c.code) return false;
+    const year = chartYear(c);
+    if (year && year !== thisYear) return false;
+    const key = `${c.code}-${year ?? ""}`;
+    return seen.has(key) ? false : Boolean(seen.add(key));
+  });
+}
+
 function captionLocale(country: CountryChart | null): StudioCaptionLocale {
   if (!country?.code) return "fr";
   if (FRENCH_SPEAKING_COUNTRIES.has(country.code)) return "fr";
@@ -157,6 +184,7 @@ function captionTitle(
   heading: string,
   place: string,
   locale: StudioCaptionLocale,
+  year: number | null,
 ) {
   if (locale === "fr") return heading;
   const noun = {
@@ -167,8 +195,8 @@ function captionTitle(
 
   if (theme === "pays") {
     return locale === "en"
-      ? `Top ${count} ${noun} in ${place} this week`
-      : `Top ${count} ${noun} de ${place} esta semana`;
+      ? `Top ${count} ${noun} in ${place} ${year ? `in ${year}` : "this week"}`
+      : `Top ${count} ${noun} de ${place} ${year ? `en ${year}` : "esta semana"}`;
   }
   if (theme === "monde") {
     return locale === "en"
@@ -239,7 +267,7 @@ export async function getStudio(opts: {
   countries: CountryChart[];
   poster: StudioPoster;
 }> {
-  const countries = (await getCountryCharts()).filter((c) => c.code);
+  const countries = currentCountryCharts(await getCountryCharts());
   let country: CountryChart | null = null;
   if (opts.theme === "pays") {
     country = countries.find((c) => c.id === opts.countryId) ?? null;
@@ -248,9 +276,17 @@ export async function getStudio(opts: {
     }
     if (!country && (opts.countryId === undefined || opts.countryId === -1)) {
       const scope = await getTrendScope();
-      country = scope.kind === "pays" ? scope.chart : null;
+      // Un ancien top annuel choisi sur Classements : prendre le top actuel du même pays.
+      const chart = scope.kind === "pays" ? scope.chart : null;
+      country = chart && (countries.find((c) => c.id === chart.id) ?? countries.find((c) => c.code === chart.code) ?? null);
+    }
+    // La France par défaut : son vrai « Top France ». Le classement général de Deezer
+    // (getChart(0)) change selon le pays du serveur ; il ne sert plus que de secours.
+    if (!country && !(opts.countryId && opts.countryId > 0)) {
+      country = countries.find((c) => c.code === "FR" && !chartYear(c)) ?? null;
     }
   }
+  const year = chartYear(country);
   const asAlbums = opts.kind === "albums";
   const word = opts.kind === "albums" ? "albums" : opts.kind === "artistes" ? "artistes" : "titres";
   let items: StudioItem[] = [];
@@ -274,7 +310,7 @@ export async function getStudio(opts: {
         : await getChart(0);
     const where = country?.name ? inCountry(country.name) : "en France";
     items = fromChart(chart);
-    heading = `Top ${opts.count} des ${word} ${where} cette semaine`;
+    heading = `Top ${opts.count} des ${word} ${where} ${year ? `en ${year}` : "cette semaine"}`;
   } else if (opts.theme === "monde") {
     const chart =
       opts.kind === "artistes" ? await getPlaylistChart(WORLD_PLAYLIST) : await lightChart(WORLD_PLAYLIST);
@@ -326,7 +362,7 @@ export async function getStudio(opts: {
   const locale = opts.locale ?? captionLocale(country);
   const place = countryName(country, locale);
   const caption = [
-    `${captionTitle(opts.theme, opts.kind, items.length, heading, place, locale)} 🔥`,
+    `${captionTitle(opts.theme, opts.kind, items.length, heading, place, locale, year)} 🔥`,
     locale === "en"
       ? "Which one is on repeat? Tell us in the comments 👇"
       : locale === "es"
@@ -357,7 +393,7 @@ export async function getStudio(opts: {
     opts.theme === "pays"
       ? {
           title: `TOP ${n} ${posterNouns[opts.kind]}`,
-          place: `${up(countryName(country, locale))} · ${week}`,
+          place: `${up(countryName(country, locale))} · ${year ?? week}`,
           footer,
           color: COUNTRY_COLORS[country?.code ?? "FR"] ?? "vert",
         }
