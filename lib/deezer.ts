@@ -1,5 +1,6 @@
 import "server-only";
 import { frenchChartTitle } from "./country-names";
+import { shared } from "./shared-cache";
 
 // API publique de Deezer : pas de clé, mais pas de CORS non plus,
 // donc on l'appelle uniquement côté serveur.
@@ -168,18 +169,6 @@ export async function getAlbum(id: number, retry = false): Promise<Album | null>
   };
 }
 
-// Le top albums du moment chez Deezer, pour l'accueil.
-export async function getTopAlbums(limit = 10): Promise<AlbumHit[]> {
-  const json = await get<RawSearch>(`/chart/0/albums?limit=${Math.min(limit * 3, 100)}`, 3600);
-  return (json?.data ?? []).map((a) => ({
-    id: a.id,
-    title: a.title,
-    artist: a.artist.name,
-    cover: a.cover_medium,
-    releaseType: albumReleaseType(a.record_type, a.nb_tracks),
-  })).filter((a) => a.releaseType !== "single").slice(0, limit);
-}
-
 // Les sorties récentes mises en avant par Deezer.
 export async function getNewReleases(limit = 12): Promise<AlbumHit[]> {
   const json = await get<RawSearch>(`/editorial/0/releases?limit=${Math.min(limit * 3, 100)}`, 3600);
@@ -206,11 +195,12 @@ export const CHART_GENRES = [
   { id: 129, name: "Jazz" },
 ];
 
-// Playlist officielle « Top Monde » de Deezer.
 // Image grise que Deezer met quand un artiste n'a pas de photo.
 const NO_PHOTO = /\/artist\/\/|d41d8cd98f00b204e9800998ecf8427e/;
 
+// Playlists officielles « Top Monde » et « Top France » de Deezer.
 export const WORLD_PLAYLIST = 3155776842;
+const FRANCE_PLAYLIST = 1109890291;
 
 export type ChartTrack = TrackHit & {
   duration: number;
@@ -227,7 +217,7 @@ type RawChartTracks = {
     title: string;
     duration: number;
     preview: string;
-    artist: { id: number; name: string };
+    artist: { id: number; name: string; picture_medium?: string };
     album: { id: number; title: string; cover_medium: string; record_type?: string; nb_tracks?: number };
   }[];
 };
@@ -246,8 +236,8 @@ const chartTrack = (t: RawChartTracks["data"][number]): ChartTrack => ({
   albumTrackCount: t.album.nb_tracks,
 });
 
-// Top titres, albums et artistes d'un genre. Deezer classe selon le pays du serveur
-// (Paris sur Vercel), donc ce sont les tops France.
+// Top titres, albums et artistes d'un genre. Deezer classe selon le pays du serveur :
+// pour la France, utiliser getFranceChart.
 export async function getChart(genre: number) {
   const [tracks, albums, artists] = await Promise.all([
     get<RawChartTracks>(`/chart/${genre}/tracks?limit=50`, 3600),
@@ -280,13 +270,19 @@ export const getWorldTopTracks = () => getPlaylistTracks(WORLD_PLAYLIST);
 
 // Les objets album inclus dans les pistes Deezer ne contiennent souvent ni type ni
 // nombre de titres. Relire la fiche album évite de placer ces singles dans le top albums.
-async function getChartAlbumReleaseType(track: ChartTrack): Promise<AlbumReleaseType> {
+// « null » : Deezer n'a pas répondu.
+async function getChartAlbumReleaseType(track: ChartTrack): Promise<AlbumReleaseType | null> {
   if (track.albumTrackCount !== undefined) return track.albumReleaseType;
   const album = await get<{ record_type?: string; nb_tracks?: number }>(`/album/${track.albumId}`, 3600);
-  return album ? albumReleaseType(album.record_type, album.nb_tracks) : track.albumReleaseType;
+  return album ? albumReleaseType(album.record_type, album.nb_tracks) : null;
 }
 
-export async function albumsFromChartTracks(tracks: ChartTrack[], limit: number): Promise<AlbumHit[]> {
+// onUnknown : appelé quand un album est gardé sans que Deezer ait pu donner son type.
+export async function albumsFromChartTracks(
+  tracks: ChartTrack[],
+  limit: number,
+  onUnknown?: () => void,
+): Promise<AlbumHit[]> {
   const seen = new Set<number>();
   const candidates = tracks.filter((track) => {
     if (seen.has(track.albumId)) return false;
@@ -306,12 +302,13 @@ export async function albumsFromChartTracks(tracks: ChartTrack[], limit: number)
     );
     for (const { track, releaseType } of batch) {
       if (releaseType === "single") continue;
+      if (releaseType === null) onUnknown?.();
       albums.push({
         id: track.albumId,
         title: track.albumTitle,
         artist: track.artist,
         cover: track.cover,
-        releaseType,
+        releaseType: releaseType ?? track.albumReleaseType,
       });
       if (albums.length >= limit) break;
     }
@@ -349,6 +346,53 @@ export async function getPlaylistChart(id: number) {
   const albums = await albumsFromChartTracks(tracks, 20);
   const artists = await artistsFromTracks(tracks);
   return { tracks, albums, artists };
+}
+
+// ---- Top France ----
+
+// La playlist « Top France », la même quel que soit le pays du serveur. Lue à chaque fois
+// (un seul appel) : les adresses des extraits qu'elle contient expirent en 15 minutes.
+async function francePlaylist() {
+  const json = await get<RawChartTracks>(`/playlist/${FRANCE_PLAYLIST}/tracks?limit=50`, 3600);
+  return json?.data ?? [];
+}
+
+// Trouver les albums demande un appel par album (environ 20 pour en garder 12) : le résultat est gardé
+// 6 heures pour tout le monde, sauf si Deezer n'a pas répondu à tout.
+async function franceAlbums(tracks: ChartTrack[]): Promise<AlbumHit[]> {
+  let albums: AlbumHit[] = [];
+  const kept = await shared("top-france-albums", 6 * 3600, async () => {
+    let complete = true;
+    albums = await albumsFromChartTracks(tracks, 12, () => (complete = false));
+    return complete && albums.length ? albums : null;
+  });
+  return kept ?? albums;
+}
+
+// Le top France : titres, albums et artistes. Si la playlist ne répond pas, le classement
+// général de Deezer, qui dépend du pays du serveur.
+export async function getFranceChart(): Promise<{ tracks: ChartTrack[]; albums: AlbumHit[]; artists: ArtistHit[] }> {
+  const raw = await francePlaylist();
+  if (!raw.length) return getChart(0);
+  const tracks = raw.map(chartTrack);
+  // La playlist donne déjà la photo des artistes : aucun appel de plus.
+  const artists = new Map<number, ArtistHit>();
+  for (const { artist, album } of raw) {
+    if (artists.has(artist.id) || artists.size >= 15) continue;
+    const photo = artist.picture_medium;
+    artists.set(artist.id, {
+      id: artist.id,
+      name: artist.name,
+      picture: photo && !NO_PHOTO.test(photo) ? photo : album.cover_medium,
+    });
+  }
+  return { tracks, albums: await franceAlbums(tracks), artists: [...artists.values()] };
+}
+
+// Seulement les titres du top France (un appel), avec le même secours.
+export async function getFranceTracks(): Promise<ChartTrack[]> {
+  const raw = await francePlaylist();
+  return raw.length ? raw.map(chartTrack) : (await getChart(0)).tracks;
 }
 
 // Compte « Deezer Charts », qui publie une playlist « Top <pays> » par pays.
@@ -708,10 +752,4 @@ export async function getRelatedArtists(artistId: number, limit = 4): Promise<Ar
     86400,
   );
   return (json?.data ?? []).map((a) => ({ id: a.id, name: a.name, picture: a.picture_medium, fans: a.nb_fan }));
-}
-
-// Les titres les plus écoutés en ce moment (top France chez Deezer), pour « Titres tendance ».
-export async function getTopTracks(limit = 10): Promise<ChartTrack[]> {
-  const json = await get<RawChartTracks>(`/chart/0/tracks?limit=${limit}`, 3600);
-  return (json?.data ?? []).map(chartTrack);
 }

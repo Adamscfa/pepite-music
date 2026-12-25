@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { hasSupabaseConfig } from "@/lib/supabase/config";
 import { siteUrl } from "@/lib/seo";
-import { getChart, getLocalScene, LOCAL_SCENES, type ChartTrack } from "@/lib/deezer";
+import { getFranceTracks, getLocalScene, LOCAL_SCENES, type ChartTrack } from "@/lib/deezer";
 import { shared } from "@/lib/shared-cache";
 
 // Calculé à chaque lecture (avec ses propres mémoires), jamais pendant la construction du site.
@@ -17,11 +17,11 @@ type ProfileRow = { username: string; is_demo?: boolean };
 // répond pas, le plan du site sort sans eux.
 async function chartPages(): Promise<{ albums: number[]; artists: number[] }> {
   const found = await shared("plan-du-site-classements", 12 * 3600, async () => {
-    const [chart, ...scenes] = await Promise.all([getChart(0), ...LOCAL_SCENES.map((s) => getLocalScene(s.slug))]);
-    const tracks: ChartTrack[] = [...scenes.flatMap((s) => s?.tracks ?? []), ...chart.tracks];
+    const [france, ...scenes] = await Promise.all([getFranceTracks(), ...LOCAL_SCENES.map((s) => getLocalScene(s.slug))]);
+    const tracks: ChartTrack[] = [...scenes.flatMap((s) => s?.tracks ?? []), ...france];
     if (!tracks.length) return null;
     return {
-      albums: [...new Set([...tracks.map((track) => track.albumId), ...chart.albums.map((a) => a.id)])],
+      albums: [...new Set(tracks.map((track) => track.albumId))],
       artists: [...new Set(tracks.map((track) => track.artistId))],
     };
   });
