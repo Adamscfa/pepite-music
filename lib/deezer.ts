@@ -1,5 +1,6 @@
 import "server-only";
 import { frenchChartTitle } from "./country-names";
+import { fromReserve, keepInReserve, shared } from "./shared-cache";
 
 // API publique de Deezer : pas de clé, mais pas de CORS non plus,
 // donc on l'appelle uniquement côté serveur.
@@ -62,7 +63,32 @@ async function fetchJson<T>(url: string, revalidate: number): Promise<(T & Deeze
   return (await res.json()) as T & DeezerError;
 }
 
-async function get<T>(path: string, revalidate: number): Promise<T | null> {
+// Les classements : si Deezer ne répond pas (trop d'appels, panne), on montre la dernière
+// bonne réponse au lieu d'une page vide.
+const RESERVED = /^\/(playlist\/\d+\/tracks|chart\/|user\/\d+\/playlists)/;
+
+async function get<T>(path: string, revalidate: number, reserve = RESERVED.test(path)): Promise<T | null> {
+  const json = await load<T>(path, revalidate);
+  if (!reserve) return json;
+  if ((json as { data?: unknown[] } | null)?.data?.length) {
+    await keepInReserve(path, json);
+    return json;
+  }
+  const last = await fromReserve<T>(path);
+  if (last || json) return last ?? json;
+  // Rien en réserve : la limite de Deezer porte sur quelques secondes, on patiente un peu
+  // et on redemande, sans passer par les réponses gardées (l'erreur y est encore).
+  for (let i = 0; i < 2; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    const again = await load<T>(`${path}${path.includes("?") ? "&" : "?"}_essai=${Date.now()}`, 0);
+    if (!again) continue;
+    if ((again as { data?: unknown[] }).data?.length) await keepInReserve(path, again);
+    return again;
+  }
+  return null;
+}
+
+async function load<T>(path: string, revalidate: number): Promise<T | null> {
   try {
     let json = await fetchJson<T>(`${API}${path}`, revalidate);
     // Deezer répond 200 même en cas d'erreur (par exemple « trop d'appels »), et cette
@@ -180,16 +206,57 @@ export async function getTopAlbums(limit = 10): Promise<AlbumHit[]> {
   })).filter((a) => a.releaseType !== "single").slice(0, limit);
 }
 
-// Les sorties récentes mises en avant par Deezer.
-export async function getNewReleases(limit = 12): Promise<AlbumHit[]> {
-  const json = await get<RawSearch>(`/editorial/0/releases?limit=${Math.min(limit * 3, 100)}`, 3600);
-  return (json?.data ?? []).map((a) => ({
-    id: a.id,
-    title: a.title,
-    artist: a.artist.name,
-    cover: a.cover_medium,
-    releaseType: albumReleaseType(a.record_type, a.nb_tracks),
-  })).filter((a) => a.releaseType !== "single").slice(0, limit);
+// Playlist « Les nouveautés du vendredi », tenue par l'équipe de Deezer. La liste officielle
+// des sorties (/editorial/0/releases) revient vide depuis décembre 2026.
+const NEW_RELEASES_PLAYLIST = 1478649355;
+
+async function newReleaseTracks() {
+  const json = await get<RawChartTracks>(`/playlist/${NEW_RELEASES_PLAYLIST}/tracks?limit=100`, 3600);
+  const seen = new Set<number>();
+  return (json?.data ?? []).filter((t) => (seen.has(t.album.id) ? false : Boolean(seen.add(t.album.id))));
+}
+
+// Une sortie récente : pas un single, pas encore à venir, pas plus vieille qu'un mois.
+function isRecentAlbum(a: { release_date?: string; record_type?: string; nb_tracks?: number }) {
+  const age = Date.now() - Date.parse(a.release_date ?? "");
+  return albumReleaseType(a.record_type, a.nb_tracks) !== "single" && age >= 0 && age < 31 * 86400 * 1000;
+}
+
+// Les albums et EP qui viennent de sortir. La playlist ne dit ni le type ni la date : il
+// faut un appel par album. On les vérifie par paquets de 10, gardés 12 heures pour tout le
+// monde, et une page n'en charge que `packs` nouveaux : la liste se complète d'une visite
+// à l'autre sans dépasser la limite d'appels.
+export async function getNewReleases(limit = 12, packs = 1): Promise<AlbumHit[]> {
+  const tracks = await newReleaseTracks();
+  const albums: AlbumHit[] = [];
+  for (let i = 0; i < tracks.length && albums.length < limit; i += 10) {
+    const pack = tracks.slice(i, i + 10);
+    const key = `nouveautes-${pack.map((t) => t.album.id).join("-")}`;
+    let found: AlbumHit[] = [];
+    const kept = await shared(key, 12 * 3600, async () => {
+      if (packs <= 0) return null;
+      packs--;
+      const details = await Promise.all(
+        pack.map((t) =>
+          get<{ release_date?: string; record_type?: string; nb_tracks?: number }>(`/album/${t.album.id}`, 86400),
+        ),
+      );
+      found = pack.flatMap((t, n) => {
+        const a = details[n];
+        if (!a || !isRecentAlbum(a)) return [];
+        return {
+          id: t.album.id,
+          title: t.album.title,
+          artist: t.artist.name,
+          cover: t.album.cover_medium,
+          releaseType: albumReleaseType(a.record_type, a.nb_tracks),
+        };
+      });
+      return details.every(Boolean) ? found : null;
+    });
+    albums.push(...(kept ?? found));
+  }
+  return albums.slice(0, limit);
 }
 
 // ---- Classements ----
@@ -635,31 +702,23 @@ export async function getGenres(): Promise<Genre[]> {
   return (json?.data ?? []).filter((g) => g.id !== 0).map((g) => ({ id: g.id, name: g.name, picture: g.picture_medium }));
 }
 
-type RawReleases = {
-  data: {
-    id: number;
-    title: string;
-    cover_medium: string;
-    artist: { id: number; name: string; picture_medium?: string };
-  }[];
-};
-
 // Artistes qui viennent de sortir quelque chose, tirés des nouveautés Deezer.
 // Ceux déjà dans le top des artistes les plus écoutés sont mis de côté.
 export async function getFreshArtists(limit = 12): Promise<(ArtistHit & { album: string })[]> {
   const [releases, top] = await Promise.all([
-    get<RawReleases>("/editorial/0/releases?limit=60", 3600),
+    newReleaseTracks(),
     get<RawArtists>("/chart/0/artists?limit=50", 3600),
   ]);
   const known = new Set((top?.data ?? []).map((a) => a.id));
   const seen = new Map<number, ArtistHit & { album: string }>();
-  for (const a of releases?.data ?? []) {
-    if (known.has(a.artist.id) || seen.has(a.artist.id)) continue;
-    seen.set(a.artist.id, {
-      id: a.artist.id,
-      name: a.artist.name,
-      picture: a.artist.picture_medium ?? a.cover_medium,
-      album: a.title,
+  for (const { artist, album } of releases) {
+    if (known.has(artist.id) || seen.has(artist.id)) continue;
+    const photo = (artist as { picture_medium?: string }).picture_medium;
+    seen.set(artist.id, {
+      id: artist.id,
+      name: artist.name,
+      picture: photo && !NO_PHOTO.test(photo) ? photo : album.cover_medium,
+      album: album.title,
     });
   }
   return [...seen.values()].slice(0, limit);
@@ -671,7 +730,7 @@ type RawPlaylistHits = { data: { id: number; title: string; picture_medium: stri
 
 // Une playlist trouvée par recherche, de préférence publiée par Deezer.
 async function findPlaylist(query: string) {
-  const json = await get<RawPlaylistHits>(`/search/playlist?q=${encodeURIComponent(query)}&limit=15`, 86400);
+  const json = await get<RawPlaylistHits>(`/search/playlist?q=${encodeURIComponent(query)}&limit=15`, 86400, true);
   const list = json?.data ?? [];
   const best = list.find((p) => /deezer/i.test(p.user?.name ?? "")) ?? list[0];
   return best ? { id: best.id, title: best.title, picture: best.picture_medium } : null;

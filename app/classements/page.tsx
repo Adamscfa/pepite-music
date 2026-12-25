@@ -6,6 +6,7 @@ import { CHART_GENRES, getChart, getCountryCharts, getPlaylistChart, WORLD_PLAYL
 import CountryPicker from "./CountryPicker";
 import ChartTracks from "./ChartTracks";
 import { sharpImage } from "@/lib/images";
+import { currentCountryCharts, findCurrentChart } from "@/lib/country-charts";
 import { getTrendScope } from "@/lib/trends";
 import { getLocale } from "@/lib/server-locale";
 import { t } from "@/lib/i18n";
@@ -27,7 +28,7 @@ export default async function ChartsPage({ searchParams }: PageProps<"/classemen
   // Seuls les tops de la liste Deezer sont acceptés, pas n'importe quelle playlist.
   const country =
     zone === "pays"
-      ? (countries.find((c) => String(c.id) === id) ?? null)
+      ? findCurrentChart(String(id), countries)
       : mine?.kind === "pays"
         ? mine.chart
         : null;
@@ -48,8 +49,8 @@ export default async function ChartsPage({ searchParams }: PageProps<"/classemen
       ? tx("topWorld")
       : genre.id
         ? locale === "es"
-          ? `Top de ${genre.name} en España`
-          : `Top ${genre.name} France`
+          ? `Top de ${genre.name}`
+          : `Top ${genre.name}`
         : tx("topFrance"));
   const isMine = Boolean(mine) && mine?.kind !== "france";
 
@@ -81,7 +82,7 @@ export default async function ChartsPage({ searchParams }: PageProps<"/classemen
         <Link href="/classements?zone=monde" prefetch={false} className="chip" aria-current={world ? "page" : undefined}>
           {tx("countryWorld")}
         </Link>
-        {countries.length > 0 && <CountryPicker countries={countries} current={country?.id ?? null} locale={locale} />}
+        {countries.length > 0 && <CountryPicker countries={currentCountryCharts(countries)} current={country?.id ?? null} locale={locale} />}
       </div>
 
       {chart.albums.length > 0 && (

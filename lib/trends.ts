@@ -15,6 +15,7 @@ import {
   type ChartTrack,
   type CountryChart,
 } from "./deezer";
+import { findCurrentChart, usualCountryChart } from "./country-charts";
 import { inCountry } from "./country-names";
 import { t, type Locale } from "./i18n";
 import { getLocale } from "./server-locale";
@@ -30,25 +31,18 @@ export type TrendScope =
 
 const countryName = (chart: CountryChart) => chart.name ?? chart.title.replace(/^top\s+/i, "");
 
-// Le « Top <pays> » de Deezer pour un code pays (CI, SN, CM…), s'il existe.
-// S'il y en a plusieurs (« Top Bulgarie » et « Top Bulgarie 2025 »), le plus simple.
-function chartForCode(code: string, countries: CountryChart[]): CountryChart | null {
-  const found = countries.filter((c) => c.code === code.toUpperCase());
-  return found.sort((a, b) => a.title.length - b.title.length)[0] ?? null;
-}
-
 export const getTrendScope = cache(async (): Promise<TrendScope> => {
   const countries = await getCountryCharts();
   const choice = (await cookies()).get("top_pays")?.value;
   if (choice === "monde") return { kind: "monde" };
   if (choice === "france") return { kind: "france" };
   if (choice) {
-    const chart = countries.find((c) => String(c.id) === choice);
+    const chart = findCurrentChart(choice, countries);
     if (chart) return { kind: "pays", chart, name: countryName(chart) };
   }
   const code = (await headers()).get("x-vercel-ip-country");
   if (code && code.toUpperCase() !== "FR") {
-    const chart = chartForCode(code, countries);
+    const chart = usualCountryChart(code, countries);
     if (chart) return { kind: "pays", chart, name: countryName(chart) };
   }
   return { kind: "france" };
