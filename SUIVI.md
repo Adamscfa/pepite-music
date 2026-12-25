@@ -4,7 +4,7 @@ Ce fichier sert de mémoire au projet. Il dit où on en est et quoi faire ensuit
 pour pouvoir reprendre le travail depuis n'importe quel compte ou n'importe quelle
 conversation. **À mettre à jour à chaque nouvelle étape.**
 
-Dernière mise à jour : 24 décembre 2026
+Dernière mise à jour : 25 décembre 2026
 
 ## Le projet en bref
 
@@ -837,6 +837,15 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     avec une aide en 3 étapes. iPhone et ordinateur gardent la version du
     navigateur ; rien ne s'affiche dans l'application. Code : `lib/android-app.ts`.
 
+151. Pays en double dans le Studio (25 décembre 2026, branche
+    `fix/studio-pays-en-double`, aucun SQL) : Deezer publie aussi des tops
+    annuels (« Top France 2023 »), que le menu affichait sous le seul nom du
+    pays. Le menu garde le top habituel de chaque pays et celui de l'année en
+    cours, avec l'année (« Belgique 2026 ») ; l'affiche et le texte disent alors
+    « en 2026 » et non « cette semaine ». « France » utilise le vrai « Top
+    France » de Deezer : le classement général (`getChart(0)`) change selon le
+    pays du serveur. Il sert encore à Classements et à l'accueil.
+
 ## Base de données Supabase
 
 Les fichiers du dossier `supabase/` se collent un par un dans
@@ -861,6 +870,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (performance) | Chargement parallèle des pages album | Aucun SQL à exécuter |
 | Aucun (rappel d'installation) | Un rappel par session de navigation, pour les membres connectés comme les visiteurs | Aucun SQL à exécuter |
 | Aucun (partage mobile) | Préparer l'image avant le partage natif et proposer aussi son téléchargement direct | Aucun SQL à exécuter |
+| Aucun (Studio) | Retirer les pays en double et les tops des années passées | Aucun SQL à exécuter |
 | Aucun (Studio) | Résoudre un top pays directement par son ID Deezer et renouveler le cache des affiches | Aucun SQL à exécuter |
 | Aucun (Studio) | Créer et partager une affiche de question de note avec recherche libre d'album, titre ou artiste | Aucun SQL à exécuter |
 | Aucun (Studio) | Créer une affiche demandant le titre préféré d'un artiste, avec 4 à 6 pochettes | Aucun SQL à exécuter |
@@ -1134,6 +1144,10 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
   WhatsApp pour vérifier l'aperçu.
 - [x] Couleurs noir et vert : vérifier profil, messages et notifications avec un compte connecté,
   puis fusionner `design/noir-et-vert` (aucun SQL).
+- [ ] Studio : après la mise en ligne de `fix/studio-pays-en-double`, préparer une affiche France et une
+  affiche « Belgique 2026 » avec le compte admin
+- [ ] Classements et accueil : le top « France » suit le pays du serveur (`getChart(0)`), à remplacer par le
+  vrai « Top France »
 - [ ] Studio noir et vert : essayer un carrousel, une affiche et une vidéo avec le compte admin
   (en ligne depuis la PR #167).
 - [ ] Messagerie : essayer l'envoi, la recommandation d'album et la suppression avec un compte

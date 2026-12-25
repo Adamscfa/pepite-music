@@ -24,6 +24,7 @@ const EXTRA: Record<string, string> = {
   "drc": "CD",
   "congo (drc)": "CD",
   "south korea": "KR",
+  brasil: "BR",
   "czech republic": "CZ",
   "uae": "AE",
   "bosnia": "BA",

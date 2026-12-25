@@ -13,6 +13,7 @@ import {
   POSTER_COLORS,
   STUDIO_IMAGE_VERSION,
   STUDIO_LOCALES,
+  studioCountryLabel,
   THEMES,
   type StudioKind,
   type StudioItem,
@@ -310,10 +311,12 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
             <label>
               Pays {"(pour « Top d'un pays »)"}
               <select name="pays" defaultValue={country?.id ?? ""} className="select">
-                <option value="">France</option>
+                {!countries.some((c) => c.name === "France" && studioCountryLabel(c) === "France") && (
+                  <option value="">France</option>
+                )}
                 {countries.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name ?? c.title}
+                    {studioCountryLabel(c)}
                   </option>
                 ))}
               </select>
