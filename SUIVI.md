@@ -844,7 +844,32 @@ images de partage (aperçus de liens et « story » d'un avis), page artiste.
     cours, avec l'année (« Belgique 2026 ») ; l'affiche et le texte disent alors
     « en 2026 » et non « cette semaine ». « France » utilise le vrai « Top
     France » de Deezer : le classement général (`getChart(0)`) change selon le
-    pays du serveur. Il sert encore à Classements et à l'accueil.
+    pays du serveur.
+
+152. Vrai top France partout (25 décembre 2026, branche `fix/vrai-top-france`,
+    aucun SQL) : Classements, l'accueil, Explorer, l'inscription et le plan du
+    site utilisent la playlist « Top France » de Deezer (`getFranceChart` et
+    `getFranceTracks` dans `lib/deezer.ts`). Avant, le résultat dépendait du
+    pays du serveur. Si la playlist ne répond pas, l'ancien classement
+    (`getChart(0)`) prend le relais. Les 12 albums affichés sont gardés 6 heures
+    pour limiter les appels à Deezer. Les tops par genre
+    dépendent encore du pays du serveur (voir le point 153).
+
+153. Classements et nouveautés fiabilisés (25 décembre 2026, branche
+    `fix/classements-et-nouveautes`, aucun SQL) :
+    - genres : « Top Rap » au lieu de « Top Rap France », car Deezer classe
+      selon le pays du serveur ;
+    - menu de Classements : seulement le top habituel de chaque pays et celui de
+      l'année en cours (`lib/country-charts.ts`, partagé avec le Studio). Un
+      ancien lien ou choix « Top France 2023 » mène au top habituel du pays ;
+    - nouveautés (Explorer, accueil, Studio) : la liste officielle de Deezer
+      revient vide ; elles viennent de la playlist « Les nouveautés du
+      vendredi » de l'équipe Deezer. Les albums sont vérifiés par paquets de 10,
+      donc la rangée se complète au fil des premières visites ;
+    - Studio « Au hasard » : le vrai « Top France » quand le classement est la France ;
+    - si Deezer ne répond pas, un classement montre sa dernière bonne version,
+      gardée 3 jours (`keepInReserve` dans `lib/shared-cache.ts`). Sans réserve, la
+      page patiente et redemande deux fois avant de se dire indisponible.
 
 ## Base de données Supabase
 
@@ -870,6 +895,7 @@ Les fichiers du dossier `supabase/` se collent un par un dans
 | Aucun (performance) | Chargement parallèle des pages album | Aucun SQL à exécuter |
 | Aucun (rappel d'installation) | Un rappel par session de navigation, pour les membres connectés comme les visiteurs | Aucun SQL à exécuter |
 | Aucun (partage mobile) | Préparer l'image avant le partage natif et proposer aussi son téléchargement direct | Aucun SQL à exécuter |
+| Aucun (Classements) | Genres, menu des pays, nouveautés et réserve en cas de panne de Deezer | Aucun SQL à exécuter |
 | Aucun (Studio) | Retirer les pays en double et les tops des années passées | Aucun SQL à exécuter |
 | Aucun (Studio) | Résoudre un top pays directement par son ID Deezer et renouveler le cache des affiches | Aucun SQL à exécuter |
 | Aucun (Studio) | Créer et partager une affiche de question de note avec recherche libre d'album, titre ou artiste | Aucun SQL à exécuter |
@@ -1144,10 +1170,13 @@ dans le fichier `.env.local` sur l'ordinateur. À garder aussi en lieu sûr.
   WhatsApp pour vérifier l'aperçu.
 - [x] Couleurs noir et vert : vérifier profil, messages et notifications avec un compte connecté,
   puis fusionner `design/noir-et-vert` (aucun SQL).
+- [ ] Après la mise en ligne de `fix/classements-et-nouveautes` : vérifier les nouveautés sur Explorer et le
+  thème « Sorties de la semaine » du Studio
 - [ ] Studio : après la mise en ligne de `fix/studio-pays-en-double`, préparer une affiche France et une
   affiche « Belgique 2026 » avec le compte admin
-- [ ] Classements et accueil : le top « France » suit le pays du serveur (`getChart(0)`), à remplacer par le
-  vrai « Top France »
+- [x] Classements et accueil : utiliser le vrai « Top France » de Deezer (`fix/vrai-top-france`, aucun SQL)
+- [ ] Après la mise en ligne de `fix/vrai-top-france`, comparer Classements > France avec la playlist
+  « Top France » de Deezer
 - [ ] Studio noir et vert : essayer un carrousel, une affiche et une vidéo avec le compte admin
   (en ligne depuis la PR #167).
 - [ ] Messagerie : essayer l'envoi, la recommandation d'album et la suppression avec un compte

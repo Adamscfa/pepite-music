@@ -56,3 +56,28 @@ export async function shared<T>(key: string, seconds: number, load: () => Promis
   }
   return value;
 }
+
+const reserveKey = (key: string) => `reserve:${key}`;
+
+// Garde une bonne réponse en réserve pendant 3 jours, réécrite au plus une fois par heure.
+export async function keepInReserve(key: string, value: unknown) {
+  const name = reserveKey(key);
+  const days = 3 * 24 * 3600;
+  const local = memory.get(name);
+  if (local && local.until - Date.now() > (days - 3600) * 1000) return;
+  const entry = { until: Date.now() + days * 1000, json: JSON.stringify(value) };
+  remember(name, entry);
+  try {
+    await edge()?.put(
+      address(name),
+      new Response(JSON.stringify(entry), {
+        headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${days}` },
+      }),
+    );
+  } catch (error) {
+    console.error("Écriture de la réserve impossible :", error);
+  }
+}
+
+// La dernière bonne réponse gardée, ou null.
+export const fromReserve = <T>(key: string) => shared<T>(reserveKey(key), 0, async () => null);
